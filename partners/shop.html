@@ -294,11 +294,91 @@
     }
     .cart-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
+    /* ── Trust bar ── */
+    .trust-bar { background: var(--charcoal); padding: 11px 24px; }
+    .trust-bar-inner { max-width: 1160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; }
+    .trust-pill { display: flex; align-items: center; gap: 7px; font-size: 0.74rem; font-weight: 500; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; white-space: nowrap; }
+    .trust-pill strong { color: rgba(255,255,255,0.95); }
+
+    /* ── Kit calculator ── */
+    .kit-section { background: var(--cream); border-top: 1px solid var(--gray-pale); border-bottom: 1px solid var(--gray-pale); }
+    .kit-toggle-bar { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 12px; user-select: none; }
+    .kit-toggle-left { display: flex; align-items: center; gap: 12px; }
+    .kit-toggle-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--green-deep); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kit-toggle-label { font-size: 0.9rem; font-weight: 600; color: var(--charcoal); }
+    .kit-toggle-sub { font-size: 0.74rem; color: var(--gray-mid); margin-top: 1px; }
+    .kit-arrow { font-size: 0.75rem; color: var(--green-deep); font-weight: 700; transition: transform 0.3s; }
+    .kit-arrow.open { transform: rotate(180deg); }
+    .kit-body { max-width: 900px; margin: 0 auto; padding: 0 24px 28px; display: none; }
+    .kit-body.open { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .kit-inputs { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+    .kit-input-group { flex: 1; min-width: 120px; }
+    .kit-input-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--charcoal); display: block; margin-bottom: 10px; }
+    .kit-stepper-row { display: flex; align-items: center; gap: 12px; }
+    .kit-stepper { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid rgba(44,74,30,0.25); background: white; color: var(--green-deep); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; transition: all 0.15s; }
+    .kit-stepper:hover { background: var(--green-deep); color: white; border-color: var(--green-deep); }
+    .kit-val { font-size: 1.3rem; font-weight: 700; color: var(--charcoal); min-width: 28px; text-align: center; }
+    .kit-bed-rows { display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
+    .kit-bed-row { display: flex; align-items: center; gap: 10px; background: white; border-radius: 9px; padding: 9px 13px; border: 1px solid var(--gray-pale); }
+    .kit-bed-label { font-size: 0.78rem; font-weight: 600; color: var(--charcoal); min-width: 76px; }
+    .kit-bed-select { flex: 1; border: 1.5px solid rgba(44,74,30,0.18); border-radius: 7px; padding: 6px 10px; font-family: inherit; font-size: 0.82rem; color: var(--charcoal); background: white; cursor: pointer; }
+    .kit-bed-select:focus { outline: none; border-color: var(--green-deep); }
+    .kit-rounds { display: flex; gap: 8px; margin-bottom: 24px; }
+    .kit-round-btn { flex: 1; display: flex; flex-direction: column; padding: 12px 14px; border: 1.5px solid var(--gray-pale); border-radius: 12px; background: white; cursor: pointer; font-family: inherit; text-align: left; transition: all 0.15s; }
+    .kit-round-btn.selected { border-color: var(--green-deep); background: var(--green-tint); }
+    .kit-round-num { font-size: 0.95rem; font-weight: 800; color: var(--charcoal); }
+    .kit-round-btn.selected .kit-round-num { color: var(--green-deep); }
+    .kit-round-lbl { font-size: 0.78rem; font-weight: 600; color: var(--charcoal); margin-top: 1px; }
+    .kit-round-sub { font-size: 0.68rem; color: var(--gray-mid); margin-top: 3px; line-height: 1.4; }
+    .kit-results-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-mid); margin-bottom: 12px; display: block; }
+    .kit-result-groups { display: flex; flex-direction: column; gap: 16px; }
+    .kit-result-group-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-mid); margin-bottom: 7px; }
+    .kit-result-items { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+    .kit-result-item { display: flex; align-items: center; justify-content: space-between; background: white; border-radius: 8px; padding: 9px 13px; border: 1px solid var(--gray-pale); }
+    .kit-result-name { font-size: 0.84rem; font-weight: 500; color: var(--charcoal); }
+    .kit-result-qty { font-size: 0.8rem; font-weight: 700; color: var(--green-deep); background: var(--green-tint); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+    .kit-row-btn { font-size: 0.72rem; font-weight: 700; color: var(--green-deep); background: none; padding: 0; border: none; cursor: pointer; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .kit-row-btn:hover { color: var(--green-mid); }
+    .kit-total-row { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 14px; border-top: 1px solid var(--gray-pale); margin-top: 8px; }
+    .kit-total-label { font-size: 0.78rem; font-weight: 600; color: var(--charcoal); }
+    .kit-total-price { font-size: 1.05rem; font-weight: 700; color: var(--charcoal); font-variant-numeric: tabular-nums; }
+    .kit-add-all-btn { width: 100%; background: var(--green-deep); color: white; border: none; border-radius: 10px; padding: 14px; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; letter-spacing: 0.03em; transition: background 0.18s; }
+    .kit-add-all-btn:hover { background: var(--green-mid); }
+
+    /* ── Brooklinen-style product cards ── */
+    .shop-main { background: #FAFAF8; }
+    .shop-grid { gap: 28px; }
+    .product-card { border-radius: 0; border: none; box-shadow: none; background: transparent; }
+    .product-card:hover { box-shadow: none; transform: none; border-color: transparent; }
+    .product-img { height: 310px; border-radius: 4px; }
+    .product-img img { transition: transform 0.4s cubic-bezier(.4,0,.2,1); }
+    .product-card:hover .product-img img { transform: scale(1.04); }
+    .product-body { padding: 14px 2px 20px; }
+    .product-name { font-family: 'Inter', sans-serif; font-size: 0.88rem; font-weight: 500; color: var(--charcoal); letter-spacing: 0.01em; }
+    .product-cat-tag { display: none; }
+    .product-price-row { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+    .product-price { font-size: 0.88rem; font-weight: 400; color: var(--gray-mid); font-variant-numeric: tabular-nums; }
+    .product-price-orig { font-size: 0.8rem; color: var(--gray-light); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+    .product-price-disc { font-size: 0.88rem; font-weight: 600; color: #16A34A; font-variant-numeric: tabular-nums; }
+    .product-quick-add { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(28,40,16,0.9); color: white; font-family: inherit; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border: none; padding: 11px; cursor: pointer; transform: translateY(100%); transition: transform 0.2s cubic-bezier(0.4,0,0.2,1); }
+    .product-card:hover .product-quick-add { transform: translateY(0); }
+    .product-popular { position: absolute; top: 10px; left: 10px; background: white; color: var(--charcoal); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+    /* ── Category section headers ── */
+    .cat-section { margin-bottom: 60px; }
+    .cat-section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-pale); }
+    .cat-section-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 500; color: var(--charcoal); letter-spacing: -0.01em; }
+    .cat-section-seeall { font-size: 0.78rem; font-weight: 600; color: var(--green-deep); background: none; border: none; cursor: pointer; font-family: inherit; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+    .cat-section-seeall:hover { color: var(--green-mid); }
+    .cat-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px; }
+
     @media (max-width: 760px) {
       .discount-inner { flex-direction: column; align-items: flex-start; }
+      .trust-bar-inner { gap: 16px; justify-content: flex-start; }
+      .kit-body.open { grid-template-columns: 1fr; gap: 20px; }
       .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-      .product-img { height: 180px; }
-      .product-desc { display: none; }
+      .product-img { height: 200px; }
+      .cat-row { grid-template-columns: repeat(2, 1fr); gap: 14px; }
     }
     @media (max-width: 480px) {
       .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -341,6 +421,16 @@
   </div>
 </section>
 
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-bar-inner">
+    <div class="trust-pill">🚚 <strong>Free shipping</strong> over $75</div>
+    <div class="trust-pill">🏨 <strong>Hotel grade</strong> quality</div>
+    <div class="trust-pill">📦 <strong>Bulk orders</strong> welcome</div>
+    <div class="trust-pill">🍁 <strong>Canadian</strong> owned</div>
+  </div>
+</div>
+
 <!-- DISCOUNT CODE BANNER -->
 <div class="discount-banner">
   <div class="discount-inner">
@@ -360,18 +450,73 @@
   </div>
 </div>
 
+<!-- KIT CALCULATOR -->
+<div class="kit-section" id="kitSection">
+  <div class="kit-toggle-bar" onclick="toggleKit()">
+    <div class="kit-toggle-left">
+      <div class="kit-toggle-icon">🛏</div>
+      <div>
+        <div class="kit-toggle-label">Build Your Property Linen Kit</div>
+        <div class="kit-toggle-sub">Enter your bedroom &amp; bathroom count — we'll calculate your partner order</div>
+      </div>
+    </div>
+    <div class="kit-arrow" id="kitArrow">▼</div>
+  </div>
+  <div class="kit-body" id="kitBody">
+    <div class="kit-col-left">
+      <div class="kit-inputs">
+        <div class="kit-input-group">
+          <label class="kit-input-label">Bedrooms</label>
+          <div class="kit-stepper-row">
+            <button class="kit-stepper" onclick="kitStep('beds',-1)">−</button>
+            <span class="kit-val" id="kitBeds">2</span>
+            <button class="kit-stepper" onclick="kitStep('beds',1)">+</button>
+          </div>
+        </div>
+        <div class="kit-input-group">
+          <label class="kit-input-label">Bathrooms</label>
+          <div class="kit-stepper-row">
+            <button class="kit-stepper" onclick="kitStep('baths',-1)">−</button>
+            <span class="kit-val" id="kitBaths">1</span>
+            <button class="kit-stepper" onclick="kitStep('baths',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <label class="kit-input-label">Bed Sizes</label>
+      <div class="kit-bed-rows" id="kitBedRows"></div>
+      <label class="kit-input-label">Rounds per Bed</label>
+      <div class="kit-rounds">
+        <button class="kit-round-btn selected" onclick="setKitRounds(2,this)">
+          <span class="kit-round-num">2 Rounds</span>
+          <span class="kit-round-lbl">Standard</span>
+          <span class="kit-round-sub">One on the bed, one clean spare in the closet</span>
+        </button>
+        <button class="kit-round-btn" onclick="setKitRounds(3,this)">
+          <span class="kit-round-num">3 Rounds</span>
+          <span class="kit-round-lbl">Well Prepared</span>
+          <span class="kit-round-sub">On the bed, one spare, one in the wash — never scrambling</span>
+        </button>
+      </div>
+    </div>
+    <div class="kit-col-right">
+      <span class="kit-results-label">Your Kit for This Property</span>
+      <div class="kit-result-groups" id="kitItemsList"></div>
+    </div>
+  </div>
+</div>
+
 <!-- FILTER BAR -->
 <div class="shop-filter-bar">
   <div class="shop-filter-inner">
     <div class="shop-cats" id="catButtons">
-      <button class="shop-cat-btn active" onclick="setCat('all',this)">All Products</button>
-      <button class="shop-cat-btn" onclick="setCat('Pillows & Bedding',this)">😴 Pillows & Bedding</button>
-      <button class="shop-cat-btn" onclick="setCat('Accessories & Tech',this)">📡 Accessories & Tech</button>
-      <button class="shop-cat-btn" onclick="setCat('Linens & Towels',this)">🛏 Linens & Towels</button>
-      <button class="shop-cat-btn" onclick="setCat('Toiletries & Wellness',this)">🧴 Toiletries & Wellness</button>
-      <button class="shop-cat-btn" onclick="setCat('Branded Merch',this)">🧢 Branded Merch</button>
-      <button class="shop-cat-btn" onclick="setCat('Local Goods',this)">🍁 Local Goods</button>
-      <button class="shop-cat-btn" onclick="setCat('Gift Cards',this)">🎁 Gift Cards</button>
+      <button class="shop-cat-btn active" data-cat="all" onclick="setCat('all',this)">All Products</button>
+      <button class="shop-cat-btn" data-cat="Pillows &amp; Bedding" onclick="setCat('Pillows &amp; Bedding',this)">😴 Pillows &amp; Bedding</button>
+      <button class="shop-cat-btn" data-cat="Accessories &amp; Tech" onclick="setCat('Accessories &amp; Tech',this)">📡 Accessories &amp; Tech</button>
+      <button class="shop-cat-btn" data-cat="Linens &amp; Towels" onclick="setCat('Linens &amp; Towels',this)">🛏 Linens &amp; Towels</button>
+      <button class="shop-cat-btn" data-cat="Toiletries &amp; Wellness" onclick="setCat('Toiletries &amp; Wellness',this)">🧴 Toiletries &amp; Wellness</button>
+      <button class="shop-cat-btn" data-cat="Branded Merch" onclick="setCat('Branded Merch',this)">🧢 Branded Merch</button>
+      <button class="shop-cat-btn" data-cat="Local Goods" onclick="setCat('Local Goods',this)">🍁 Local Goods</button>
+      <button class="shop-cat-btn" data-cat="Gift Cards" onclick="setCat('Gift Cards',this)">🎁 Gift Cards</button>
     </div>
     <button class="cart-btn" onclick="openCart()">
       🛒 Cart <span class="cart-count hidden" id="filterCartCount">0</span>
@@ -558,32 +703,200 @@
   }
 
   const CAT_ICONS = { 'Accessories & Tech':'📡','Pillows & Bedding':'😴','Linens & Towels':'🛏','Toiletries & Wellness':'🧴','Branded Merch':'🧢','Local Goods':'🍁','Gift Cards':'🎁' };
+  const CAT_ORDER = ['Linens & Towels','Pillows & Bedding','Toiletries & Wellness','Accessories & Tech','Branded Merch','Local Goods','Gift Cards'];
+
+  function productCardHTML(p, rank) {
+    const catIcon = CAT_ICONS[p.category] || '🛍️';
+    const imgHTML = p.image_url
+      ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'product-img-ph\\'>${catIcon}</div>'" />`
+      : `<div class="product-img-ph">${catIcon}</div>`;
+    const orig = Number(p.price || 0);
+    const disc = discountedPrice(orig);
+    const priceHTML = _discountPct
+      ? `<span class="product-price-orig">$${orig.toFixed(2)}</span><span class="product-price-disc">$${disc.toFixed(2)}</span>`
+      : `<span class="product-price">$${orig.toFixed(2)}</span>`;
+    return `<div class="product-card" onclick="openPD('${p.id}')">
+      <div class="product-img">
+        ${imgHTML}
+        ${p.in_stock === false ? '<div class="product-out-badge">Out of stock</div>' : ''}
+        ${rank < 4 ? '<div class="product-popular">★ Popular</div>' : ''}
+        ${p.in_stock ? `<button class="product-quick-add" onclick="event.stopPropagation();addToCart('${p.id}')">Quick Add +</button>` : ''}
+      </div>
+      <div class="product-body">
+        <div class="product-name">${esc(p.name)}</div>
+        <div class="product-price-row">${priceHTML}</div>
+      </div>
+    </div>`;
+  }
 
   function renderProducts() {
     const grid = document.getElementById('productGrid');
     const countEl = document.getElementById('shopCount');
-    const list = _activeCat === 'all' ? _allProducts : _allProducts.filter(p => p.category === _activeCat);
-    if (countEl) countEl.textContent = list.length + ' product' + (list.length !== 1 ? 's' : '');
-    if (list.length === 0) {
-      grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon">🛍️</div><p>No products in this category yet.</p></div>`;
+
+    if (_activeCat !== 'all') {
+      const list = _allProducts.filter(p => p.category === _activeCat);
+      if (countEl) countEl.textContent = list.length + ' product' + (list.length !== 1 ? 's' : '');
+      grid.className = 'shop-grid';
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon">🛍️</div><p>No products in this category yet.</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map((p, i) => productCardHTML(p, i)).join('');
       return;
     }
-    grid.innerHTML = list.map(p => {
-      const catIcon = CAT_ICONS[p.category] || '🛍️';
-      const imgHTML = p.image_url
-        ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=product-img-ph>${catIcon}</div>'" />`
-        : `<div class="product-img-ph">${catIcon}</div>`;
-      return `<div class="product-card" onclick="openPD('${p.id}')">
-        <div class="product-img">
-          ${imgHTML}
-          <div class="product-cat-tag">${esc(p.category || 'Product')}</div>
-          ${p.in_stock === false ? '<div class="product-out-badge">Out of stock</div>' : ''}
+
+    if (countEl) countEl.textContent = _allProducts.length + ' product' + (_allProducts.length !== 1 ? 's' : '');
+    grid.className = '';
+    const groups = {};
+    CAT_ORDER.forEach(cat => {
+      const prods = _allProducts.filter(p => p.category === cat);
+      if (prods.length) groups[cat] = prods;
+    });
+    _allProducts.filter(p => !CAT_ORDER.includes(p.category)).forEach(p => {
+      (groups['Other'] = groups['Other'] || []).push(p);
+    });
+    if (!Object.keys(groups).length) {
+      grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon">🛍️</div><p>No products yet.</p></div>`;
+      return;
+    }
+    grid.innerHTML = Object.entries(groups).map(([cat, prods]) => `
+      <div class="cat-section">
+        <div class="cat-section-header">
+          <div class="cat-section-title">${CAT_ICONS[cat] || ''} ${cat}</div>
+          <button class="cat-section-seeall" onclick="setCat('${cat}', document.querySelector('[data-cat=\\'${cat}\\']'))">See all →</button>
         </div>
-        <div class="product-body">
-          <div class="product-name">${esc(p.name)}</div>
+        <div class="cat-row">${prods.slice(0, 6).map((p, i) => productCardHTML(p, i)).join('')}</div>
+      </div>`).join('');
+  }
+
+  // ── Kit calculator ────────────────────────────────────────
+  let _kitBeds = 2, _kitBaths = 1, _kitOpen = false, _kitRounds = 2;
+  let _kitBedrooms = [{ size: 'Queen' }, { size: 'Queen' }];
+
+  function toggleKit() {
+    _kitOpen = !_kitOpen;
+    document.getElementById('kitBody').classList.toggle('open', _kitOpen);
+    document.getElementById('kitArrow').classList.toggle('open', _kitOpen);
+    if (_kitOpen) { renderKitBedRows(); renderKitItems(); }
+  }
+
+  function kitStep(type, delta) {
+    if (type === 'beds') {
+      const next = Math.max(1, Math.min(10, _kitBeds + delta));
+      while (_kitBedrooms.length < next) _kitBedrooms.push({ size: 'Queen' });
+      while (_kitBedrooms.length > next) _kitBedrooms.pop();
+      _kitBeds = next;
+      document.getElementById('kitBeds').textContent = _kitBeds;
+      renderKitBedRows();
+    }
+    if (type === 'baths') {
+      _kitBaths = Math.max(1, Math.min(8, _kitBaths + delta));
+      document.getElementById('kitBaths').textContent = _kitBaths;
+    }
+    renderKitItems();
+  }
+
+  function kitBedChange(i, size) { _kitBedrooms[i].size = size; renderKitItems(); }
+
+  function setKitRounds(n, btn) {
+    _kitRounds = n;
+    document.querySelectorAll('.kit-round-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    renderKitItems();
+  }
+
+  function renderKitBedRows() {
+    const el = document.getElementById('kitBedRows');
+    if (!el) return;
+    el.innerHTML = _kitBedrooms.map((bed, i) => `
+      <div class="kit-bed-row">
+        <span class="kit-bed-label">Bedroom ${i + 1}</span>
+        <select class="kit-bed-select" onchange="kitBedChange(${i}, this.value)">
+          <option value="King"   ${bed.size === 'King'   ? 'selected' : ''}>King</option>
+          <option value="Queen"  ${bed.size === 'Queen'  ? 'selected' : ''}>Queen</option>
+          <option value="Double" ${bed.size === 'Double' ? 'selected' : ''}>Double / Full</option>
+          <option value="Twin"   ${bed.size === 'Twin'   ? 'selected' : ''}>Twin / Single</option>
+        </select>
+      </div>`).join('');
+  }
+
+  function findProduct(category, keywords) {
+    return _allProducts.find(p =>
+      p.category === category &&
+      keywords.every(kw => p.name.toLowerCase().includes(kw.toLowerCase()))
+    ) || null;
+  }
+
+  function buildKitLines() {
+    const byCounts = {};
+    _kitBedrooms.forEach(b => { byCounts[b.size] = (byCounts[b.size] || 0) + 1; });
+    return [
+      ...Object.entries(byCounts).map(([size, n]) => ({ name: `${size} Sheet Sets`, qty: n * _kitRounds, product: findProduct('Linens & Towels', [size, 'Sheet']), cat: 'Linens & Towels', group: '🛏 Linens & Towels' })),
+      ...Object.entries(byCounts).map(([size, n]) => ({ name: `${size} Duvet Covers`, qty: n * _kitRounds, product: findProduct('Pillows & Bedding', [size, 'Duvet']), cat: 'Pillows & Bedding', group: '😴 Pillows & Bedding' })),
+      { name: 'Bath Towel Sets', qty: _kitBaths * _kitRounds, product: findProduct('Linens & Towels', ['Towel']) || findProduct('Toiletries & Wellness', ['Towel']), cat: 'Toiletries & Wellness', group: '🧴 Toiletries & Wellness' },
+      { name: 'Bathroom Amenity Kits', qty: _kitBaths * _kitRounds, product: findProduct('Toiletries & Wellness', ['Amenity']) || findProduct('Toiletries & Wellness', ['Kit']), cat: 'Toiletries & Wellness', group: '🧴 Toiletries & Wellness' },
+    ];
+  }
+
+  function renderKitItems() {
+    const el = document.getElementById('kitItemsList');
+    if (!el) return;
+    const lines = buildKitLines();
+    const grouped = {};
+    lines.forEach(line => { (grouped[line.group] = grouped[line.group] || { cat: line.cat, items: [] }).items.push(line); });
+
+    let total = 0, hasUnknown = false;
+    lines.forEach(l => {
+      if (l.product) total += l.qty * discountedPrice(Number(l.product.price));
+      else hasUnknown = true;
+    });
+    const addable = lines.filter(l => l.product && l.product.in_stock);
+
+    el.innerHTML = Object.entries(grouped).map(([groupTitle, { cat, items }]) => `
+      <div>
+        <div class="kit-result-group-title">${groupTitle}</div>
+        <div class="kit-result-items">
+          ${items.map(item => `
+            <div class="kit-result-item">
+              <span class="kit-result-name">${item.name}</span>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+                ${item.product
+                  ? `<span style="font-size:0.8rem;color:${_discountPct ? '#16A34A' : 'var(--gray-mid)'};font-variant-numeric:tabular-nums">$${(item.qty * discountedPrice(Number(item.product.price))).toFixed(2)}</span>`
+                  : `<span style="font-size:0.75rem;color:var(--gray-light)">—</span>`}
+                <span class="kit-result-qty">× ${item.qty}</span>
+              </div>
+            </div>`).join('')}
         </div>
-      </div>`;
-    }).join('');
+        <button class="kit-row-btn" onclick="setCatFromKit('${cat}')">Browse ${groupTitle.replace(/^.\s/,'')} →</button>
+      </div>`).join('') + `
+    <div class="kit-total-row">
+      <span class="kit-total-label">Estimated Total${_discountPct ? ` (${_discountPct}% off applied)` : ''}</span>
+      <span class="kit-total-price">$${total.toFixed(2)}${hasUnknown ? '+' : ''}</span>
+    </div>
+    ${addable.length > 0 ? `<button class="kit-add-all-btn" onclick="addKitToCart()">Add Kit to Cart — ${addable.length} item${addable.length !== 1 ? 's' : ''}</button>` : ''}`;
+  }
+
+  function addKitToCart() {
+    const lines = buildKitLines();
+    let added = 0;
+    lines.forEach(({ product, qty }) => {
+      if (!product || !product.in_stock) return;
+      const existing = _cart.find(i => i.id === product.id);
+      if (existing) existing.qty += qty;
+      else _cart.push({ id: product.id, name: product.name, price: product.price, image_url: product.image_url, qty });
+      added++;
+    });
+    if (added > 0) {
+      saveCart();
+      showToast(`✓ ${added} item${added !== 1 ? 's' : ''} added to cart`);
+      setTimeout(openCart, 400);
+    }
+  }
+
+  function setCatFromKit(cat) {
+    const btn = [...document.querySelectorAll('[data-cat]')].find(b => b.dataset.cat === cat) || null;
+    setCat(cat, btn);
+    document.querySelector('.shop-filter-bar').scrollIntoView({ behavior: 'smooth' });
   }
 
   // ── Product detail drawer ──────────────────────────────────
