@@ -586,6 +586,14 @@
       .product-name { font-size: 0.92rem; }
       .product-desc { display: none; }
     }
+    .pd-sizes { margin-bottom: 20px; }
+    .pd-sizes-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-light); margin-bottom: 10px; }
+    .pd-size-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pd-size-btn { padding: 7px 16px; border: 1.5px solid var(--gray-pale); border-radius: 8px; background: var(--white); font-family: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer; color: var(--charcoal); transition: all 0.15s; }
+    .pd-size-btn:hover { border-color: var(--green-deep); }
+    .pd-size-btn.active { border-color: var(--green-deep); background: var(--green-tint); color: var(--green-deep); font-weight: 700; }
+    .pd-size-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .product-price-from { font-size: 0.68rem; color: var(--gray-light); line-height: 1; }
   </style>
 </head>
 <body>
@@ -809,6 +817,7 @@
       <span class="pd-price-amt" id="pdPrice"></span>
     </div>
     <div class="pd-desc" id="pdDesc"></div>
+    <div id="pdSizes" class="pd-sizes" hidden></div>
     <div class="pd-qty-label">Quantity</div>
     <div class="pd-qty-row">
       <button class="pd-qty-btn" onclick="pdQty(-1)">−</button>
@@ -853,7 +862,7 @@
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   // ── State ─────────────────────────────────────────────────
-  let _allProducts = [];
+  let _allProducts = [], _displayGroups = [], _pdGroup = null;
   let _activeCat   = 'all';
   let _cart        = JSON.parse(localStorage.getItem('bonsai_cart') || '[]');
 
@@ -872,6 +881,7 @@
       return;
     }
     _allProducts = data || [];
+    buildDisplayGroups();
     renderProducts();
   }
 
@@ -886,24 +896,56 @@
 
   const CAT_ORDER = ['Linens & Towels','Pillows & Bedding','Toiletries & Wellness','Accessories & Tech','Branded Merch','Local Goods','Gift Cards'];
 
-  function productCardHTML(p, rank) {
+  // ── Variant grouping ──────────────────────────────────────
+  const SIZE_RE = /\s*[-–]\s*(King|Queen|Double|Full|Twin|Single)\s*$/i;
+  const SIZE_ORDER = ['Twin','Single','Double','Full','Queen','King'];
+  function baseName(n) { return n.replace(SIZE_RE, '').trim(); }
+  function sizeLabel(n) { const m = n.match(SIZE_RE); return m ? m[1] : null; }
+
+  function buildDisplayGroups() {
+    const map = {};
+    _allProducts.forEach(p => {
+      const base = baseName(p.name);
+      const hasSize = SIZE_RE.test(p.name);
+      const key = hasSize ? 'v:' + base + ':' + (p.category || '') : 's:' + p.id;
+      if (!map[key]) map[key] = { key, base, isVariant: hasSize, cat: p.category || '', products: [] };
+      map[key].products.push(p);
+    });
+    _displayGroups = Object.values(map).map(g => {
+      if (g.isVariant) g.products.sort((a, b) => SIZE_ORDER.indexOf(sizeLabel(a.name)||'') - SIZE_ORDER.indexOf(sizeLabel(b.name)||''));
+      g.minPrice = Math.min(...g.products.map(p => Number(p.price || 0)));
+      g.representative = g.products[0];
+      return g;
+    });
+  }
+
+  function groupCardHTML(g, rank) {
+    const p = g.representative;
     const icon = catIcons[p.category] || '🛍️';
-    const img  = p.image_url
-      ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'product-img-placeholder\\'>${icon}</div>'" />`
+    const img = p.image_url
+      ? `<img src="${esc(p.image_url)}" alt="${esc(g.base)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'product-img-placeholder\\'>${icon}</div>'" />`
       : `<div class="product-img-placeholder">${icon}</div>`;
-    return `<div class="product-card" onclick="openPD('${p.id}')">
+    const anyInStock = g.products.some(pr => pr.in_stock);
+    const priceHTML = g.isVariant
+      ? `<div class="product-price-from">Starting at</div><span class="product-price">$${g.minPrice.toFixed(2)}</span>`
+      : `<span class="product-price">$${g.minPrice.toFixed(2)}</span>`;
+    const quickAdd = anyInStock
+      ? g.isVariant
+        ? `<button class="product-quick-add" onclick="event.stopPropagation();openGroup('${esc(g.key)}')">Select Size</button>`
+        : `<button class="product-quick-add" onclick="event.stopPropagation();addToCart('${p.id}')">Quick Add +</button>`
+      : '';
+    return `<div class="product-card" onclick="openGroup('${esc(g.key)}')">
       <div class="product-img">
         ${img}
-        <div class="product-cat-tag">${esc(p.category || 'Product')}</div>
-        ${!p.in_stock ? '<div class="product-out-badge">Out of stock</div>' : ''}
+        ${!anyInStock ? '<div class="product-out-badge">Out of stock</div>' : ''}
         ${rank < 4 ? '<div class="product-popular">★ Popular</div>' : ''}
-        ${p.in_stock ? `<button class="product-quick-add" onclick="event.stopPropagation();addToCart('${p.id}')">Quick Add +</button>` : ''}
+        ${quickAdd}
       </div>
       <div class="product-body">
-        <div class="product-name">${esc(p.name)}</div>
+        <div class="product-name">${esc(g.base)}</div>
         <div class="product-price-row">
           <span class="product-price-lbl">CAD</span>
-          <span class="product-price">$${Number(p.price || 0).toFixed(2)}</span>
+          <div>${priceHTML}</div>
         </div>
       </div>
     </div>`;
@@ -914,39 +956,38 @@
     const count = document.getElementById('shopCount');
 
     if (_activeCat !== 'all') {
-      const list = _allProducts.filter(p => p.category === _activeCat);
-      if (count) count.textContent = list.length ? `${list.length} product${list.length === 1 ? '' : 's'}` : '';
+      const groups = _displayGroups.filter(g => g.cat === _activeCat);
+      if (count) count.textContent = groups.length ? `${groups.length} item${groups.length === 1 ? '' : 's'}` : '';
       grid.className = 'shop-grid';
-      if (list.length === 0) {
+      if (!groups.length) {
         grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon">🛍️</div><p>No products in this category yet.</p></div>`;
         return;
       }
-      grid.innerHTML = list.map((p, i) => productCardHTML(p, i)).join('');
+      grid.innerHTML = groups.map((g, i) => groupCardHTML(g, i)).join('');
       return;
     }
 
-    // All view: grouped by category
-    if (count) count.textContent = _allProducts.length ? `${_allProducts.length} product${_allProducts.length === 1 ? '' : 's'}` : '';
+    if (count) count.textContent = _displayGroups.length ? `${_displayGroups.length} item${_displayGroups.length === 1 ? '' : 's'}` : '';
     grid.className = '';
-    const groups = {};
+    const catGroups = {};
     CAT_ORDER.forEach(cat => {
-      const prods = _allProducts.filter(p => p.category === cat);
-      if (prods.length) groups[cat] = prods;
+      const gs = _displayGroups.filter(g => g.cat === cat);
+      if (gs.length) catGroups[cat] = gs;
     });
-    _allProducts.filter(p => !CAT_ORDER.includes(p.category)).forEach(p => {
-      (groups['Other'] = groups['Other'] || []).push(p);
+    _displayGroups.filter(g => !CAT_ORDER.includes(g.cat)).forEach(g => {
+      (catGroups['Other'] = catGroups['Other'] || []).push(g);
     });
-    if (!Object.keys(groups).length) {
+    if (!Object.keys(catGroups).length) {
       grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon">🛍️</div><p>No products yet.</p></div>`;
       return;
     }
-    grid.innerHTML = Object.entries(groups).map(([cat, prods]) => `
+    grid.innerHTML = Object.entries(catGroups).map(([cat, gs]) => `
       <div class="cat-section">
         <div class="cat-section-header">
           <div class="cat-section-title">${catIcons[cat] || ''} ${cat}</div>
           <button class="cat-section-seeall" onclick="setCat('${cat}', document.querySelector('[data-cat=\\'${cat}\\']'))">See all →</button>
         </div>
-        <div class="cat-row">${prods.slice(0, 6).map((p, i) => productCardHTML(p, i)).join('')}</div>
+        <div class="cat-row">${gs.slice(0, 6).map((g, i) => groupCardHTML(g, i)).join('')}</div>
       </div>`).join('');
   }
 
@@ -1108,25 +1149,61 @@
   let _pdQty = 1;
 
   function openPD(id) {
-    const p = _allProducts.find(x => x.id === id);
-    if (!p) return;
-    _pdProduct = p;
+    const g = _displayGroups.find(x => x.products.some(pr => pr.id === id));
+    if (!g) return;
+    openGroup(g.key);
+    if (g.isVariant) {
+      const btn = document.querySelector(`[data-pid="${id}"]`);
+      if (btn && !btn.disabled) selectPDVariant(id, btn);
+    }
+  }
+
+  function openGroup(key) {
+    const g = _displayGroups.find(x => x.key === key);
+    if (!g) return;
+    _pdGroup = g;
     _pdQty = 1;
+    const p = g.representative;
     const icon = catIcons[p.category] || '🛍️';
     document.getElementById('pdImgWrap').innerHTML = p.image_url
-      ? `<img class="pd-img" src="${esc(p.image_url)}" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\\'pd-img-ph\\'>${icon}</div>'">`
+      ? `<img class="pd-img" src="${esc(p.image_url)}" alt="${esc(g.base)}" onerror="this.outerHTML='<div class=\\'pd-img-ph\\'>${icon}</div>'">`
       : `<div class="pd-img-ph">${icon}</div>`;
     document.getElementById('pdCat').textContent = p.category || '';
-    document.getElementById('pdName').textContent = p.name;
-    document.getElementById('pdPrice').textContent = '$' + Number(p.price).toFixed(2);
+    document.getElementById('pdName').textContent = g.base;
     document.getElementById('pdDesc').textContent = p.description || '';
     document.getElementById('pdQtyVal').textContent = 1;
-    const btn = document.getElementById('pdAddBtn');
-    btn.textContent = p.in_stock ? 'Add to Cart' : 'Out of Stock';
-    btn.disabled = !p.in_stock;
+    const sizesEl = document.getElementById('pdSizes');
+    const addBtn  = document.getElementById('pdAddBtn');
+    if (g.isVariant) {
+      _pdProduct = null;
+      document.getElementById('pdPrice').textContent = `From $${g.minPrice.toFixed(2)}`;
+      sizesEl.hidden = false;
+      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select Size</div>
+        <div class="pd-size-btns">${g.products.map(v => `<button class="pd-size-btn" data-pid="${v.id}" onclick="selectPDVariant('${v.id}',this)"${!v.in_stock ? ' disabled' : ''}>${esc(sizeLabel(v.name)||v.name)}${!v.in_stock ? ' — Out of Stock' : ''}</button>`).join('')}</div>`;
+      addBtn.textContent = 'Select a size';
+      addBtn.disabled = true;
+    } else {
+      _pdProduct = p;
+      document.getElementById('pdPrice').textContent = '$' + Number(p.price || 0).toFixed(2);
+      sizesEl.hidden = true;
+      addBtn.textContent = p.in_stock ? 'Add to Cart' : 'Out of Stock';
+      addBtn.disabled = !p.in_stock;
+    }
     document.getElementById('pdOverlay').classList.add('open');
     document.getElementById('pdDrawer').classList.add('open');
     document.body.style.overflow = 'hidden';
+  }
+
+  function selectPDVariant(id, btn) {
+    const p = _allProducts.find(x => x.id === id);
+    if (!p) return;
+    _pdProduct = p;
+    document.getElementById('pdPrice').textContent = '$' + Number(p.price || 0).toFixed(2);
+    document.querySelectorAll('.pd-size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const addBtn = document.getElementById('pdAddBtn');
+    addBtn.textContent = p.in_stock ? 'Add to Cart' : 'Out of Stock';
+    addBtn.disabled = !p.in_stock;
   }
 
   function closePD() {
