@@ -531,6 +531,11 @@
     .kit-result-qty { font-size: 0.8rem; font-weight: 700; color: var(--green-deep); background: var(--green-tint); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
     .kit-row-btn { font-size: 0.72rem; font-weight: 700; color: var(--green-deep); background: none; padding: 0; border: none; cursor: pointer; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; }
     .kit-row-btn:hover { color: var(--green-mid); }
+    .kit-total-row { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 14px; border-top: 1px solid var(--gray-pale); margin-top: 8px; }
+    .kit-total-label { font-size: 0.78rem; font-weight: 600; color: var(--charcoal); }
+    .kit-total-price { font-size: 1.05rem; font-weight: 700; color: var(--charcoal); font-variant-numeric: tabular-nums; }
+    .kit-add-all-btn { width: 100%; background: var(--green-deep); color: white; border: none; border-radius: 10px; padding: 14px; font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; letter-spacing: 0.03em; transition: background 0.18s; }
+    .kit-add-all-btn:hover { background: var(--green-mid); }
     @media (max-width: 680px) { .kit-body.open { grid-template-columns: 1fr; gap: 20px; } }
 
     /* ── Brooklinen-style product card overrides ── */
@@ -999,38 +1004,97 @@
       </div>`).join('');
   }
 
+  function findProduct(category, keywords) {
+    return _allProducts.find(p =>
+      p.category === category &&
+      keywords.every(kw => p.name.toLowerCase().includes(kw.toLowerCase()))
+    ) || null;
+  }
+
+  function buildKitLines() {
+    const byCounts = {};
+    _kitBedrooms.forEach(b => { byCounts[b.size] = (byCounts[b.size] || 0) + 1; });
+    return [
+      ...Object.entries(byCounts).map(([size, n]) => ({
+        name: `${size} Sheet Sets`, qty: n * _kitRounds,
+        product: findProduct('Linens & Towels', [size, 'Sheet']),
+        cat: 'Linens & Towels', group: '🛏 Linens & Towels'
+      })),
+      ...Object.entries(byCounts).map(([size, n]) => ({
+        name: `${size} Duvet Covers`, qty: n * _kitRounds,
+        product: findProduct('Pillows & Bedding', [size, 'Duvet']),
+        cat: 'Pillows & Bedding', group: '😴 Pillows & Bedding'
+      })),
+      {
+        name: 'Bath Towel Sets', qty: _kitBaths * _kitRounds,
+        product: findProduct('Linens & Towels', ['Towel']) || findProduct('Toiletries & Wellness', ['Towel']),
+        cat: 'Toiletries & Wellness', group: '🧴 Toiletries & Wellness'
+      },
+      {
+        name: 'Bathroom Amenity Kits', qty: _kitBaths * _kitRounds,
+        product: findProduct('Toiletries & Wellness', ['Amenity']) || findProduct('Toiletries & Wellness', ['Kit']),
+        cat: 'Toiletries & Wellness', group: '🧴 Toiletries & Wellness'
+      },
+    ];
+  }
+
   function renderKitItems() {
     const el = document.getElementById('kitItemsList');
     if (!el) return;
-    // Count beds by size
-    const byCounts = {};
-    _kitBedrooms.forEach(b => { byCounts[b.size] = (byCounts[b.size] || 0) + 1; });
+    const lines = buildKitLines();
 
-    const linenItems  = Object.entries(byCounts).map(([size, n]) => ({ name: `${size} Sheet Sets`,    qty: n * _kitRounds }));
-    const beddingItems = Object.entries(byCounts).map(([size, n]) => ({ name: `${size} Duvet Covers`, qty: n * _kitRounds }));
-    const bathItems   = [
-      { name: 'Bath Towel Sets',       qty: _kitBaths * _kitRounds },
-      { name: 'Bathroom Amenity Kits', qty: _kitBaths * _kitRounds },
-    ];
+    // Group by category group label
+    const grouped = {};
+    lines.forEach(line => {
+      (grouped[line.group] = grouped[line.group] || { cat: line.cat, items: [] }).items.push(line);
+    });
 
-    const groups = [
-      { icon: '🛏', title: 'Linens & Towels',       cat: 'Linens & Towels',       items: linenItems },
-      { icon: '😴', title: 'Pillows & Bedding',      cat: 'Pillows & Bedding',     items: beddingItems },
-      { icon: '🧴', title: 'Toiletries & Wellness',  cat: 'Toiletries & Wellness', items: bathItems },
-    ];
+    let total = 0, hasUnknown = false;
+    lines.forEach(l => {
+      if (l.product) total += l.qty * Number(l.product.price);
+      else hasUnknown = true;
+    });
+    const addable = lines.filter(l => l.product && l.product.in_stock);
 
-    el.innerHTML = groups.map(g => `
+    el.innerHTML = Object.entries(grouped).map(([groupTitle, { cat, items }]) => `
       <div>
-        <div class="kit-result-group-title">${g.icon} ${g.title}</div>
+        <div class="kit-result-group-title">${groupTitle}</div>
         <div class="kit-result-items">
-          ${g.items.map(item => `
+          ${items.map(item => `
             <div class="kit-result-item">
               <span class="kit-result-name">${item.name}</span>
-              <span class="kit-result-qty">× ${item.qty}</span>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+                ${item.product
+                  ? `<span style="font-size:0.8rem;color:var(--gray-mid);font-variant-numeric:tabular-nums">$${(item.qty * Number(item.product.price)).toFixed(2)}</span>`
+                  : `<span style="font-size:0.75rem;color:var(--gray-light)">—</span>`}
+                <span class="kit-result-qty">× ${item.qty}</span>
+              </div>
             </div>`).join('')}
         </div>
-        <button class="kit-row-btn" onclick="setCatFromKit('${g.cat}')">Browse ${g.title} →</button>
-      </div>`).join('');
+        <button class="kit-row-btn" onclick="setCatFromKit('${cat}')">Browse ${groupTitle.replace(/^.\s/,'')} →</button>
+      </div>`).join('') + `
+    <div class="kit-total-row">
+      <span class="kit-total-label">Estimated Total</span>
+      <span class="kit-total-price">$${total.toFixed(2)}${hasUnknown ? '+' : ''}</span>
+    </div>
+    ${addable.length > 0 ? `<button class="kit-add-all-btn" onclick="addKitToCart()">Add Kit to Cart — ${addable.length} item${addable.length !== 1 ? 's' : ''}</button>` : ''}`;
+  }
+
+  function addKitToCart() {
+    const lines = buildKitLines();
+    let added = 0;
+    lines.forEach(({ product, qty }) => {
+      if (!product || !product.in_stock) return;
+      const existing = _cart.find(i => i.id === product.id);
+      if (existing) existing.qty += qty;
+      else _cart.push({ id: product.id, name: product.name, price: product.price, image_url: product.image_url, qty, stripe_price_id: product.stripe_price_id || null });
+      added++;
+    });
+    if (added > 0) {
+      saveCart();
+      showCartToast(`✓ ${added} item${added !== 1 ? 's' : ''} added to cart`);
+      setTimeout(openCart, 400);
+    }
   }
 
   function setCatFromKit(cat) {
