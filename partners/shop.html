@@ -724,15 +724,25 @@
   function buildDisplayGroups() {
     const map = {};
     _allProducts.forEach(p => {
+      // Products with explicit JSONB variants — one card per product
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        const key = 'ev:' + p.id;
+        map[key] = { key, base: p.name, isVariant: true, cat: p.category || '', products: [p], explicitVariants: p.variants };
+        return;
+      }
       const base = baseName(p.name);
       const hasSize = SIZE_RE.test(p.name);
       const key = hasSize ? 'v:' + base + ':' + (p.category || '') : 's:' + p.id;
-      if (!map[key]) map[key] = { key, base, isVariant: hasSize, cat: p.category || '', products: [] };
+      if (!map[key]) map[key] = { key, base, isVariant: hasSize, cat: p.category || '', products: [], explicitVariants: null };
       map[key].products.push(p);
     });
     _displayGroups = Object.values(map).map(g => {
-      if (g.isVariant) g.products.sort((a, b) => SIZE_ORDER.indexOf(sizeLabel(a.name)||'') - SIZE_ORDER.indexOf(sizeLabel(b.name)||''));
-      g.minPrice = Math.min(...g.products.map(p => Number(p.price || 0)));
+      if (g.explicitVariants) {
+        g.minPrice = Math.min(...g.explicitVariants.map(v => Number(v.price || 0)));
+      } else {
+        if (g.isVariant) g.products.sort((a, b) => SIZE_ORDER.indexOf(sizeLabel(a.name)||'') - SIZE_ORDER.indexOf(sizeLabel(b.name)||''));
+        g.minPrice = Math.min(...g.products.map(p => Number(p.price || 0)));
+      }
       g.representative = g.products[0];
       return g;
     });
@@ -744,15 +754,20 @@
     const img = p.image_url
       ? `<img src="${esc(p.image_url)}" alt="${esc(g.base)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'product-img-ph\\'>${icon}</div>'" />`
       : `<div class="product-img-ph">${icon}</div>`;
-    const anyInStock = g.products.some(pr => pr.in_stock);
+    const anyInStock = g.explicitVariants
+      ? g.explicitVariants.some(v => v.in_stock !== false)
+      : g.products.some(pr => pr.in_stock);
     const minDisc = discountedPrice(g.minPrice);
+    const compareAt = !g.isVariant && Number(g.representative.compare_at_price || 0);
     const priceHTML = g.isVariant
       ? _discountPct
         ? `<div class="product-price-from">Starting at</div><span class="product-price-orig">$${g.minPrice.toFixed(2)}</span><span class="product-price-disc">$${minDisc.toFixed(2)}</span>`
         : `<div class="product-price-from">Starting at</div><span class="product-price">$${g.minPrice.toFixed(2)}</span>`
       : _discountPct
         ? `<span class="product-price-orig">$${g.minPrice.toFixed(2)}</span><span class="product-price-disc">$${minDisc.toFixed(2)}</span>`
-        : `<span class="product-price">$${g.minPrice.toFixed(2)}</span>`;
+        : compareAt > g.minPrice
+          ? `<span class="product-price" style="color:var(--green-deep);">$${g.minPrice.toFixed(2)}</span><span class="product-price-orig" style="margin-left:5px;">$${compareAt.toFixed(2)}</span>`
+          : `<span class="product-price">$${g.minPrice.toFixed(2)}</span>`;
     const quickAdd = anyInStock
       ? g.isVariant
         ? `<button class="product-quick-add" onclick="event.stopPropagation();openGroup('${esc(g.key)}')">Select Size</button>`
@@ -982,8 +997,17 @@
         note.style.display = '';
       } else { note.style.display = 'none'; }
       sizesEl.hidden = false;
-      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select Size</div>
-        <div class="pd-size-btns">${g.products.map(v => `<button class="pd-size-btn" data-pid="${v.id}" onclick="selectPDVariant('${v.id}',this)"${!v.in_stock ? ' disabled' : ''}>${esc(sizeLabel(v.name)||v.name)}${!v.in_stock ? ' — Out of Stock' : ''}</button>`).join('')}</div>`;
+      let sizeBtns;
+      if (g.explicitVariants) {
+        sizeBtns = g.explicitVariants.map(v =>
+          `<button class="pd-size-btn" data-label="${esc(v.label)}" data-price="${v.price}" data-stripe="${esc(v.stripe_price_id||'')}" data-instock="${v.in_stock !== false}" onclick="selectEVVariant(this)"${v.in_stock === false ? ' disabled' : ''}>${esc(v.label)}${v.in_stock === false ? ' — Out of Stock' : ''}</button>`
+        ).join('');
+      } else {
+        sizeBtns = g.products.map(v =>
+          `<button class="pd-size-btn" data-pid="${v.id}" onclick="selectPDVariant('${v.id}',this)"${!v.in_stock ? ' disabled' : ''}>${esc(sizeLabel(v.name)||v.name)}${!v.in_stock ? ' — Out of Stock' : ''}</button>`
+        ).join('');
+      }
+      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select Size</div><div class="pd-size-btns">${sizeBtns}</div>`;
       addBtn.textContent = 'Select a size';
       addBtn.disabled = true;
     } else {
@@ -1021,6 +1045,27 @@
     const addBtn = document.getElementById('pdAddBtn');
     addBtn.textContent = p.in_stock ? 'Add to Cart' : 'Out of Stock';
     addBtn.disabled = !p.in_stock;
+  }
+
+  function selectEVVariant(btn) {
+    const price   = Number(btn.dataset.price || 0);
+    const label   = btn.dataset.label;
+    const stripe  = btn.dataset.stripe || null;
+    const inStock = btn.dataset.instock !== 'false';
+    const disc    = discountedPrice(price);
+    document.getElementById('pdPrice').textContent = '$' + (_discountPct ? disc : price).toFixed(2);
+    const note = document.getElementById('pdDiscountNote');
+    if (_discountPct) {
+      note.textContent = `Partner price: $${disc.toFixed(2)} (${_discountPct}% off $${price.toFixed(2)})`;
+      note.style.display = '';
+    } else { note.style.display = 'none'; }
+    document.querySelectorAll('.pd-size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const rep = _pdGroup.representative;
+    _pdProduct = { id: rep.id + '::' + label, name: _pdGroup.base + ' — ' + label, price: _discountPct ? disc : price, image_url: rep.image_url, in_stock: inStock, stripe_price_id: stripe };
+    const addBtn = document.getElementById('pdAddBtn');
+    addBtn.textContent = inStock ? 'Add to Cart' : 'Out of Stock';
+    addBtn.disabled = !inStock;
   }
 
   function closePD() {
