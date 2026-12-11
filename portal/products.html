@@ -179,7 +179,7 @@
       <label class="admin-label" style="margin-top:14px;">Description</label>
       <textarea class="admin-input" id="p-description" rows="3" placeholder="Short product description shown on the shop page…"></textarea>
 
-      <label class="admin-label" style="margin-top:14px;">Product photo</label>
+      <label class="admin-label" style="margin-top:14px;">Product photo <span style="font-weight:400;color:var(--a-gray);">— main card thumbnail</span></label>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
         <input class="admin-input" id="p-image" type="url" placeholder="Paste URL or upload…" style="flex:1;" />
         <label class="btn-upload" for="p-image-file" title="Upload from device">📷 Upload</label>
@@ -188,6 +188,15 @@
       </div>
       <div id="p-image-status" class="upload-status"></div>
       <div id="p-image-preview" class="upload-preview"></div>
+
+      <!-- ── Gallery images ──────────────────────────────────── -->
+      <div style="margin-top:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <label class="admin-label" style="margin:0;">Gallery Photos <span style="font-weight:400;color:var(--a-gray);">— shown in the product drawer carousel</span></label>
+          <button type="button" onclick="addGallerySlot()" class="btn-secondary" style="font-size:0.78rem;padding:5px 14px;white-space:nowrap;">+ Add Photo</button>
+        </div>
+        <div id="gallery-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
 
       <label class="admin-label" style="margin-top:14px;">Stripe Price ID <span style="font-weight:400;color:var(--a-gray);">— for single-price products only</span></label>
       <input class="admin-input" id="p-stripe-price-id" type="text" placeholder="price_xxxxxxxxxxxxxxxx (from Stripe dashboard)" />
@@ -333,6 +342,8 @@
       document.getElementById('variants-list').innerHTML  = '';
       if (Array.isArray(p.variants)) p.variants.forEach(v => addVariantRow(v));
       updateVariantHeaders();
+      document.getElementById('gallery-list').innerHTML   = '';
+      if (Array.isArray(p.images)) p.images.forEach(url => addGallerySlot(url));
     } else {
       document.getElementById('p-name').value            = '';
       document.getElementById('p-category').value        = '';
@@ -345,6 +356,7 @@
       document.getElementById('p-in-stock').checked      = true;
       document.getElementById('variants-list').innerHTML  = '';
       updateVariantHeaders();
+      document.getElementById('gallery-list').innerHTML   = '';
     }
 
     // Clear upload UI
@@ -394,6 +406,7 @@
       sort_order:      parseInt(document.getElementById('p-sort-order').value) || 0,
       in_stock:        document.getElementById('p-in-stock').checked,
       variants:        variants.length ? variants : null,
+      images:          (() => { const imgs = Array.from(document.querySelectorAll('.g-url')).map(i => i.value.trim()).filter(Boolean); return imgs.length ? imgs : null; })(),
     };
 
     let error;
@@ -427,6 +440,46 @@
       <button type="button" onclick="this.closest('.v-row').remove();updateVariantHeaders()" style="color:#DC2626;background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0;line-height:1;" title="Remove">✕</button>`;
     list.appendChild(row);
     updateVariantHeaders();
+  }
+
+  function addGallerySlot(url = '') {
+    const list = document.getElementById('gallery-list');
+    const idx  = Date.now();
+    const slot = document.createElement('div');
+    slot.className = 'g-slot';
+    slot.style.cssText = 'display:flex;gap:8px;align-items:center;';
+    slot.innerHTML = `
+      <input class="admin-input g-url" type="url" placeholder="Paste URL or upload…" value="${esc(url)}" style="flex:1;margin:0;" oninput="gSlotPreview(this)" />
+      <label class="btn-upload" for="g-file-${idx}" title="Upload">📷</label>
+      <input type="file" id="g-file-${idx}" accept="image/*" style="display:none;" onchange="uploadGalleryPhoto(this)" />
+      <div class="g-thumb" style="width:40px;height:40px;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--a-bg,#F7F9F7);display:flex;align-items:center;justify-content:center;">
+        ${url ? `<img src="${esc(url)}" style="width:100%;height:100%;object-fit:cover;" />` : '<span style="font-size:1.2rem;color:var(--a-gray);">🖼</span>'}
+      </div>
+      <button type="button" onclick="this.closest('.g-slot').remove()" style="color:#DC2626;background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0;line-height:1;" title="Remove">✕</button>`;
+    list.appendChild(slot);
+  }
+
+  function gSlotPreview(input) {
+    const thumb = input.closest('.g-slot').querySelector('.g-thumb');
+    const url = input.value.trim();
+    thumb.innerHTML = url ? `<img src="${esc(url)}" style="width:100%;height:100%;object-fit:cover;" />` : '<span style="font-size:1.2rem;color:var(--a-gray);">🖼</span>';
+  }
+
+  async function uploadGalleryPhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const slot   = input.closest('.g-slot');
+    const urlInp = slot.querySelector('.g-url');
+    const thumb  = slot.querySelector('.g-thumb');
+    thumb.innerHTML = '<span style="font-size:0.7rem;color:var(--a-gray);">…</span>';
+    const ext  = file.name.split('.').pop();
+    const path = `photos/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await sb.storage.from('portal-uploads').upload(path, file, { upsert: true });
+    if (error) { thumb.innerHTML = '⚠️'; return; }
+    const { data } = sb.storage.from('portal-uploads').getPublicUrl(path);
+    urlInp.value = data.publicUrl;
+    thumb.innerHTML = `<img src="${esc(data.publicUrl)}" style="width:100%;height:100%;object-fit:cover;" />`;
+    input.value = '';
   }
 
   function updateVariantHeaders() {

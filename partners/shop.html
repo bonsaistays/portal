@@ -203,6 +203,16 @@
     .pd-drawer.open { transform: translateX(0); }
     .pd-img { width: 100%; height: 320px; object-fit: cover; background: var(--cream); flex-shrink: 0; display: block; }
     .pd-img-ph { width: 100%; height: 320px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 5rem; background: linear-gradient(135deg, var(--cream) 0%, rgba(123,160,91,.12) 100%); }
+    .pd-gallery { position: relative; overflow: hidden; height: 320px; flex-shrink: 0; }
+    .pd-gallery-track { display: flex; height: 100%; transition: transform 0.3s ease; }
+    .pd-gallery-track img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; display: block; }
+    .pd-gallery-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.88); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: background 0.15s; z-index: 2; }
+    .pd-gallery-btn:hover { background: #fff; }
+    .pd-gallery-btn.prev { left: 10px; }
+    .pd-gallery-btn.next { right: 10px; }
+    .pd-gallery-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+    .pd-gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.55); border: none; padding: 0; cursor: pointer; transition: background 0.15s; }
+    .pd-gallery-dot.active { background: #fff; }
     .pd-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.9); border: none; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; color: var(--charcoal); box-shadow: 0 2px 12px rgba(0,0,0,.15); transition: background 0.15s; }
     .pd-close:hover { background: var(--charcoal); color: #fff; }
     .pd-body { padding: 24px 26px 32px; flex: 1; }
@@ -960,6 +970,7 @@
   // ── Product detail drawer ──────────────────────────────────
   let _pdProduct = null;
   let _pdQty = 1;
+  let _pdGalleryIdx = 0;
 
   function openPD(id) {
     const g = _displayGroups.find(x => x.products.some(pr => pr.id === id));
@@ -978,9 +989,22 @@
     _pdQty = 1;
     const p = g.representative;
     const icon = CAT_ICONS[p.category] || '🛍️';
-    document.getElementById('pdImgWrap').innerHTML = p.image_url
-      ? `<img class="pd-img" src="${esc(p.image_url)}" alt="${esc(g.base)}" onerror="this.outerHTML='<div class=\\'pd-img-ph\\'>${icon}</div>'">`
-      : `<div class="pd-img-ph">${icon}</div>`;
+    const allImgs = [p.image_url, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean);
+    if (allImgs.length > 1) {
+      document.getElementById('pdImgWrap').innerHTML = `
+        <div class="pd-gallery" id="pdGallery">
+          <div class="pd-gallery-track" id="pdGalleryTrack">${allImgs.map(u => `<img src="${esc(u)}" alt="${esc(g.base)}" style="flex-shrink:0;width:100%;height:100%;object-fit:cover;" />`).join('')}</div>
+          <button class="pd-gallery-btn prev" onclick="pdGalleryNav(-1)">‹</button>
+          <button class="pd-gallery-btn next" onclick="pdGalleryNav(1)">›</button>
+          <div class="pd-gallery-dots" id="pdGalleryDots">${allImgs.map((_,i) => `<button class="pd-gallery-dot${i===0?' active':''}" onclick="pdGalleryGo(${i})"></button>`).join('')}</div>
+        </div>`;
+      _pdGalleryIdx = 0;
+      initPdGallerySwipe();
+    } else {
+      document.getElementById('pdImgWrap').innerHTML = p.image_url
+        ? `<img class="pd-img" src="${esc(p.image_url)}" alt="${esc(g.base)}" onerror="this.outerHTML='<div class=\\'pd-img-ph\\'>${icon}</div>'">`
+        : `<div class="pd-img-ph">${icon}</div>`;
+    }
     document.getElementById('pdCat').textContent = p.category || '';
     document.getElementById('pdName').textContent = g.base;
     document.getElementById('pdDesc').textContent = p.description || '';
@@ -1066,6 +1090,25 @@
     const addBtn = document.getElementById('pdAddBtn');
     addBtn.textContent = inStock ? 'Add to Cart' : 'Out of Stock';
     addBtn.disabled = !inStock;
+  }
+
+  function pdGalleryGo(idx) {
+    const track = document.getElementById('pdGalleryTrack');
+    const dots  = document.getElementById('pdGalleryDots');
+    if (!track) return;
+    const count = track.children.length;
+    _pdGalleryIdx = (idx + count) % count;
+    track.style.transform = `translateX(-${_pdGalleryIdx * 100}%)`;
+    if (dots) dots.querySelectorAll('.pd-gallery-dot').forEach((d, i) => d.classList.toggle('active', i === _pdGalleryIdx));
+  }
+  function pdGalleryNav(dir) { pdGalleryGo(_pdGalleryIdx + dir); }
+
+  function initPdGallerySwipe() {
+    const el = document.getElementById('pdGallery');
+    if (!el) return;
+    let sx = 0;
+    el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend',   e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) pdGalleryNav(dx < 0 ? 1 : -1); }, { passive: true });
   }
 
   function closePD() {
