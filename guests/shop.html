@@ -286,6 +286,11 @@
     .pd-gallery-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
     .pd-gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.55); border: none; padding: 0; cursor: pointer; transition: background 0.15s; }
     .pd-gallery-dot.active { background: #fff; }
+    .pd-tiers { width: 100%; border-collapse: collapse; font-size: 0.82rem; border-radius: 10px; overflow: hidden; }
+    .pd-tiers th { background: var(--green-tint); color: var(--green-deep); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 12px; text-align: left; }
+    .pd-tiers td { padding: 9px 12px; border-top: 1px solid var(--gray-pale); color: var(--charcoal); }
+    .pd-tiers tr.tier-active td { background: var(--green-tint); font-weight: 700; color: var(--green-deep); }
+    .pd-tiers td:last-child { text-align: right; font-weight: 600; }
     .pd-close {
       position: absolute; top: 16px; right: 16px;
       width: 34px; height: 34px; border-radius: 50%;
@@ -827,6 +832,7 @@
       <span class="pd-price-amt" id="pdPrice"></span>
     </div>
     <div class="pd-desc" id="pdDesc"></div>
+    <div id="pdVolumeTiers" hidden style="margin-bottom:18px;"></div>
     <div id="pdSizes" class="pd-sizes" hidden></div>
     <div class="pd-qty-label">Quantity</div>
     <div class="pd-qty-row">
@@ -1211,6 +1217,13 @@
     document.getElementById('pdName').textContent = g.base;
     document.getElementById('pdDesc').textContent = p.description || '';
     document.getElementById('pdQtyVal').textContent = 1;
+    _pdQty = 1;
+    // Volume pricing tiers
+    const tiersEl = document.getElementById('pdVolumeTiers');
+    if (Array.isArray(p.volume_pricing) && p.volume_pricing.length) {
+      tiersEl.hidden = false;
+      tiersEl.innerHTML = renderVolumeTiersHTML(p.volume_pricing, 1);
+    } else { tiersEl.hidden = true; tiersEl.innerHTML = ''; }
     const sizesEl = document.getElementById('pdSizes');
     const addBtn  = document.getElementById('pdAddBtn');
     if (g.isVariant) {
@@ -1227,13 +1240,16 @@
           `<button class="pd-size-btn" data-pid="${v.id}" onclick="selectPDVariant('${v.id}',this)"${!v.in_stock ? ' disabled' : ''}>${esc(sizeLabel(v.name)||v.name)}${!v.in_stock ? ' — Out of Stock' : ''}</button>`
         ).join('');
       }
-      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select Size</div><div class="pd-size-btns">${sizeBtns}</div>`;
-      addBtn.textContent = 'Select a size';
+      const vType = p.variant_type || 'Size';
+      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select ${esc(vType)}</div><div class="pd-size-btns">${sizeBtns}</div>`;
+      addBtn.textContent = `Select a ${esc(vType.toLowerCase())}`;
       addBtn.disabled = true;
     } else {
       _pdProduct = p;
       const compareAt = Number(p.compare_at_price || 0);
-      const price = Number(p.price || 0);
+      const volPrice = getVolumePrice(p.volume_pricing, 1);
+      const price = volPrice !== null ? volPrice : Number(p.price || 0);
+      _pdProduct = { ...p, price };
       document.getElementById('pdPrice').textContent = '$' + price.toFixed(2);
       if (compareAt > price) {
         document.getElementById('pdPrice').insertAdjacentHTML('afterend', `<span id="pdCompareAt" style="text-decoration:line-through;font-size:0.82rem;color:var(--gray-light);margin-left:6px;">$${compareAt.toFixed(2)}</span>`);
@@ -1302,9 +1318,36 @@
     document.body.style.overflow = '';
   }
 
+  function renderVolumeTiersHTML(tiers, activeQty) {
+    const rows = tiers.map((t, i) => {
+      const next = tiers[i + 1];
+      const rangeLabel = t.max_qty ? `${t.min_qty}–${t.max_qty}` : `${t.min_qty}+`;
+      const isActive = activeQty >= t.min_qty && (!t.max_qty || activeQty <= t.max_qty);
+      return `<tr class="${isActive ? 'tier-active' : ''}"><td>${rangeLabel} units</td><td>$${Number(t.price).toFixed(2)} each</td></tr>`;
+    }).join('');
+    return `<table class="pd-tiers"><thead><tr><th>Quantity</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function getVolumePrice(tiers, qty) {
+    if (!tiers || !tiers.length) return null;
+    const tier = [...tiers].reverse().find(t => qty >= t.min_qty);
+    return tier ? Number(tier.price) : null;
+  }
+
   function pdQty(delta) {
     _pdQty = Math.max(1, _pdQty + delta);
     document.getElementById('pdQtyVal').textContent = _pdQty;
+    // Update volume price and tier highlight
+    const tiers = _pdGroup && _pdGroup.representative.volume_pricing;
+    if (tiers && tiers.length) {
+      const tiersEl = document.getElementById('pdVolumeTiers');
+      tiersEl.innerHTML = renderVolumeTiersHTML(tiers, _pdQty);
+      const vPrice = getVolumePrice(tiers, _pdQty);
+      if (vPrice !== null && _pdProduct) {
+        _pdProduct = { ..._pdProduct, price: vPrice };
+        document.getElementById('pdPrice').textContent = '$' + vPrice.toFixed(2);
+      }
+    }
   }
 
   function pdAddToCart() {

@@ -202,19 +202,38 @@
       <input class="admin-input" id="p-stripe-price-id" type="text" placeholder="price_xxxxxxxxxxxxxxxx (from Stripe dashboard)" />
       <p style="font-size:0.72rem;color:var(--a-gray);margin-top:4px;">If this product has size variants, leave blank — each variant has its own Stripe Price ID below.</p>
 
-      <!-- ── Size Variants ──────────────────────────────────── -->
+      <!-- ── Variants ───────────────────────────────────────── -->
+      <div style="margin-top:20px;border-top:1px solid var(--a-gray-pale);padding-top:16px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
+          <div style="flex:1;">
+            <label class="admin-label" style="margin:0;">Variants <span style="font-weight:400;color:var(--a-gray);">— optional</span></label>
+            <p style="font-size:0.72rem;color:var(--a-gray);margin:4px 0 6px;">One shop card with a selector. Each option needs its own Stripe Price ID.</p>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="font-size:0.78rem;font-weight:600;color:var(--a-charcoal);white-space:nowrap;">Type:</label>
+              <input class="admin-input" id="p-variant-type" type="text" placeholder="Size / Embroidery / Colour…" style="margin:0;max-width:220px;" />
+            </div>
+          </div>
+          <button type="button" onclick="addVariantRow()" class="btn-secondary" style="font-size:0.78rem;padding:5px 14px;white-space:nowrap;flex-shrink:0;margin-top:2px;">+ Add Option</button>
+        </div>
+        <div id="variants-col-headers" style="display:none;grid-template-columns:1fr 90px 1fr 28px;gap:6px;padding:0 2px 4px;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--a-gray);">
+          <span>Label</span><span>Price</span><span>Stripe Price ID</span><span></span>
+        </div>
+        <div id="variants-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- ── Bulk Pricing ────────────────────────────────────── -->
       <div style="margin-top:20px;border-top:1px solid var(--a-gray-pale);padding-top:16px;">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
           <div>
-            <label class="admin-label" style="margin:0;">Size Variants</label>
-            <p style="font-size:0.72rem;color:var(--a-gray);margin:4px 0 0;">King, Queen, Double, Twin… One shop card with a size selector. Each size needs its own Stripe Price ID.</p>
+            <label class="admin-label" style="margin:0;">Bulk Pricing <span style="font-weight:400;color:var(--a-gray);">— optional</span></label>
+            <p style="font-size:0.72rem;color:var(--a-gray);margin:4px 0 0;">Price per unit drops as quantity increases. Shown as a table in the shop drawer.</p>
           </div>
-          <button type="button" onclick="addVariantRow()" class="btn-secondary" style="font-size:0.78rem;padding:5px 14px;white-space:nowrap;flex-shrink:0;">+ Add Size</button>
+          <button type="button" onclick="addTierRow()" class="btn-secondary" style="font-size:0.78rem;padding:5px 14px;white-space:nowrap;flex-shrink:0;">+ Add Tier</button>
         </div>
-        <div id="variants-col-headers" style="display:none;grid-template-columns:1fr 90px 1fr 28px;gap:6px;padding:0 2px 4px;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--a-gray);">
-          <span>Size Label</span><span>Price</span><span>Stripe Price ID</span><span></span>
+        <div id="tiers-col-headers" style="display:none;grid-template-columns:1fr 1fr 1fr 28px;gap:6px;padding:0 2px 4px;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--a-gray);">
+          <span>Min Qty</span><span>Max Qty (blank = ∞)</span><span>Price Each</span><span></span>
         </div>
-        <div id="variants-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="tiers-list" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
       <label class="admin-label" style="margin-top:20px;">Sort order</label>
@@ -339,9 +358,13 @@
       document.getElementById('p-stripe-price-id').value = p.stripe_price_id || '';
       document.getElementById('p-sort-order').value      = p.sort_order ?? 0;
       document.getElementById('p-in-stock').checked      = p.in_stock !== false;
+      document.getElementById('p-variant-type').value     = p.variant_type || '';
       document.getElementById('variants-list').innerHTML  = '';
       if (Array.isArray(p.variants)) p.variants.forEach(v => addVariantRow(v));
       updateVariantHeaders();
+      document.getElementById('tiers-list').innerHTML     = '';
+      if (Array.isArray(p.volume_pricing)) p.volume_pricing.forEach(t => addTierRow(t));
+      updateTierHeaders();
       document.getElementById('gallery-list').innerHTML   = '';
       if (Array.isArray(p.images)) p.images.forEach(url => addGallerySlot(url));
     } else {
@@ -354,8 +377,11 @@
       document.getElementById('p-stripe-price-id').value = '';
       document.getElementById('p-sort-order').value      = 0;
       document.getElementById('p-in-stock').checked      = true;
+      document.getElementById('p-variant-type').value    = '';
       document.getElementById('variants-list').innerHTML  = '';
       updateVariantHeaders();
+      document.getElementById('tiers-list').innerHTML    = '';
+      updateTierHeaders();
       document.getElementById('gallery-list').innerHTML   = '';
     }
 
@@ -406,6 +432,8 @@
       sort_order:      parseInt(document.getElementById('p-sort-order').value) || 0,
       in_stock:        document.getElementById('p-in-stock').checked,
       variants:        variants.length ? variants : null,
+      variant_type:   document.getElementById('p-variant-type').value.trim() || null,
+      volume_pricing: (() => { const tiers = Array.from(document.querySelectorAll('.t-row')).map(r => ({ min_qty: parseInt(r.querySelector('.t-min').value)||1, max_qty: parseInt(r.querySelector('.t-max').value)||null, price: parseFloat(r.querySelector('.t-price').value)||0 })).filter(t => t.price > 0); return tiers.length ? tiers : null; })(),
       images:          (() => { const imgs = Array.from(document.querySelectorAll('.g-url')).map(i => i.value.trim()).filter(Boolean); return imgs.length ? imgs : null; })(),
     };
 
@@ -485,6 +513,25 @@
   function updateVariantHeaders() {
     const hasRows = document.querySelectorAll('.v-row').length > 0;
     document.getElementById('variants-col-headers').style.display = hasRows ? 'grid' : 'none';
+  }
+
+  function addTierRow(t = {}) {
+    const list = document.getElementById('tiers-list');
+    const row  = document.createElement('div');
+    row.className = 't-row';
+    row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr 28px;gap:6px;align-items:center;background:var(--a-bg,#F7F9F7);border-radius:8px;padding:8px 10px;';
+    row.innerHTML = `
+      <input class="admin-input t-min" type="number" placeholder="1" min="1" value="${t.min_qty ?? ''}" style="margin:0;" />
+      <input class="admin-input t-max" type="number" placeholder="∞" min="1" value="${t.max_qty ?? ''}" style="margin:0;" />
+      <input class="admin-input t-price" type="number" placeholder="0.00" step="0.01" min="0" value="${t.price ?? ''}" style="margin:0;" />
+      <button type="button" onclick="this.closest('.t-row').remove();updateTierHeaders()" style="color:#DC2626;background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0;line-height:1;" title="Remove">✕</button>`;
+    list.appendChild(row);
+    updateTierHeaders();
+  }
+
+  function updateTierHeaders() {
+    const hasRows = document.querySelectorAll('.t-row').length > 0;
+    document.getElementById('tiers-col-headers').style.display = hasRows ? 'grid' : 'none';
   }
 
   // ── Delete ────────────────────────────────────────────────

@@ -213,6 +213,11 @@
     .pd-gallery-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
     .pd-gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.55); border: none; padding: 0; cursor: pointer; transition: background 0.15s; }
     .pd-gallery-dot.active { background: #fff; }
+    .pd-tiers { width: 100%; border-collapse: collapse; font-size: 0.82rem; border-radius: 10px; overflow: hidden; }
+    .pd-tiers th { background: var(--green-tint); color: var(--green-deep); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 12px; text-align: left; }
+    .pd-tiers td { padding: 9px 12px; border-top: 1px solid var(--gray-pale); color: var(--charcoal); }
+    .pd-tiers tr.tier-active td { background: var(--green-tint); font-weight: 700; color: var(--green-deep); }
+    .pd-tiers td:last-child { text-align: right; font-weight: 600; }
     .pd-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.9); border: none; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; color: var(--charcoal); box-shadow: 0 2px 12px rgba(0,0,0,.15); transition: background 0.15s; }
     .pd-close:hover { background: var(--charcoal); color: #fff; }
     .pd-body { padding: 24px 26px 32px; flex: 1; }
@@ -583,6 +588,7 @@
     </div>
     <div class="pd-discount-note" id="pdDiscountNote" style="display:none;"></div>
     <div class="pd-desc" id="pdDesc"></div>
+    <div id="pdVolumeTiers" hidden style="margin-bottom:18px;"></div>
     <div id="pdSizes" class="pd-sizes" hidden></div>
     <div class="pd-qty-label">Quantity</div>
     <div class="pd-qty-row">
@@ -1009,6 +1015,12 @@
     document.getElementById('pdName').textContent = g.base;
     document.getElementById('pdDesc').textContent = p.description || '';
     document.getElementById('pdQtyVal').textContent = 1;
+    _pdQty = 1;
+    const tiersEl = document.getElementById('pdVolumeTiers');
+    if (Array.isArray(p.volume_pricing) && p.volume_pricing.length) {
+      tiersEl.hidden = false;
+      tiersEl.innerHTML = renderVolumeTiersHTML(p.volume_pricing, 1);
+    } else { tiersEl.hidden = true; tiersEl.innerHTML = ''; }
     const note   = document.getElementById('pdDiscountNote');
     const sizesEl = document.getElementById('pdSizes');
     const addBtn  = document.getElementById('pdAddBtn');
@@ -1031,13 +1043,15 @@
           `<button class="pd-size-btn" data-pid="${v.id}" onclick="selectPDVariant('${v.id}',this)"${!v.in_stock ? ' disabled' : ''}>${esc(sizeLabel(v.name)||v.name)}${!v.in_stock ? ' — Out of Stock' : ''}</button>`
         ).join('');
       }
-      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select Size</div><div class="pd-size-btns">${sizeBtns}</div>`;
-      addBtn.textContent = 'Select a size';
+      const vType = p.variant_type || 'Size';
+      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select ${esc(vType)}</div><div class="pd-size-btns">${sizeBtns}</div>`;
+      addBtn.textContent = `Select a ${esc(vType.toLowerCase())}`;
       addBtn.disabled = true;
     } else {
-      _pdProduct = p;
-      const orig = Number(p.price || 0);
+      const volPrice = getVolumePrice(p.volume_pricing, 1);
+      const orig = volPrice !== null ? volPrice : Number(p.price || 0);
       const disc = discountedPrice(orig);
+      _pdProduct = { ...p, price: _discountPct ? disc : orig };
       document.getElementById('pdPrice').textContent = '$' + (_discountPct ? disc : orig).toFixed(2);
       if (_discountPct) {
         note.textContent = `Partner price: $${disc.toFixed(2)} (${_discountPct}% off $${orig.toFixed(2)})`;
@@ -1117,9 +1131,40 @@
     document.body.style.overflow = '';
   }
 
+  function renderVolumeTiersHTML(tiers, activeQty) {
+    const rows = tiers.map(t => {
+      const rangeLabel = t.max_qty ? `${t.min_qty}–${t.max_qty}` : `${t.min_qty}+`;
+      const isActive = activeQty >= t.min_qty && (!t.max_qty || activeQty <= t.max_qty);
+      const price = discountedPrice(Number(t.price));
+      const priceStr = _discountPct ? `$${price.toFixed(2)} <span style="text-decoration:line-through;font-size:0.75em;opacity:0.6;">$${Number(t.price).toFixed(2)}</span>` : `$${Number(t.price).toFixed(2)}`;
+      return `<tr class="${isActive ? 'tier-active' : ''}"><td>${rangeLabel} units</td><td>${priceStr} each</td></tr>`;
+    }).join('');
+    return `<table class="pd-tiers"><thead><tr><th>Quantity</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function getVolumePrice(tiers, qty) {
+    if (!tiers || !tiers.length) return null;
+    const tier = [...tiers].reverse().find(t => qty >= t.min_qty);
+    return tier ? Number(tier.price) : null;
+  }
+
   function pdQty(delta) {
     _pdQty = Math.max(1, _pdQty + delta);
     document.getElementById('pdQtyVal').textContent = _pdQty;
+    const tiers = _pdGroup && _pdGroup.representative.volume_pricing;
+    if (tiers && tiers.length) {
+      const tiersEl = document.getElementById('pdVolumeTiers');
+      tiersEl.innerHTML = renderVolumeTiersHTML(tiers, _pdQty);
+      const vPrice = getVolumePrice(tiers, _pdQty);
+      if (vPrice !== null && _pdProduct) {
+        const disc = discountedPrice(vPrice);
+        const shown = _discountPct ? disc : vPrice;
+        _pdProduct = { ..._pdProduct, price: shown };
+        document.getElementById('pdPrice').textContent = '$' + shown.toFixed(2);
+        const note = document.getElementById('pdDiscountNote');
+        if (_discountPct) { note.textContent = `Partner price: $${disc.toFixed(2)} (${_discountPct}% off $${vPrice.toFixed(2)})`; note.style.display = ''; }
+      }
+    }
   }
 
   function pdAddToCart() {
