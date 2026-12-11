@@ -267,18 +267,18 @@
     }
     .pd-drawer.open { transform: translateX(0); }
     .pd-img {
-      width: 100%; height: 320px; object-fit: cover;
+      width: 100%; height: 420px; object-fit: contain;
       background: var(--cream); flex-shrink: 0; display: block;
     }
     .pd-img-ph {
-      width: 100%; height: 320px; flex-shrink: 0;
+      width: 100%; height: 420px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
       font-size: 5rem;
       background: linear-gradient(135deg, var(--cream) 0%, var(--green-tint) 100%);
     }
-    .pd-gallery { position: relative; overflow: hidden; height: 320px; flex-shrink: 0; }
+    .pd-gallery { position: relative; overflow: hidden; height: 420px; flex-shrink: 0; }
     .pd-gallery-track { display: flex; height: 100%; transition: transform 0.3s ease; }
-    .pd-gallery-track img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; display: block; }
+    .pd-gallery-track img { width: 100%; height: 100%; object-fit: contain; background: var(--cream); flex-shrink: 0; display: block; }
     .pd-gallery-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.88); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: background 0.15s; z-index: 2; }
     .pd-gallery-btn:hover { background: #fff; }
     .pd-gallery-btn.prev { left: 10px; }
