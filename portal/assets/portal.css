@@ -658,7 +658,8 @@ img { display: block; max-width: 100%; }
   background: var(--a-white);
   border-radius: var(--radius);
   width: 100%; max-width: 580px;
-  max-height: 90vh; overflow-y: auto;
+  max-height: 90vh;
+  display: flex; flex-direction: column;
   box-shadow: var(--shadow-lg);
   animation: slideUp 0.2s ease;
 }
@@ -671,7 +672,7 @@ img { display: block; max-width: 100%; }
 .modal-header h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600; }
 .btn-modal-close { background: none; color: var(--a-gray); font-size: 1.3rem; padding: 4px; transition: var(--transition); }
 .btn-modal-close:hover { color: var(--a-charcoal); }
-.modal-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.modal-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; flex: 1; }
 .modal-footer { padding: 16px 24px; border-top: 1px solid var(--a-gray-pale); display: flex; gap: 10px; justify-content: flex-end; }
 
 /* Admin form elements */
