@@ -149,11 +149,14 @@
     <div class="modal-body">
       <p class="admin-error hidden" id="p-error"></p>
 
-      <label class="admin-label">Product name *</label>
-      <input class="admin-input" id="p-name" type="text" placeholder="e.g. Bamboo Bath Towel Set" />
+      <div>
+        <label class="admin-label">Product name *</label>
+        <input class="admin-input" id="p-name" type="text" placeholder="e.g. Bamboo Bath Towel Set" />
+      </div>
 
-      <label class="admin-label" style="margin-top:14px;">Category *</label>
-      <select class="admin-input" id="p-category">
+      <div>
+        <label class="admin-label">Category *</label>
+        <select class="admin-input" id="p-category">
         <option value="">— Select category —</option>
         <option value="Linens & Towels">🛏 Linens & Towels</option>
         <option value="Pillows & Bedding">😴 Pillows & Bedding</option>
@@ -163,34 +166,41 @@
         <option value="Local Goods">🍁 Local Goods</option>
         <option value="Gift Cards">🎁 Gift Cards</option>
       </select>
+      </div>
 
-      <label class="admin-label" style="margin-top:14px;">Price (CAD) *</label>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;">
-        <div>
-          <input class="admin-input" id="p-price" type="number" min="0" step="0.01" placeholder="0.00" style="max-width:160px;" />
-          <p style="font-size:0.72rem;color:var(--a-gray);margin-top:3px;">Regular / starting price</p>
-        </div>
-        <div>
-          <input class="admin-input" id="p-compare-price" type="number" min="0" step="0.01" placeholder="0.00" style="max-width:160px;" />
-          <p style="font-size:0.72rem;color:var(--a-gray);margin-top:3px;">Compare-at "was $X" <em>(optional)</em></p>
+      <div>
+        <label class="admin-label">Price (CAD) *</label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <input class="admin-input" id="p-price" type="number" min="0" step="0.01" placeholder="0.00" style="max-width:160px;" />
+            <p style="font-size:0.72rem;color:var(--a-gray);margin-top:3px;">Regular / starting price</p>
+          </div>
+          <div>
+            <input class="admin-input" id="p-compare-price" type="number" min="0" step="0.01" placeholder="0.00" style="max-width:160px;" />
+            <p style="font-size:0.72rem;color:var(--a-gray);margin-top:3px;">Compare-at "was $X" <em>(optional)</em></p>
+          </div>
         </div>
       </div>
 
-      <label class="admin-label" style="margin-top:14px;">Description</label>
-      <textarea class="admin-input" id="p-description" rows="3" placeholder="Short product description shown on the shop page…"></textarea>
-
-      <label class="admin-label" style="margin-top:14px;">Product photo <span style="font-weight:400;color:var(--a-gray);">— main card thumbnail</span></label>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
-        <input class="admin-input" id="p-image" type="url" placeholder="Paste URL or upload…" style="flex:1;" />
-        <label class="btn-upload" for="p-image-file" title="Upload from device">📷 Upload</label>
-        <input type="file" id="p-image-file" accept="image/*" style="display:none;"
-               onchange="uploadPhoto(this,'p-image','p-image-preview','p-image-status')" />
+      <div>
+        <label class="admin-label">Description</label>
+        <textarea class="admin-input" id="p-description" rows="3" placeholder="Short product description shown on the shop page…"></textarea>
       </div>
-      <div id="p-image-status" class="upload-status"></div>
-      <div id="p-image-preview" class="upload-preview"></div>
+
+      <div>
+        <label class="admin-label">Product photo <span style="font-weight:400;color:var(--a-gray);">— main card thumbnail</span></label>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
+          <input class="admin-input" id="p-image" type="url" placeholder="Paste URL or upload…" style="flex:1;" />
+          <label class="btn-upload" for="p-image-file" title="Upload from device">📷 Upload</label>
+          <input type="file" id="p-image-file" accept="image/*" style="display:none;"
+                 onchange="uploadPhoto(this,'p-image','p-image-preview','p-image-status')" />
+        </div>
+        <div id="p-image-status" class="upload-status"></div>
+        <div id="p-image-preview" class="upload-preview"></div>
+      </div>
 
       <!-- ── Gallery images ──────────────────────────────────── -->
-      <div style="margin-top:16px;">
+      <div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
           <label class="admin-label" style="margin:0;">Gallery Photos <span style="font-weight:400;color:var(--a-gray);">— shown in the product drawer carousel</span></label>
           <button type="button" onclick="addGallerySlot()" class="btn-secondary" style="font-size:0.78rem;padding:5px 14px;white-space:nowrap;">+ Add Photo</button>
@@ -198,9 +208,11 @@
         <div id="gallery-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
-      <label class="admin-label" style="margin-top:14px;">Stripe Price ID <span style="font-weight:400;color:var(--a-gray);">— for single-price products only</span></label>
-      <input class="admin-input" id="p-stripe-price-id" type="text" placeholder="price_xxxxxxxxxxxxxxxx (from Stripe dashboard)" />
-      <p style="font-size:0.72rem;color:var(--a-gray);margin-top:4px;">If this product has size variants, leave blank — each variant has its own Stripe Price ID below.</p>
+      <div>
+        <label class="admin-label">Stripe Price ID <span style="font-weight:400;color:var(--a-gray);">— for single-price products only</span></label>
+        <input class="admin-input" id="p-stripe-price-id" type="text" placeholder="price_xxxxxxxxxxxxxxxx (from Stripe dashboard)" />
+        <p style="font-size:0.72rem;color:var(--a-gray);margin-top:4px;">If this product has size variants, leave blank — each variant has its own Stripe Price ID below.</p>
+      </div>
 
       <!-- ── Variants ───────────────────────────────────────── -->
       <div style="margin-top:20px;border-top:1px solid var(--a-gray-pale);padding-top:16px;">
