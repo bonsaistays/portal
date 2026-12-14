@@ -238,12 +238,12 @@
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
           <div>
             <label class="admin-label" style="margin:0;">Bulk Pricing <span style="font-weight:400;color:var(--a-gray);">— optional</span></label>
-            <p style="font-size:0.72rem;color:var(--a-gray);margin:4px 0 0;">Price per unit drops as quantity increases. Shown as a table in the shop drawer.</p>
+            <p style="font-size:0.72rem;color:var(--a-gray);margin:4px 0 0;">Percentage discount applied to any variant's price as quantity increases. One table covers all sizes/variants.</p>
           </div>
           <button type="button" onclick="addTierRow()" class="btn-secondary" style="font-size:0.78rem;padding:5px 14px;white-space:nowrap;flex-shrink:0;">+ Add Tier</button>
         </div>
         <div id="tiers-col-headers" style="display:none;grid-template-columns:1fr 1fr 1fr 28px;gap:6px;padding:0 2px 4px;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--a-gray);">
-          <span>Min Qty</span><span>Max Qty (blank = ∞)</span><span>Price Each</span><span></span>
+          <span>Min Qty</span><span>Max Qty (blank = ∞)</span><span>Discount %</span><span></span>
         </div>
         <div id="tiers-list" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
@@ -445,7 +445,7 @@
       in_stock:        document.getElementById('p-in-stock').checked,
       variants:        variants.length ? variants : null,
       variant_type:   document.getElementById('p-variant-type').value.trim() || null,
-      volume_pricing: (() => { const tiers = Array.from(document.querySelectorAll('.t-row')).map(r => ({ min_qty: parseInt(r.querySelector('.t-min').value)||1, max_qty: parseInt(r.querySelector('.t-max').value)||null, price: parseFloat(r.querySelector('.t-price').value)||0 })).filter(t => t.price > 0); return tiers.length ? tiers : null; })(),
+      volume_pricing: (() => { const tiers = Array.from(document.querySelectorAll('.t-row')).map(r => ({ min_qty: parseInt(r.querySelector('.t-min').value)||1, max_qty: parseInt(r.querySelector('.t-max').value)||null, discount_pct: parseInt(r.querySelector('.t-pct').value)||0 })).filter(t => t.discount_pct > 0); return tiers.length ? tiers : null; })(),
       images:          (() => { const imgs = Array.from(document.querySelectorAll('.g-url')).map(i => i.value.trim()).filter(Boolean); return imgs.length ? imgs : null; })(),
     };
 
@@ -535,7 +535,7 @@
     row.innerHTML = `
       <input class="admin-input t-min" type="number" placeholder="1" min="1" value="${t.min_qty ?? ''}" style="margin:0;" />
       <input class="admin-input t-max" type="number" placeholder="∞" min="1" value="${t.max_qty ?? ''}" style="margin:0;" />
-      <input class="admin-input t-price" type="number" placeholder="0.00" step="0.01" min="0" value="${t.price ?? ''}" style="margin:0;" />
+      <input class="admin-input t-pct" type="number" placeholder="e.g. 10" step="1" min="1" max="99" value="${t.discount_pct ?? ''}" style="margin:0;" />
       <button type="button" onclick="this.closest('.t-row').remove();updateTierHeaders()" style="color:#DC2626;background:none;border:none;cursor:pointer;font-size:1.1rem;padding:0;line-height:1;" title="Remove">✕</button>`;
     list.appendChild(row);
     updateTierHeaders();

@@ -1019,7 +1019,7 @@
     const tiersEl = document.getElementById('pdVolumeTiers');
     if (Array.isArray(p.volume_pricing) && p.volume_pricing.length) {
       tiersEl.hidden = false;
-      tiersEl.innerHTML = renderVolumeTiersHTML(p.volume_pricing, 1);
+      tiersEl.innerHTML = renderVolumeTiersHTML(p.volume_pricing, 1, Number(p.price || 0));
     } else { tiersEl.hidden = true; tiersEl.innerHTML = ''; }
     const note   = document.getElementById('pdDiscountNote');
     const sizesEl = document.getElementById('pdSizes');
@@ -1048,10 +1048,11 @@
       addBtn.textContent = `Select a ${esc(vType.toLowerCase())}`;
       addBtn.disabled = true;
     } else {
-      const volPrice = getVolumePrice(p.volume_pricing, 1);
-      const orig = volPrice !== null ? volPrice : Number(p.price || 0);
+      const basePrice = Number(p.price || 0);
+      const volPrice = getVolumePrice(p.volume_pricing, 1, basePrice);
+      const orig = volPrice !== null ? volPrice : basePrice;
       const disc = discountedPrice(orig);
-      _pdProduct = { ...p, price: _discountPct ? disc : orig };
+      _pdProduct = { ...p, price: _discountPct ? disc : orig, _basePrice: basePrice };
       document.getElementById('pdPrice').textContent = '$' + (_discountPct ? disc : orig).toFixed(2);
       if (_discountPct) {
         note.textContent = `Partner price: $${disc.toFixed(2)} (${_discountPct}% off $${orig.toFixed(2)})`;
@@ -1066,18 +1067,31 @@
     document.body.style.overflow = 'hidden';
   }
 
+  function _applyTiersAndPartner(basePrice, tiers, qty) {
+    const volPrice = getVolumePrice(tiers, qty, basePrice);
+    const afterVol = volPrice !== null ? volPrice : basePrice;
+    const afterDisc = discountedPrice(afterVol);
+    return { afterVol, afterDisc, displayed: _discountPct ? afterDisc : afterVol };
+  }
+
   function selectPDVariant(id, btn) {
     const p = _allProducts.find(x => x.id === id);
     if (!p) return;
-    _pdProduct = p;
-    const orig = Number(p.price || 0);
-    const disc = discountedPrice(orig);
-    document.getElementById('pdPrice').textContent = '$' + (_discountPct ? disc : orig).toFixed(2);
+    const basePrice = Number(p.price || 0);
+    const tiers = _pdGroup && _pdGroup.representative.volume_pricing;
+    const { afterVol, afterDisc, displayed } = _applyTiersAndPartner(basePrice, tiers, _pdQty);
+    _pdProduct = { ...p, price: displayed, _basePrice: basePrice };
+    document.getElementById('pdPrice').textContent = '$' + displayed.toFixed(2);
     const note = document.getElementById('pdDiscountNote');
     if (_discountPct) {
-      note.textContent = `Partner price: $${disc.toFixed(2)} (${_discountPct}% off $${orig.toFixed(2)})`;
+      note.textContent = `Partner price: $${afterDisc.toFixed(2)} (${_discountPct}% off $${afterVol.toFixed(2)})`;
       note.style.display = '';
     } else { note.style.display = 'none'; }
+    if (tiers && tiers.length) {
+      const tiersEl = document.getElementById('pdVolumeTiers');
+      tiersEl.hidden = false;
+      tiersEl.innerHTML = renderVolumeTiersHTML(tiers, _pdQty, basePrice);
+    }
     document.querySelectorAll('.pd-size-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const addBtn = document.getElementById('pdAddBtn');
@@ -1086,21 +1100,27 @@
   }
 
   function selectEVVariant(btn) {
-    const price   = Number(btn.dataset.price || 0);
+    const basePrice = Number(btn.dataset.price || 0);
     const label   = btn.dataset.label;
     const stripe  = btn.dataset.stripe || null;
     const inStock = btn.dataset.instock !== 'false';
-    const disc    = discountedPrice(price);
-    document.getElementById('pdPrice').textContent = '$' + (_discountPct ? disc : price).toFixed(2);
+    const tiers = _pdGroup && _pdGroup.representative.volume_pricing;
+    const { afterVol, afterDisc, displayed } = _applyTiersAndPartner(basePrice, tiers, _pdQty);
+    document.getElementById('pdPrice').textContent = '$' + displayed.toFixed(2);
     const note = document.getElementById('pdDiscountNote');
     if (_discountPct) {
-      note.textContent = `Partner price: $${disc.toFixed(2)} (${_discountPct}% off $${price.toFixed(2)})`;
+      note.textContent = `Partner price: $${afterDisc.toFixed(2)} (${_discountPct}% off $${afterVol.toFixed(2)})`;
       note.style.display = '';
     } else { note.style.display = 'none'; }
+    if (tiers && tiers.length) {
+      const tiersEl = document.getElementById('pdVolumeTiers');
+      tiersEl.hidden = false;
+      tiersEl.innerHTML = renderVolumeTiersHTML(tiers, _pdQty, basePrice);
+    }
     document.querySelectorAll('.pd-size-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const rep = _pdGroup.representative;
-    _pdProduct = { id: rep.id + '::' + label, name: _pdGroup.base + ' — ' + label, price: _discountPct ? disc : price, image_url: rep.image_url, in_stock: inStock, stripe_price_id: stripe };
+    _pdProduct = { id: rep.id + '::' + label, name: _pdGroup.base + ' — ' + label, price: displayed, _basePrice: basePrice, image_url: rep.image_url, in_stock: inStock, stripe_price_id: stripe };
     const addBtn = document.getElementById('pdAddBtn');
     addBtn.textContent = inStock ? 'Add to Cart' : 'Out of Stock';
     addBtn.disabled = !inStock;
@@ -1131,39 +1151,40 @@
     document.body.style.overflow = '';
   }
 
-  function renderVolumeTiersHTML(tiers, activeQty) {
+  function renderVolumeTiersHTML(tiers, activeQty, basePrice) {
     const rows = tiers.map(t => {
       const rangeLabel = t.max_qty ? `${t.min_qty}–${t.max_qty}` : `${t.min_qty}+`;
       const isActive = activeQty >= t.min_qty && (!t.max_qty || activeQty <= t.max_qty);
-      const price = discountedPrice(Number(t.price));
-      const priceStr = _discountPct ? `$${price.toFixed(2)} <span style="text-decoration:line-through;font-size:0.75em;opacity:0.6;">$${Number(t.price).toFixed(2)}</span>` : `$${Number(t.price).toFixed(2)}`;
-      return `<tr class="${isActive ? 'tier-active' : ''}"><td>${rangeLabel} units</td><td>${priceStr} each</td></tr>`;
+      const pct = t.discount_pct || 0;
+      const afterVol = basePrice != null ? (basePrice * (1 - pct / 100)) : null;
+      const afterDisc = afterVol != null ? discountedPrice(afterVol) : null;
+      const shown = _discountPct && afterDisc != null ? afterDisc : afterVol;
+      const priceStr = shown != null ? (_discountPct ? `$${shown.toFixed(2)} <span style="text-decoration:line-through;font-size:0.75em;opacity:0.6;">$${afterVol.toFixed(2)}</span>` : `$${shown.toFixed(2)} each`) : `${pct}% off`;
+      return `<tr class="${isActive ? 'tier-active' : ''}"><td>${rangeLabel} units</td><td>${pct}% off</td><td>${priceStr}</td></tr>`;
     }).join('');
-    return `<table class="pd-tiers"><thead><tr><th>Quantity</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table>`;
+    return `<table class="pd-tiers"><thead><tr><th>Quantity</th><th>Discount</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
-  function getVolumePrice(tiers, qty) {
-    if (!tiers || !tiers.length) return null;
+  function getVolumePrice(tiers, qty, basePrice) {
+    if (!tiers || !tiers.length || basePrice == null) return null;
     const tier = [...tiers].reverse().find(t => qty >= t.min_qty);
-    return tier ? Number(tier.price) : null;
+    if (!tier || !tier.discount_pct) return null;
+    return basePrice * (1 - tier.discount_pct / 100);
   }
 
   function pdQty(delta) {
     _pdQty = Math.max(1, _pdQty + delta);
     document.getElementById('pdQtyVal').textContent = _pdQty;
     const tiers = _pdGroup && _pdGroup.representative.volume_pricing;
-    if (tiers && tiers.length) {
+    if (tiers && tiers.length && _pdProduct) {
+      const basePrice = _pdProduct._basePrice ?? Number(_pdProduct.price);
       const tiersEl = document.getElementById('pdVolumeTiers');
-      tiersEl.innerHTML = renderVolumeTiersHTML(tiers, _pdQty);
-      const vPrice = getVolumePrice(tiers, _pdQty);
-      if (vPrice !== null && _pdProduct) {
-        const disc = discountedPrice(vPrice);
-        const shown = _discountPct ? disc : vPrice;
-        _pdProduct = { ..._pdProduct, price: shown };
-        document.getElementById('pdPrice').textContent = '$' + shown.toFixed(2);
-        const note = document.getElementById('pdDiscountNote');
-        if (_discountPct) { note.textContent = `Partner price: $${disc.toFixed(2)} (${_discountPct}% off $${vPrice.toFixed(2)})`; note.style.display = ''; }
-      }
+      tiersEl.innerHTML = renderVolumeTiersHTML(tiers, _pdQty, basePrice);
+      const { afterVol, afterDisc, displayed } = _applyTiersAndPartner(basePrice, tiers, _pdQty);
+      _pdProduct = { ..._pdProduct, price: displayed, _basePrice: basePrice };
+      document.getElementById('pdPrice').textContent = '$' + displayed.toFixed(2);
+      const note = document.getElementById('pdDiscountNote');
+      if (_discountPct) { note.textContent = `Partner price: $${afterDisc.toFixed(2)} (${_discountPct}% off $${afterVol.toFixed(2)})`; note.style.display = ''; }
     }
   }
 
