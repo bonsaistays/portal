@@ -1413,6 +1413,8 @@
       _snap = { hkTotal, linenTotal, changeoverTotal, membershipFee, membershipTier: tierLabel, netSavings };
     }
 
+    let _snap = { hkTotal: 0, linenTotal: 0, changeoverTotal: 0, membershipFee: null, membershipTier: '', netSavings: null, propertyDetails: '' };
+
     // Init
     calculate();
 
@@ -1421,7 +1423,7 @@
       if (!new URLSearchParams(window.location.search).get('embed')) return;
       // Report height to parent so iframe can auto-resize
       function reportHeight() {
-        parent.postMessage({ bonsaiIframeHeight: document.documentElement.scrollHeight }, '*');
+        parent.postMessage({ bonsaiIframeHeight: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
       }
       window.addEventListener('load', reportHeight);
       window.addEventListener('resize', reportHeight);
@@ -1469,7 +1471,6 @@
 
     // ── MODAL ────────────────────────────────────────────
     // Snapshot of last calculated values for the modal summary
-    let _snap = { hkTotal: 0, linenTotal: 0, changeoverTotal: 0, membershipFee: null, membershipTier: '', netSavings: null, propertyDetails: '' };
 
     function buildPropertyDetails() {
       const king  = parseInt(document.getElementById('king').value)    || 0;

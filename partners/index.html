@@ -731,7 +731,7 @@
     window.addEventListener('message', function(e) {
       if (e.data && e.data.bonsaiIframeHeight) {
         var iframe = document.getElementById('quoteEmbed');
-        if (iframe) iframe.height = e.data.bonsaiIframeHeight + 32;
+        if (iframe) iframe.height = e.data.bonsaiIframeHeight;
       }
     });
   </script>
