@@ -156,7 +156,7 @@ img { max-width: 100%; display: block; }
   gap: 8px;
 }
 .nav-logo span { color: rgba(255,255,255,0.75); }
-.nav-logo img { height: 72px !important; width: auto !important; margin: -10px 0; }
+.nav-logo img { height: 96px !important; width: auto !important; margin: -16px 0; }
 
 /* Outline buttons in the nav: white while the nav sits over a dark hero */
 .nav.nav-on-dark:not(.scrolled) .nav-cta .btn-outline {
@@ -346,7 +346,7 @@ img { max-width: 100%; display: block; }
   /* Nav */
   .nav-links, .nav-cta { display: none; }
   .nav-hamburger { display: flex; }
-  .nav-logo img { height: 54px !important; width: auto !important; margin: -8px 0; }
+  .nav-logo img { height: 68px !important; width: auto !important; margin: -10px 0; }
   .nav-badge { font-size: 0.6rem; padding: 2px 7px; }
   .nav-inner { padding: 0 16px; }
   .nav-logo { gap: 6px; }
