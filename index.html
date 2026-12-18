@@ -262,8 +262,13 @@
       .split-panel { min-height: 50vh; flex: none !important; }
       .split-panel:hover { flex: none !important; }
       .split-divider { display: none; }
-      .split-logo { top: 24px; }
-      .split-overlay { padding: 40px 28px; }
+      .split-logo { top: 20px; }
+      .split-logo a img { height: 96px; }
+      .split-overlay { position: relative; inset: auto; min-height: 50vh; padding: 40px 28px; }
+      .panel-guest .split-overlay { padding-top: 150px; }
+      .panel-partner .split-overlay { padding: 40px 28px; }
+      .panel-content { max-width: none; }
+      .scroll-hint { display: none; }
     }
   </style>
 </head>
