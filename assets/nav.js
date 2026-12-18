@@ -4,11 +4,34 @@
   var navLinks  = document.querySelector('.nav-links');
   var navCta    = document.querySelector('.nav-cta');
 
+  // ── Logo: bronze bonsai with white or black lettering to suit the nav ──
+  var navImg = document.querySelector('.nav-logo img');
+  function isLightColor(c) {
+    var m = c.match(/[\d.]+/g);
+    return !!m && (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 > 0.6;
+  }
+  function updateLogo() {
+    if (!navImg || navImg.id === 'navLogo') return;
+    var link = document.querySelector('.nav-links a');
+    if (!link) return;
+    var file = isLightColor(getComputedStyle(link).color) ? 'Logo White.png' : 'Logo Black.png';
+    var src = navImg.getAttribute('src');
+    var next = src.replace(/Logo (Black|White)\.png/, file);
+    if (next !== src) navImg.setAttribute('src', next);
+  }
+
   // ── Scroll effect ──────────────────────────────────────────────────────
+  var wasScrolled = null;
   function onScroll() {
     if (!nav) return;
-    if (window.scrollY > 40) { nav.classList.add('scrolled'); }
+    var scrolled = window.scrollY > 40;
+    if (scrolled) { nav.classList.add('scrolled'); }
     else { nav.classList.remove('scrolled'); }
+    if (scrolled !== wasScrolled) {
+      wasScrolled = scrolled;
+      updateLogo();
+      setTimeout(updateLogo, 350);
+    }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();

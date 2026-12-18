@@ -394,7 +394,7 @@
   <nav class="nav" id="mainNav">
     <div class="nav-inner">
       <a href="../index.html" class="nav-logo">
-        <img src="../PhotosLogos/Logo Black.png" alt="Bonsai Stays" style="height:52px;width:auto;display:block;filter:brightness(0) invert(1);" id="navLogo" />
+        <img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:52px;width:auto;display:block;" id="navLogo" />
         <span class="nav-badge guest">Guests</span>
       </a>
       <ul class="nav-links">
@@ -719,7 +719,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="footer-logo"><img src="../PhotosLogos/Logo Black.png" alt="Bonsai Stays" style="height:44px;width:auto;filter:brightness(0) invert(1);display:block;" /></div>
+          <div class="footer-logo"><img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:44px;width:auto;display:block;" /></div>
           <p class="footer-desc">Curated properties and premium guest experiences across Ontario. Stop rolling the dice on your stays — book with confidence.</p>
           <div class="footer-social">
             <a href="https://www.instagram.com/bonsaistays/" aria-label="Instagram" target="_blank" rel="noopener">in</a>
@@ -846,7 +846,7 @@
     // ── Nav logo tint on scroll ────────────────────────────────────────────
     window.addEventListener('scroll', () => {
       const logo = document.getElementById('navLogo');
-      if (logo) logo.style.filter = window.scrollY > 60 ? 'brightness(0)' : 'brightness(0) invert(1)';
+      if (logo) logo.setAttribute('src', logo.getAttribute('src').replace(/Logo (Black|White)\.png/, window.scrollY > 60 ? 'Logo Black.png' : 'Logo White.png'));
     });
 
     initReferral();
