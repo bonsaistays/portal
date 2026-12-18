@@ -6,15 +6,21 @@
 
   // ── Logo: bronze bonsai with white or black lettering to suit the nav ──
   var navImg = document.querySelector('.nav-logo img');
-  function isLightColor(c) {
-    var m = c.match(/[\d.]+/g);
-    return !!m && (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 > 0.6;
+  function parseColor(c) {
+    var m = c.match(/[\d.]+/g) || [0, 0, 0];
+    return { lum: (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255, a: m.length > 3 ? +m[3] : 1 };
   }
   function updateLogo() {
-    if (!navImg || navImg.id === 'navLogo') return;
     var link = document.querySelector('.nav-links a');
-    if (!link) return;
-    var file = isLightColor(getComputedStyle(link).color) ? 'Logo White.png' : 'Logo Black.png';
+    if (!nav || !link) return;
+    var bg = parseColor(getComputedStyle(nav).backgroundColor);
+    var onDark, onLight = false;
+    if (bg.a > 0.5) { onLight = bg.lum > 0.6; onDark = !onLight; }
+    else { onDark = parseColor(getComputedStyle(link).color).lum > 0.6; }
+    nav.classList.toggle('nav-on-dark', onDark);
+    nav.classList.toggle('nav-on-light', onLight);
+    if (!navImg || navImg.id === 'navLogo') return;
+    var file = onDark ? 'Logo White.png' : 'Logo Black.png';
     var src = navImg.getAttribute('src');
     var next = src.replace(/Logo (Black|White)\.png/, file);
     if (next !== src) navImg.setAttribute('src', next);

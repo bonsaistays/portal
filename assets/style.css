@@ -117,7 +117,7 @@ img { max-width: 100%; display: block; }
 }
 .btn-gold {
   background: var(--gold);
-  color: var(--white);
+  color: #1F3314;
   border-color: var(--gold);
 }
 .btn-gold:hover {
@@ -156,6 +156,19 @@ img { max-width: 100%; display: block; }
   gap: 8px;
 }
 .nav-logo span { color: rgba(255,255,255,0.75); }
+.nav-logo img { height: 72px !important; width: auto !important; margin: -10px 0; }
+
+/* Outline buttons in the nav: white while the nav sits over a dark hero */
+.nav.nav-on-dark:not(.scrolled) .nav-cta .btn-outline {
+  color: #fff;
+  border-color: rgba(255,255,255,0.9);
+  background: rgba(255,255,255,0.1);
+}
+.nav.nav-on-dark:not(.scrolled) .nav-cta .btn-outline:hover {
+  background: #fff;
+  color: var(--green-deep);
+  border-color: #fff;
+}
 .nav-links {
   display: flex;
   align-items: center;
@@ -176,6 +189,11 @@ img { max-width: 100%; display: block; }
 .nav.scrolled .nav-links a { color: var(--gray-mid); }
 .nav.scrolled .nav-links a:hover { color: var(--green-deep); }
 .nav.scrolled .nav-hamburger span { background: var(--green-deep); }
+
+/* Nav with a light background from the start: dark link text (low specificity so page styles still win) */
+:where(.nav.nav-on-light) .nav-links a { color: var(--gray-mid); }
+:where(.nav.nav-on-light) .nav-links a:hover { color: var(--green-deep); }
+:where(.nav.nav-on-light) .nav-hamburger span { background: var(--green-deep); }
 .nav-cta { display: flex; align-items: center; gap: 12px; }
 .nav-badge {
   font-size: 0.7rem;
@@ -328,7 +346,7 @@ img { max-width: 100%; display: block; }
   /* Nav */
   .nav-links, .nav-cta { display: none; }
   .nav-hamburger { display: flex; }
-  .nav-logo img { height: 38px !important; width: auto !important; }
+  .nav-logo img { height: 54px !important; width: auto !important; margin: -8px 0; }
   .nav-badge { font-size: 0.6rem; padding: 2px 7px; }
   .nav-inner { padding: 0 16px; }
   .nav-logo { gap: 6px; }
