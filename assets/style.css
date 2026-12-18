@@ -157,6 +157,7 @@ img { max-width: 100%; display: block; }
 }
 .nav-logo span { color: rgba(255,255,255,0.75); }
 .nav-logo img { height: 96px !important; width: auto !important; margin: -16px 0; }
+.nav.nav-measuring, .nav.nav-measuring * { transition: none !important; }
 
 /* Outline buttons in the nav: white while the nav sits over a dark hero */
 .nav.nav-on-dark:not(.scrolled) .nav-cta .btn-outline {

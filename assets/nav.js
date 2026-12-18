@@ -10,37 +10,48 @@
     var m = c.match(/[\d.]+/g) || [0, 0, 0];
     return { lum: (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255, a: m.length > 3 ? +m[3] : 1 };
   }
-  function updateLogo() {
+  // Measure once, with transitions off, how this page's nav looks before any scrolling.
+  var startsDark = false, startsLight = false;
+  function measureBase() {
     var link = document.querySelector('.nav-links a');
     if (!nav || !link) return;
+    var wasScrolled = nav.classList.contains('scrolled');
+    nav.classList.remove('scrolled');
     var bg = parseColor(getComputedStyle(nav).backgroundColor);
-    var onDark, onLight = false;
-    if (bg.a > 0.5) { onLight = bg.lum > 0.6; onDark = !onLight; }
-    else { onDark = parseColor(getComputedStyle(link).color).lum > 0.6; }
+    if (bg.a > 0.5) { startsLight = bg.lum > 0.6; startsDark = !startsLight; }
+    else { startsDark = parseColor(getComputedStyle(link).color).lum > 0.6; }
+    if (wasScrolled) nav.classList.add('scrolled');
+  }
+
+  // The state follows the nav's own "scrolled" class, never mid-transition colours.
+  function applyNavState() {
+    if (!nav) return;
+    var onLight = nav.classList.contains('scrolled') || startsLight;
+    var onDark = !onLight && startsDark;
     nav.classList.toggle('nav-on-dark', onDark);
     nav.classList.toggle('nav-on-light', onLight);
     if (!navImg || navImg.id === 'navLogo') return;
-    var file = onDark ? 'Logo White.png' : 'Logo Black.png';
     var src = navImg.getAttribute('src');
-    var next = src.replace(/Logo (Black|White)\.png/, file);
+    var next = src.replace(/Logo (Black|White)\.png/, onDark ? 'Logo White.png' : 'Logo Black.png');
     if (next !== src) navImg.setAttribute('src', next);
   }
 
   // ── Scroll effect ──────────────────────────────────────────────────────
-  var wasScrolled = null;
   function onScroll() {
     if (!nav) return;
-    var scrolled = window.scrollY > 40;
-    if (scrolled) { nav.classList.add('scrolled'); }
+    if (window.scrollY > 40) { nav.classList.add('scrolled'); }
     else { nav.classList.remove('scrolled'); }
-    if (scrolled !== wasScrolled) {
-      wasScrolled = scrolled;
-      updateLogo();
-      setTimeout(updateLogo, 350);
-    }
   }
+  // Set the starting state with transitions off so nothing fades in on page load.
+  if (nav) nav.classList.add('nav-measuring');
+  measureBase();
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+  applyNavState();
+  if (nav) { void nav.offsetWidth; nav.classList.remove('nav-measuring'); }
+  if (nav && window.MutationObserver) {
+    new MutationObserver(applyNavState).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  }
 
   if (!nav || !hamburger) return;
 
