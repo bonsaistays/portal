@@ -74,16 +74,10 @@
       text-align: right;
     }
     .panel-partner .panel-eyebrow {
-      justify-content: flex-end;
-    }
-    .panel-partner .panel-eyebrow::before {
-      display: none;
-    }
-    .panel-partner .panel-eyebrow::after {
-      content: '';
-      width: 28px; height: 1.5px;
-      background: rgba(255,255,255,0.5);
-      display: inline-block;
+      left: auto;
+      right: 56px;
+      text-align: right;
+      color: #F3DDA6;
     }
 
     .split-divider {
@@ -145,22 +139,17 @@
     .panel-content { position: relative; z-index: 5; max-width: 420px; }
 
     .panel-eyebrow {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.7);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .panel-eyebrow::before {
-      content: '';
-      width: 28px; height: 1.5px;
-      background: rgba(255,255,255,0.5);
-      display: inline-block;
+      position: absolute;
+      top: 64px;
+      left: 56px;
+      z-index: 5;
+      max-width: calc(100% - 190px);
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.7rem, 2.6vw, 2.9rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.55);
     }
 
     .panel-content h2 {
@@ -265,8 +254,10 @@
       .split-logo { top: 20px; }
       .split-logo a img { height: 96px; }
       .split-overlay { position: relative; inset: auto; min-height: 50vh; padding: 40px 28px; }
-      .panel-guest .split-overlay { padding-top: 150px; }
-      .panel-partner .split-overlay { padding: 40px 28px; }
+      .panel-eyebrow { top: 124px; left: 28px; max-width: calc(100% - 56px); font-size: 2rem; }
+      .panel-partner .panel-eyebrow { top: 40px; left: auto; right: 28px; }
+      .panel-guest .split-overlay { padding-top: 200px; }
+      .panel-partner .split-overlay { padding: 140px 28px 40px; }
       .panel-content { max-width: none; }
       .scroll-hint { display: none; }
     }
@@ -291,8 +282,8 @@
         loading="eager"
       />
       <div class="split-overlay">
+        <div class="panel-eyebrow">For Travellers</div>
         <div class="panel-content">
-          <div class="panel-eyebrow">For Travellers</div>
           <h2>Your perfect stay, <em>curated</em> for you.</h2>
           <p>Browse professionally managed properties with premium amenities. Book in-stay experiences — massage, yoga, private chef — all scheduled around your getaway.</p>
           <a href="guests/index.html" class="panel-btn">
@@ -320,8 +311,8 @@
         loading="eager"
       />
       <div class="split-overlay">
+        <div class="panel-eyebrow">For Property Owners & Managers</div>
         <div class="panel-content">
-          <div class="panel-eyebrow">For Property Owners & Managers</div>
           <h2>We handle the <em>details</em>. You collect the returns.</h2>
           <p>Housekeeping, linen programs, amenity restocking, guest experience — we operate behind the scenes so your property performs at its best.</p>
           <a href="partners/index.html" class="panel-btn">
@@ -346,7 +337,7 @@
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-224V29ZJPD');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
 
 
 
