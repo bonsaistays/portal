@@ -72,11 +72,9 @@
     }
     .panel-partner .panel-content {
       text-align: right;
+      max-width: 500px;
     }
     .panel-partner .panel-eyebrow {
-      left: auto;
-      right: 56px;
-      text-align: right;
       color: #F3DDA6;
     }
 
@@ -139,11 +137,7 @@
     .panel-content { position: relative; z-index: 5; max-width: 420px; }
 
     .panel-eyebrow {
-      position: absolute;
-      top: 64px;
-      left: 56px;
-      z-index: 5;
-      max-width: calc(100% - 190px);
+      margin-bottom: 10px;
       font-family: 'Dancing Script', cursive;
       font-size: clamp(1.7rem, 2.6vw, 2.9rem);
       font-weight: 700;
@@ -254,10 +248,9 @@
       .split-logo { top: 20px; }
       .split-logo a img { height: 96px; }
       .split-overlay { position: relative; inset: auto; min-height: 50vh; padding: 40px 28px; }
-      .panel-eyebrow { top: 124px; left: 28px; max-width: calc(100% - 56px); font-size: 2rem; }
-      .panel-partner .panel-eyebrow { top: 40px; left: auto; right: 28px; }
-      .panel-guest .split-overlay { padding-top: 200px; }
-      .panel-partner .split-overlay { padding: 140px 28px 40px; }
+      .panel-eyebrow { font-size: 2rem; }
+      .panel-guest .split-overlay { padding-top: 150px; }
+      .panel-partner .split-overlay { padding: 40px 28px; }
       .panel-content { max-width: none; }
       .scroll-hint { display: none; }
     }
@@ -282,8 +275,8 @@
         loading="eager"
       />
       <div class="split-overlay">
-        <div class="panel-eyebrow">For Travellers</div>
         <div class="panel-content">
+          <div class="panel-eyebrow">For Travellers</div>
           <h2>Your perfect stay, <em>curated</em> for you.</h2>
           <p>Browse professionally managed properties with premium amenities. Book in-stay experiences — massage, yoga, private chef — all scheduled around your getaway.</p>
           <a href="guests/index.html" class="panel-btn">
@@ -311,8 +304,8 @@
         loading="eager"
       />
       <div class="split-overlay">
-        <div class="panel-eyebrow">For Property Owners & Managers</div>
         <div class="panel-content">
+          <div class="panel-eyebrow">For Property Owners & Managers</div>
           <h2>We handle the <em>details</em>. You collect the returns.</h2>
           <p>Housekeeping, linen programs, amenity restocking, guest experience — we operate behind the scenes so your property performs at its best.</p>
           <a href="partners/index.html" class="panel-btn">
