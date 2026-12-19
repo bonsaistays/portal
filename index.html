@@ -246,6 +246,9 @@
       .split-panel { min-height: 50vh; flex: none !important; }
       .split-panel:hover { flex: none !important; }
       .split-divider { position: relative; top: auto; left: auto; width: 0; height: 0; background: none; align-self: center; }
+      .split-divider::before, .split-divider::after { content: ''; position: absolute; top: -1px; width: calc(50vw - 88px); height: 2px; background: rgba(255,255,255,0.55); }
+      .split-divider::before { right: 60px; }
+      .split-divider::after { left: 60px; }
       .split-logo { display: none; }
       .split-divider-circle { width: auto; height: auto; background: none; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
       .split-divider-circle img { display: none; }
