@@ -641,7 +641,7 @@
 
 <!-- PROMO STRIP -->
 <div class="promo-strip">
-  <strong>Free shipping</strong> on orders over $75 &nbsp;·&nbsp; Same products used in every Bonsai Stay
+  <strong>Free shipping</strong> on orders over $400 in Canada &amp; $800 to the USA &nbsp;·&nbsp; Same products used in every Bonsai Stay
 </div>
 
 <!-- HERO -->
@@ -662,7 +662,7 @@
 <!-- TRUST BAR -->
 <div class="trust-bar">
   <div class="trust-bar-inner">
-    <div class="trust-pill">🚚 <strong>Free shipping</strong> over $75</div>
+    <div class="trust-pill">🚚 <strong>Free shipping</strong> over $400 CA · $800 US</div>
     <div class="trust-pill">🏨 <strong>Hotel grade</strong> quality</div>
     <div class="trust-pill">🍁 <strong>Canadian</strong> owned</div>
     <div class="trust-pill">🎁 <strong>Gift-ready</strong> packaging</div>
@@ -1463,10 +1463,12 @@
     document.getElementById('cartTotal').textContent    = '$' + subtotal.toFixed(2);
     const shippingEl = document.getElementById('cartShippingNote');
     if (shippingEl) {
-      shippingEl.style.display = subtotal >= 75 ? 'block' : 'block';
-      shippingEl.textContent = subtotal >= 75
+      shippingEl.style.display = 'block';
+      shippingEl.textContent = subtotal >= 800
         ? '🎉 You qualify for free shipping!'
-        : `🚚 Add $${(75 - subtotal).toFixed(2)} more for free shipping`;
+        : subtotal >= 400
+          ? `🎉 Free shipping in Canada! Add $${(800 - subtotal).toFixed(2)} more for free shipping to the USA`
+          : `🚚 Add $${(400 - subtotal).toFixed(2)} more for free shipping in Canada ($800 for the USA)`;
     }
     footer.style.display = 'block';
   }
