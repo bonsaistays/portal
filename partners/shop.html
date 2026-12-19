@@ -1290,7 +1290,8 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: _cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })),
+          items: _cart.map(i => ({ product_id: i.id, name: i.name, price: i.price, qty: i.qty })),
+          shop: 'partner',
           discount_percent: _discountPct || 0,
           success_url: window.location.origin + '/partners/shop.html?order=success',
           cancel_url:  window.location.origin + '/partners/shop.html?order=cancelled',
@@ -1298,7 +1299,7 @@
       });
       const { url, error } = await res.json();
       if (error) throw new Error(error);
-      _cart = []; saveCart();
+      // The cart is cleared on the order-success page, so cancelling at Stripe keeps it.
       window.location.href = url;
     } catch (err) {
       alert('Checkout failed: ' + err.message);
@@ -1315,13 +1316,33 @@
   function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   // ── Order success ──────────────────────────────────────────────
+  // The Stripe webhook saves the order a moment after payment, so poll briefly for the tracking link.
+  function showOrderLink(sessionId, banner, tries) {
+    fetch('/.netlify/functions/order-status?session_id=' + encodeURIComponent(sessionId))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.token) {
+          banner.textContent = '🎉 Order #' + d.order_number + ' confirmed! A confirmation email is on its way. ';
+          const a = document.createElement('a');
+          a.href = '/guests/order.html?t=' + encodeURIComponent(d.token);
+          a.textContent = 'Track your order →';
+          a.style.cssText = 'color:#fff;text-decoration:underline;white-space:nowrap;';
+          banner.appendChild(a);
+        } else if (tries < 8) setTimeout(() => showOrderLink(sessionId, banner, tries + 1), 1500);
+      })
+      .catch(() => { if (tries < 8) setTimeout(() => showOrderLink(sessionId, banner, tries + 1), 1500); });
+  }
+
   (function() {
     const p = new URLSearchParams(location.search);
     if (p.get('order') === 'success') {
+      _cart = []; saveCart();
       const b = document.createElement('div');
       b.style.cssText = 'background:var(--green-deep);color:#fff;text-align:center;padding:18px 24px;font-weight:600;font-size:0.95rem;margin-top:80px;';
-      b.innerHTML = '🎉 Order confirmed! Thank you. A confirmation email is on its way.';
+      b.textContent = '🎉 Order confirmed! Thank you. A confirmation email is on its way.';
       document.querySelector('.shop-hero').insertAdjacentElement('beforebegin', b);
+      const sid = p.get('session_id');
+      if (sid) showOrderLink(sid, b, 0);
       history.replaceState({}, '', location.pathname);
     }
     if (p.get('order') === 'cancelled') {

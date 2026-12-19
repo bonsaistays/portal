@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Track your order — Bonsai Stays</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --green:#2C4A1E; --gold:#C9A45A; --cream:#F5F3EF; --ink:#1C1C1A; --gray:#6B6B66; --line:#E6E1D6; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--cream); color:var(--ink); font-family:'Inter',Arial,sans-serif; line-height:1.55; }
+    header { background:#fff; border-bottom:3px solid var(--gold); }
+    .bar { max-width:760px; margin:0 auto; padding:4px 20px; display:flex; align-items:center; justify-content:space-between; }
+    .bar img { height:84px; width:auto; display:block; }
+    .bar a.back { color:var(--green); font-weight:600; font-size:0.9rem; text-decoration:none; }
+    main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
+    .card { background:#fff; border-radius:14px; padding:28px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+    h1 { font-family:'Playfair Display',serif; font-weight:600; font-size:1.9rem; margin:0 0 4px; color:var(--green); }
+    .sub { color:var(--gray); font-size:0.9rem; margin:0; }
+    .headline { font-size:1.05rem; font-weight:600; margin:22px 0 18px; }
+    .steps { display:flex; gap:0; margin:8px 0 4px; }
+    .step { flex:1; text-align:center; position:relative; font-size:0.78rem; color:var(--gray); }
+    .step .dot { width:26px; height:26px; border-radius:50%; background:var(--line); color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-size:0.8rem; font-weight:700; position:relative; z-index:1; }
+    .step::before { content:''; position:absolute; top:12px; left:-50%; width:100%; height:3px; background:var(--line); }
+    .step:first-child::before { display:none; }
+    .step.done .dot { background:var(--green); }
+    .step.done::before { background:var(--green); }
+    .step.done { color:var(--ink); font-weight:600; }
+    .notice { background:#FEF3E2; border:1px solid #E8CC8A; color:#8A5C0E; border-radius:10px; padding:12px 16px; font-size:0.9rem; margin-top:18px; }
+    .track { background:var(--cream); border-radius:10px; padding:16px 18px; margin-top:20px; font-size:0.92rem; }
+    .track strong { color:var(--ink); }
+    .btn { display:inline-block; background:var(--green); color:#fff; text-decoration:none; font-weight:600; font-size:0.9rem; padding:12px 24px; border-radius:8px; margin-top:12px; }
+    h2 { font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray); margin:0 0 12px; font-weight:600; }
+    table { width:100%; border-collapse:collapse; }
+    td { padding:10px 0; border-bottom:1px solid var(--line); font-size:0.92rem; vertical-align:top; }
+    td.q { text-align:center; color:var(--gray); width:56px; }
+    td.p { text-align:right; white-space:nowrap; }
+    tr.muted td { color:var(--gray); font-size:0.85rem; border-bottom:none; padding:5px 0; }
+    tr.total td { font-weight:700; font-size:1rem; border-bottom:none; padding-top:12px; }
+    .help { text-align:center; color:var(--gray); font-size:0.88rem; }
+    .help a { color:var(--green); font-weight:600; }
+    #state { text-align:center; padding:60px 20px; color:var(--gray); }
+    @media (max-width:520px) { .card { padding:20px; } h1 { font-size:1.55rem; } .step { font-size:0.7rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a href="../index.html"><img src="../PhotosLogos/Logo Black.png" alt="Bonsai Stays" /></a>
+      <a class="back" href="shop.html">Back to shop</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="state">Loading your order…</div>
+    <div id="order" hidden>
+      <div class="card">
+        <h1 id="title"></h1>
+        <p class="sub" id="placed"></p>
+        <p class="headline" id="headline"></p>
+        <div class="steps" id="steps"></div>
+        <div class="notice" id="notice" hidden></div>
+        <div class="track" id="track" hidden></div>
+      </div>
+      <div class="card">
+        <h2>Your items</h2>
+        <table id="items"></table>
+      </div>
+      <p class="help">Questions about your order? Email <a href="mailto:info@bonsaistays.com">info@bonsaistays.com</a> and quote your order number.</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var token = new URLSearchParams(location.search).get('t');
+      var stateEl = document.getElementById('state');
+      if (!token) { stateEl.textContent = "We couldn't find that order. Please use the link in your confirmation email."; return; }
+
+      function el(tag, attrs, text) {
+        var n = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+        if (text != null) n.textContent = text;
+        return n;
+      }
+      function money(c, cur) {
+        return new Intl.NumberFormat('en-CA', { style: 'currency', currency: (cur || 'cad').toUpperCase() }).format((c || 0) / 100);
+      }
+      function fmtDate(d) {
+        return d ? new Date(d).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+      }
+
+      var STEPS = ['Order placed', 'Packed', 'Shipped', 'Delivered'];
+      var LEVEL = { paid: 1, packed: 2, shipped: 3, delivered: 4 };
+      var HEAD = {
+        paid: "We've received your payment and we're getting your order ready.",
+        packed: 'Your order is packed and will ship soon.',
+        shipped: 'Your order is on its way.',
+        delivered: 'Your order has been delivered. Enjoy!',
+        cancelled: 'This order was cancelled.',
+        refunded: 'This order was refunded.'
+      };
+
+      fetch('/.netlify/functions/order-status?token=' + encodeURIComponent(token))
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.body.order) { stateEl.textContent = "We couldn't find that order. Please use the link in your confirmation email."; return; }
+          render(res.body.order);
+        })
+        .catch(function () { stateEl.textContent = "Something went wrong loading your order. Please try again in a moment."; });
+
+      function render(o) {
+        document.title = 'Order #' + o.order_number + ' — Bonsai Stays';
+        document.getElementById('title').textContent = 'Order #' + o.order_number;
+        document.getElementById('placed').textContent = 'Placed ' + fmtDate(o.created_at) + (o.ship_to ? ' · Shipping to ' + o.ship_to : '');
+        document.getElementById('headline').textContent = (o.first_name ? o.first_name + ', ' : '') + (HEAD[o.status] || HEAD.paid).replace(/^./, function (c) { return o.first_name ? c.toLowerCase() : c; });
+
+        var steps = document.getElementById('steps');
+        var cancelled = o.status === 'cancelled' || o.status === 'refunded';
+        var level = cancelled ? 0 : (LEVEL[o.status] || 1);
+        steps.hidden = cancelled;
+        STEPS.forEach(function (label, i) {
+          var s = el('div', { 'class': 'step' + (i < level ? ' done' : '') });
+          s.appendChild(el('div', { 'class': 'dot' }, i < level ? '✓' : String(i + 1)));
+          s.appendChild(el('div', null, label));
+          steps.appendChild(s);
+        });
+
+        var notice = document.getElementById('notice');
+        if (cancelled) {
+          notice.hidden = false;
+          notice.textContent = o.status === 'refunded'
+            ? 'Your payment has been refunded. It can take 5–10 business days to appear on your statement.'
+            : 'If you have any questions about this, please email info@bonsaistays.com.';
+        }
+
+        var track = document.getElementById('track');
+        if (o.carrier || o.tracking_number) {
+          track.hidden = false;
+          if (o.carrier) { track.appendChild(el('div', null, '')); track.lastChild.appendChild(el('strong', null, 'Carrier: ')); track.lastChild.appendChild(document.createTextNode(o.carrier)); }
+          if (o.tracking_number) { track.appendChild(el('div', null, '')); track.lastChild.appendChild(el('strong', null, 'Tracking number: ')); track.lastChild.appendChild(document.createTextNode(o.tracking_number)); }
+          if (o.shipped_at) { track.appendChild(el('div', null, '')); track.lastChild.appendChild(el('strong', null, 'Shipped: ')); track.lastChild.appendChild(document.createTextNode(fmtDate(o.shipped_at))); }
+          if (o.tracking_url && /^https?:\/\//i.test(o.tracking_url)) {
+            var a = el('a', { 'class': 'btn', href: o.tracking_url, target: '_blank', rel: 'noopener' }, 'Track your package');
+            track.appendChild(a);
+          }
+        }
+
+        var t = document.getElementById('items');
+        (o.items || []).forEach(function (i) {
+          var tr = el('tr');
+          tr.appendChild(el('td', null, i.name));
+          tr.appendChild(el('td', { 'class': 'q' }, '× ' + i.quantity));
+          tr.appendChild(el('td', { 'class': 'p' }, money(i.line_cents, o.currency)));
+          t.appendChild(tr);
+        });
+        function line(label, cents, cls) {
+          var tr = el('tr', { 'class': cls });
+          var td = el('td', null, label); td.setAttribute('colspan', '2'); tr.appendChild(td);
+          tr.appendChild(el('td', { 'class': 'p' }, money(cents, o.currency)));
+          t.appendChild(tr);
+        }
+        line('Subtotal', o.subtotal_cents, 'muted');
+        if (o.shipping_cents) line('Shipping', o.shipping_cents, 'muted');
+        if (o.discount_cents) line('Discount', -o.discount_cents, 'muted');
+        if (o.tax_cents) line('Tax', o.tax_cents, 'muted');
+        line('Total', o.total_cents, 'total');
+
+        stateEl.hidden = true;
+        document.getElementById('order').hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

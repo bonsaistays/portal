@@ -1490,16 +1490,15 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: _cart.map(i => ({ price_id: i.stripe_price_id, name: i.name, price: i.price, qty: i.qty })),
+          items: _cart.map(i => ({ price_id: i.stripe_price_id, product_id: i.id, name: i.name, price: i.price, qty: i.qty })),
+          shop: 'guest',
           success_url: window.location.origin + '/guests/shop.html?order=success',
           cancel_url:  window.location.origin + '/guests/shop.html?order=cancelled',
         }),
       });
       const { url, error } = await res.json();
       if (error) throw new Error(error);
-      // Clear cart on successful redirect
-      _cart = [];
-      saveCart();
+      // The cart is cleared on the order-success page, so cancelling at Stripe keeps it.
       window.location.href = url;
     } catch (err) {
       alert('Checkout failed: ' + err.message);
@@ -1509,13 +1508,34 @@
   }
 
   // ── Order success banner ──────────────────────────────────
+  // The Stripe webhook saves the order a moment after payment, so poll briefly for the tracking link.
+  function showOrderLink(sessionId, banner, tries) {
+    fetch('/.netlify/functions/order-status?session_id=' + encodeURIComponent(sessionId))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.token) {
+          banner.textContent = '🎉 Order #' + d.order_number + ' confirmed! A confirmation email is on its way. ';
+          const a = document.createElement('a');
+          a.href = '/guests/order.html?t=' + encodeURIComponent(d.token);
+          a.textContent = 'Track your order →';
+          a.style.cssText = 'color:#fff;text-decoration:underline;white-space:nowrap;';
+          banner.appendChild(a);
+        } else if (tries < 8) setTimeout(() => showOrderLink(sessionId, banner, tries + 1), 1500);
+      })
+      .catch(() => { if (tries < 8) setTimeout(() => showOrderLink(sessionId, banner, tries + 1), 1500); });
+  }
+
   (function checkOrderStatus() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('order') === 'success') {
+      _cart = [];
+      saveCart();
       const banner = document.createElement('div');
       banner.style.cssText = 'background:var(--green-deep);color:#fff;text-align:center;padding:18px 24px;font-weight:600;font-size:0.95rem;';
-      banner.innerHTML = '🎉 Order confirmed! Thank you for your purchase. You\'ll receive a confirmation email shortly.';
+      banner.textContent = '🎉 Order confirmed! Thank you for your purchase. A confirmation email is on its way.';
       document.body.insertAdjacentElement('afterbegin', banner);
+      const sid = params.get('session_id');
+      if (sid) showOrderLink(sid, banner, 0);
       history.replaceState({}, '', window.location.pathname);
     }
     if (params.get('order') === 'cancelled') {

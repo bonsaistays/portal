@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonsai Portal — Shop Orders</title>
+  <link rel="stylesheet" href="assets/portal.css" />
+  <style>
+    .order-row { cursor: pointer; }
+    .order-row:hover td { background: var(--a-green-tint); }
+    .ord-num { font-weight: 700; color: var(--a-green); }
+    .ord-sub { font-size: 0.74rem; color: var(--a-gray); }
+    .pill { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-transform: capitalize; }
+    .pill-paid      { background: #FEF3C7; color: #92400E; }
+    .pill-packed    { background: #E0E7FF; color: #3730A3; }
+    .pill-shipped   { background: #DBEAFE; color: #1D4ED8; }
+    .pill-delivered { background: #DCFCE7; color: #166534; }
+    .pill-cancelled, .pill-refunded { background: #F3F4F6; color: #6B7280; }
+    .shop-tag { font-size: 0.68rem; font-weight: 600; color: var(--a-gray); background: var(--a-bg); padding: 2px 8px; border-radius: 6px; }
+    .sec-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--a-gray); margin: 0 0 8px; }
+    .od-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .od-box { font-size: 0.88rem; line-height: 1.6; }
+    .od-items { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .od-items td { padding: 7px 0; border-bottom: 1px solid var(--a-gray-pale); vertical-align: top; }
+    .od-items td.q { text-align: center; width: 48px; color: var(--a-gray); }
+    .od-items td.p { text-align: right; white-space: nowrap; }
+    .od-items tr.sum td { border-bottom: none; padding: 3px 0; color: var(--a-gray); }
+    .od-items tr.tot td { border-bottom: none; font-weight: 700; color: var(--a-charcoal); padding-top: 8px; }
+    .od-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .od-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    @media (max-width: 640px) { .od-grid, .od-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="admin-body">
+
+<nav class="admin-nav">
+  <div class="admin-nav-logo"><img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:42px;width:auto;" /></div>
+  <div class="admin-nav-links">
+    <a href="dashboard.html">Bookings</a>
+    <a href="properties.html">Properties</a>
+    <a href="experiences.html">Add Ons</a>
+    <a href="products.html">Shop</a>
+    <a href="orders.html" class="active">Orders</a>
+    <a href="members.html">Members</a>
+    <a href="businesses.html">Local Recs & Deals</a>
+    <a href="applications.html">Forms</a>
+    <a href="inbox.html">Inbox</a>
+  </div>
+  <div class="admin-nav-right">
+    <div class="admin-avatar" id="admin-avatar">D</div>
+    <button class="btn-logout" onclick="logout()">Sign out</button>
+  </div>
+</nav>
+
+<main class="admin-main">
+  <div class="admin-page-header" style="margin-bottom:18px;">
+    <div>
+      <h1 class="admin-page-title">Shop Orders</h1>
+      <p>Paid orders from the guest and partner shops. Add tracking to let customers follow their order.</p>
+    </div>
+    <input class="admin-input" id="search" type="search" placeholder="Search order #, name or email…" style="max-width:280px;" oninput="render()" />
+  </div>
+
+  <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;"></div>
+
+  <p class="admin-error hidden" id="load-error"></p>
+
+  <div style="background:var(--a-white);border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto;">
+    <table class="bookings-table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Shop</th><th>Status</th><th>Placed</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" style="padding:32px;text-align:center;color:var(--a-gray);">Loading orders…</td></tr></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ── Order detail modal ── -->
+<div class="modal-overlay hidden" id="modal-order">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="od-title">Order</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="admin-error hidden" id="od-error"></p>
+
+      <div class="od-grid">
+        <div class="od-box"><p class="sec-title">Customer</p><div id="od-customer"></div></div>
+        <div class="od-box"><p class="sec-title">Ship to</p><div id="od-address"></div></div>
+      </div>
+
+      <div>
+        <p class="sec-title">Items</p>
+        <table class="od-items" id="od-items"></table>
+      </div>
+
+      <div style="border-top:1px solid var(--a-gray-pale);padding-top:16px;">
+        <p class="sec-title">Fulfilment</p>
+        <div class="od-row" style="margin-bottom:12px;">
+          <div>
+            <label class="admin-label">Status</label>
+            <select class="admin-input" id="od-status">
+              <option value="paid">Paid — new</option>
+              <option value="packed">Packed</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </div>
+          <div>
+            <label class="admin-label">Carrier</label>
+            <select class="admin-input" id="od-carrier">
+              <option value="">— Select carrier —</option>
+              <option>Canada Post</option><option>UPS</option><option>FedEx</option>
+              <option>Purolator</option><option>DHL</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="od-row" style="margin-bottom:12px;">
+          <div>
+            <label class="admin-label">Tracking number</label>
+            <input class="admin-input" id="od-tracking" type="text" placeholder="e.g. 7123 4567 8901 2345" />
+          </div>
+          <div>
+            <label class="admin-label">Tracking link <span style="font-weight:400;color:var(--a-gray);">— optional</span></label>
+            <input class="admin-input" id="od-url" type="url" placeholder="Auto-filled for major carriers" />
+          </div>
+        </div>
+        <div>
+          <label class="admin-label">Internal notes <span style="font-weight:400;color:var(--a-gray);">— only you can see these</span></label>
+          <textarea class="admin-input" id="od-notes" rows="2"></textarea>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:0.84rem;margin-top:12px;">
+          <input type="checkbox" id="od-notify" checked /> Email the customer when I click “Mark shipped”
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="od-actions" style="width:100%;">
+        <button class="btn-secondary" id="od-resend" style="font-size:0.78rem;padding:7px 12px;" onclick="resendConfirmation()">Resend confirmation</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" id="od-save" onclick="saveOrder()">Save changes</button>
+          <button class="btn-primary" id="od-ship" onclick="markShipped()">Mark shipped &amp; email customer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  const sb = supabase.createClient(
+    'https://zmbhpebiiyqdfqznruwz.supabase.co',
+    'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
+  );
+
+  let _orders = [], _filter = 'toship', _open = null, _token = null;
+
+  const FILTERS = [
+    ['toship', 'To ship', o => o.status === 'paid' || o.status === 'packed'],
+    ['shipped', 'Shipped', o => o.status === 'shipped'],
+    ['delivered', 'Delivered', o => o.status === 'delivered'],
+    ['closed', 'Cancelled / refunded', o => o.status === 'cancelled' || o.status === 'refunded'],
+    ['all', 'All', () => true],
+  ];
+
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const money = (c, cur) => new Intl.NumberFormat('en-CA', { style:'currency', currency:(cur||'cad').toUpperCase() }).format((c||0)/100);
+  const fmt = d => d ? new Date(d).toLocaleString('en-CA', { dateStyle:'medium', timeStyle:'short' }) : '';
+  function showToast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+
+  async function init() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { window.location.href = 'index.html'; return; }
+    _token = session.access_token;
+    document.getElementById('admin-avatar').textContent = (session.user.email || '').slice(0, 2).toUpperCase();
+    loadOrders();
+  }
+  async function logout() { await sb.auth.signOut(); window.location.href = 'index.html'; }
+
+  async function api(action, body) {
+    const { data: { session } } = await sb.auth.getSession();
+    const token = session ? session.access_token : _token;
+    const opts = { headers: { Authorization: 'Bearer ' + token } };
+    let url = '/.netlify/functions/orders-admin';
+    if (body) { opts.method = 'POST'; opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify({ action, ...body }); }
+    else url += '?action=' + encodeURIComponent(action);
+    const res = await fetch(url, opts);
+    let json = {}; try { json = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error(json.error || ('Request failed (' + res.status + ')'));
+    return json;
+  }
+
+  async function loadOrders() {
+    const err = document.getElementById('load-error');
+    try {
+      const { orders } = await api('list');
+      _orders = orders || [];
+      err.classList.add('hidden');
+    } catch (e) {
+      err.textContent = 'Could not load orders: ' + e.message;
+      err.classList.remove('hidden');
+      _orders = [];
+    }
+    render();
+  }
+
+  function render() {
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    document.getElementById('chips').innerHTML = FILTERS.map(([key, label, fn]) =>
+      `<button class="filter-chip ${_filter === key ? 'active' : ''}" onclick="setFilter('${key}')">${label} (${_orders.filter(fn).length})</button>`).join('');
+
+    const fn = FILTERS.find(f => f[0] === _filter)[2];
+    const list = _orders.filter(fn).filter(o => !q ||
+      String(o.order_number).includes(q) || (o.customer_name || '').toLowerCase().includes(q) || (o.customer_email || '').toLowerCase().includes(q));
+
+    const body = document.getElementById('rows');
+    if (!list.length) {
+      body.innerHTML = `<tr><td colspan="7" style="padding:36px;text-align:center;color:var(--a-gray);">${_orders.length ? 'No orders match.' : 'No orders yet — they appear here the moment a customer pays.'}</td></tr>`;
+      return;
+    }
+    body.innerHTML = list.map(o => {
+      const units = (o.order_items || []).reduce((n, i) => n + (i.quantity || 0), 0);
+      const first = (o.order_items || [])[0];
+      return `<tr class="order-row" onclick="openOrder('${o.id}')">
+        <td><div class="ord-num">#${esc(o.order_number)}</div></td>
+        <td><div>${esc(o.customer_name || '—')}</div><div class="ord-sub">${esc(o.customer_email || '')}</div></td>
+        <td><div>${esc(first ? first.name : '—')}</div><div class="ord-sub">${units} item${units === 1 ? '' : 's'}</div></td>
+        <td style="font-weight:600;">${money(o.total_cents, o.currency)}</td>
+        <td><span class="shop-tag">${o.shop === 'partner' ? 'Partner' : 'Guest'}</span></td>
+        <td><span class="pill pill-${esc(o.status)}">${o.status === 'paid' ? 'New' : esc(o.status)}</span></td>
+        <td class="ord-sub">${esc(fmt(o.created_at))}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function setFilter(k) { _filter = k; render(); }
+
+  function openOrder(id) {
+    const o = _orders.find(x => x.id === id);
+    if (!o) return;
+    _open = o;
+    document.getElementById('od-title').textContent = 'Order #' + o.order_number + ' · ' + (o.shop === 'partner' ? 'Partner shop' : 'Guest shop');
+    document.getElementById('od-customer').innerHTML =
+      `<strong>${esc(o.customer_name || '—')}</strong><br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email || '—')}</a>` +
+      (o.customer_phone ? `<br>${esc(o.customer_phone)}` : '') + `<br><span class="ord-sub">Placed ${esc(fmt(o.created_at))}</span>`;
+    const a = o.shipping_address || {};
+    const lines = [o.shipping_name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(' '), a.country === 'CA' ? 'Canada' : a.country].filter(Boolean);
+    document.getElementById('od-address').innerHTML = lines.length ? lines.map(esc).join('<br>') : '—';
+
+    const row = (label, cents, cls) => `<tr class="${cls}"><td colspan="2">${label}</td><td class="p">${money(cents, o.currency)}</td></tr>`;
+    document.getElementById('od-items').innerHTML =
+      (o.order_items || []).map(i => `<tr><td>${esc(i.name)}</td><td class="q">× ${esc(i.quantity)}</td><td class="p">${money(i.line_cents, o.currency)}</td></tr>`).join('') +
+      row('Subtotal', o.subtotal_cents, 'sum') +
+      (o.shipping_cents ? row('Shipping', o.shipping_cents, 'sum') : '') +
+      (o.discount_cents ? row('Discount', -o.discount_cents, 'sum') : '') +
+      (o.tax_cents ? row('Tax', o.tax_cents, 'sum') : '') +
+      row('Total', o.total_cents, 'tot');
+
+    document.getElementById('od-status').value = o.status;
+    document.getElementById('od-carrier').value = o.carrier || '';
+    document.getElementById('od-tracking').value = o.tracking_number || '';
+    document.getElementById('od-url').value = o.tracking_url || '';
+    document.getElementById('od-notes').value = o.internal_notes || '';
+    document.getElementById('od-error').classList.add('hidden');
+    document.getElementById('od-ship').textContent = o.status === 'shipped' || o.status === 'delivered' ? 'Update tracking & email customer' : 'Mark shipped & email customer';
+    document.getElementById('modal-order').classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('modal-order').classList.add('hidden'); _open = null; }
+
+  function formValues() {
+    return {
+      id: _open.id,
+      status: document.getElementById('od-status').value,
+      carrier: document.getElementById('od-carrier').value,
+      tracking_number: document.getElementById('od-tracking').value,
+      tracking_url: document.getElementById('od-url').value,
+      internal_notes: document.getElementById('od-notes').value,
+    };
+  }
+  function showErr(msg) { const e = document.getElementById('od-error'); e.textContent = msg; e.classList.remove('hidden'); }
+  function setBusy(busy) { ['od-save', 'od-ship', 'od-resend'].forEach(id => document.getElementById(id).disabled = busy); }
+  function replaceOrder(updated) {
+    const i = _orders.findIndex(x => x.id === updated.id);
+    if (i >= 0) _orders[i] = updated;
+    render();
+  }
+
+  async function saveOrder() {
+    if (!_open) return;
+    setBusy(true);
+    try {
+      const { order } = await api('update', formValues());
+      replaceOrder(order); showToast('Order saved'); closeModal();
+    } catch (e) { showErr(e.message); }
+    setBusy(false);
+  }
+
+  async function markShipped() {
+    if (!_open) return;
+    const v = formValues();
+    if (!v.carrier || !v.tracking_number.trim()) { showErr('Choose a carrier and enter the tracking number first.'); return; }
+    setBusy(true);
+    try {
+      const res = await api('ship', { id: v.id, carrier: v.carrier, tracking_number: v.tracking_number,
+        tracking_url: v.tracking_url, notify: document.getElementById('od-notify').checked });
+      if (v.internal_notes !== (_open.internal_notes || '')) await api('update', { id: v.id, internal_notes: v.internal_notes });
+      replaceOrder(res.order);
+      showToast(res.emailed ? 'Marked shipped — customer emailed' : (res.emailError ? 'Marked shipped, but email failed: ' + res.emailError : 'Marked shipped'));
+      closeModal();
+    } catch (e) { showErr(e.message); }
+    setBusy(false);
+  }
+
+  async function resendConfirmation() {
+    if (!_open) return;
+    setBusy(true);
+    try { await api('resend_confirmation', { id: _open.id }); showToast('Confirmation email sent'); }
+    catch (e) { showErr(e.message); }
+    setBusy(false);
+  }
+
+  document.getElementById('modal-order').addEventListener('click', e => { if (e.target.id === 'modal-order') closeModal(); });
+  init();
+</script>
+</body>
+</html>

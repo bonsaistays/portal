@@ -19,6 +19,7 @@ exports.handler = async (event) => {
   }
 
   const { items, success_url, cancel_url, discount_percent } = body;
+  const shop = body.shop === 'partner' ? 'partner' : 'guest';
 
   if (!items || items.length === 0) {
     return { statusCode: 400, body: JSON.stringify({ error: 'No items provided' }) };
@@ -39,21 +40,33 @@ exports.handler = async (event) => {
       price_data: {
         currency: 'cad',
         unit_amount: finalPrice,
-        product_data: { name: item.name + nameSuffix },
+        product_data: {
+          name: item.name + nameSuffix,
+          metadata: { product_id: String(item.product_id || '').slice(0, 200) },
+        },
       },
     };
   });
+
+  // Stripe swaps {CHECKOUT_SESSION_ID} for the real id, so the success page can look up the order.
+  const successBase = success_url || 'https://bonsaistays.com/guests/shop.html?order=success';
+  const successWithId = successBase + (successBase.includes('?') ? '&' : '?') + 'session_id={CHECKOUT_SESSION_ID}';
 
   try {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items,
-      success_url: success_url || 'https://bonsaistays.com/guests/shop.html?order=success',
+      success_url: successWithId,
       cancel_url:  cancel_url  || 'https://bonsaistays.com/guests/shop.html?order=cancelled',
       shipping_address_collection: { allowed_countries: ['CA'] },
+      phone_number_collection: { enabled: true },
       billing_address_collection: 'auto',
       payment_method_types: ['card'],
-      metadata: { source: 'bonsai_shop' },
+      metadata: {
+        source: 'bonsai_shop',
+        shop,
+        discount_percent: String(discount_percent > 0 ? discount_percent : 0),
+      },
     });
 
     return {
