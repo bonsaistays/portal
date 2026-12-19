@@ -10,6 +10,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { US_NOTICE } = require('./shipping');
 
 const SITE   = (process.env.SITE_URL || 'https://bonsaistays.com').replace(/\/$/, '');
 const SB_URL = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
@@ -172,8 +173,9 @@ function addressLines(order) {
   const a = order.shipping_address || {};
   return [order.shipping_name, a.line1, a.line2,
     [a.city, a.state, a.postal_code].filter(Boolean).join(' '),
-    a.country === 'CA' ? 'Canada' : a.country].filter(Boolean);
+    a.country === 'CA' ? 'Canada' : a.country === 'US' ? 'United States' : a.country].filter(Boolean);
 }
+const isUS = (order) => ((order.shipping_address || {}).country || '') === 'US';
 const addressHtml = (order) => addressLines(order).map(esc).join('<br>') || '—';
 
 function customerConfirmationEmail(order, items) {
@@ -184,13 +186,14 @@ function customerConfirmationEmail(order, items) {
 ${itemsTable(order, items)}
 <h3 style="margin:28px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B66;">Shipping to</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;">${addressHtml(order)}</p>
+${isUS(order) ? `<p style="margin:18px 0 0;padding:12px 14px;background:#FEF3E2;border:1px solid #E8CC8A;border-radius:8px;font-size:13px;line-height:1.55;color:#8A5C0E;">${esc(US_NOTICE)}</p>` : ''}
 ${button(link, 'Track your order')}
 <p style="margin:0;font-size:12px;color:#6B6B66;">Bookmark that link — it always shows the latest status of your order.</p>`);
   const text = [`Thank you${name ? ', ' + name : ''}!`, '',
     `We've received your payment for order #${order.order_number}.`, '',
     ...items.map((i) => `${i.quantity} x ${i.name} — ${money(i.line_cents, order.currency)}`),
     `Total: ${money(order.total_cents, order.currency)}`, '',
-    'Shipping to:', ...addressLines(order), '', `Track your order: ${link}`].join('\n');
+    'Shipping to:', ...addressLines(order), '', ...(isUS(order) ? [US_NOTICE, ''] : []), `Track your order: ${link}`].join('\n');
   return { subject: `Order #${order.order_number} confirmed — Bonsai Stays`, html, text };
 }
 

@@ -245,7 +245,7 @@
       `<strong>${esc(o.customer_name || '—')}</strong><br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email || '—')}</a>` +
       (o.customer_phone ? `<br>${esc(o.customer_phone)}` : '') + `<br><span class="ord-sub">Placed ${esc(fmt(o.created_at))}</span>`;
     const a = o.shipping_address || {};
-    const lines = [o.shipping_name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(' '), a.country === 'CA' ? 'Canada' : a.country].filter(Boolean);
+    const lines = [o.shipping_name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(' '), a.country === 'CA' ? 'Canada' : a.country === 'US' ? 'United States' : a.country].filter(Boolean);
     document.getElementById('od-address').innerHTML = lines.length ? lines.map(esc).join('<br>') : '—';
 
     const row = (label, cents, cls) => `<tr class="${cls}"><td colspan="2">${label}</td><td class="p">${money(cents, o.currency)}</td></tr>`;

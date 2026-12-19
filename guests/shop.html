@@ -856,11 +856,10 @@
   </div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer" id="cartFooter" style="display:none;">
-    <div class="cart-shipping-note" id="cartShippingNote"></div>
     <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
     <div class="cart-total"><span>Total (CAD)</span><span id="cartTotal">$0.00</span></div>
     <button class="btn-checkout" id="checkoutBtn" onclick="goToCheckout()">Secure Checkout →</button>
-    <p class="checkout-note">🔒 Powered by Stripe &nbsp;·&nbsp; Ships across Canada</p>
+    <p class="checkout-note">🔒 Powered by Stripe &nbsp;·&nbsp; Ships to Canada &amp; the USA</p>
   </div>
 </div>
 
@@ -869,6 +868,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../assets/nav.js"></script>
+<script src="../assets/shop-shipping.js"></script>
 <script>
   const sb = supabase.createClient(
     'https://zmbhpebiiyqdfqznruwz.supabase.co',
@@ -1461,16 +1461,8 @@
     const subtotal = _cart.reduce((s, i) => s + i.qty * Number(i.price), 0);
     document.getElementById('cartSubtotal').textContent = '$' + subtotal.toFixed(2);
     document.getElementById('cartTotal').textContent    = '$' + subtotal.toFixed(2);
-    const shippingEl = document.getElementById('cartShippingNote');
-    if (shippingEl) {
-      shippingEl.style.display = 'block';
-      shippingEl.textContent = subtotal >= 800
-        ? '🎉 You qualify for free shipping!'
-        : subtotal >= 400
-          ? `🎉 Free shipping in Canada! Add $${(800 - subtotal).toFixed(2)} more for free shipping to the USA`
-          : `🚚 Add $${(400 - subtotal).toFixed(2)} more for free shipping in Canada ($800 for the USA)`;
-    }
     footer.style.display = 'block';
+    if (window.ShopShipping) ShopShipping.update({ cart: _cart, discountPercent: 0, merchandise: subtotal });
   }
 
   function showCartToast(msg) {
@@ -1494,6 +1486,7 @@
         body: JSON.stringify({
           items: _cart.map(i => ({ price_id: i.stripe_price_id, product_id: i.id, name: i.name, price: i.price, qty: i.qty })),
           shop: 'guest',
+          country: window.ShopShipping ? ShopShipping.country() : 'CA',
           success_url: window.location.origin + '/guests/shop.html?order=success',
           cancel_url:  window.location.origin + '/guests/shop.html?order=cancelled',
         }),

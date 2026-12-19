@@ -184,6 +184,12 @@
       </div>
 
       <div>
+        <label class="admin-label">Weight (kg) <span style="font-weight:400;color:var(--a-gray);">— for shipping, never shown to customers</span></label>
+        <input class="admin-input" id="p-weight" type="number" min="0" step="0.01" placeholder="e.g. 1.2" style="max-width:160px;" />
+        <p style="font-size:0.72rem;color:var(--a-gray);margin-top:3px;">Weight of ONE unit. Shipping is worked out from the total weight in the cart. Leave blank if you don't know yet (the shop assumes 1 kg); enter 0 for items that don't ship, like gift cards.</p>
+      </div>
+
+      <div>
         <label class="admin-label">Description</label>
         <textarea class="admin-input" id="p-description" rows="3" placeholder="Short product description shown on the shop page…"></textarea>
       </div>
@@ -341,6 +347,7 @@
           <div class="prod-card-meta">
             <span>${esc(p.category || '—')}</span>
             <span class="price-tag">$${Number(p.price || 0).toFixed(2)}</span>
+            <span title="Shipping weight (admin only)" style="${p.weight_kg == null ? 'color:#B45309;' : ''}">⚖ ${p.weight_kg == null ? 'weight not set' : Number(p.weight_kg) + ' kg'}</span>
             <span class="${p.in_stock ? 'badge-in' : 'badge-out'}">${p.in_stock ? 'In stock' : 'Out of stock'}</span>
           </div>
           <div class="prod-card-desc">${esc(p.description || '')}</div>
@@ -366,6 +373,7 @@
       document.getElementById('p-category').value        = p.category || '';
       document.getElementById('p-price').value           = p.price || '';
       document.getElementById('p-compare-price').value   = p.compare_at_price || '';
+      document.getElementById('p-weight').value          = p.weight_kg ?? '';
       document.getElementById('p-description').value     = p.description || '';
       document.getElementById('p-image').value           = p.image_url || '';
       document.getElementById('p-stripe-price-id').value = p.stripe_price_id || '';
@@ -385,6 +393,7 @@
       document.getElementById('p-category').value        = '';
       document.getElementById('p-price').value           = '';
       document.getElementById('p-compare-price').value   = '';
+      document.getElementById('p-weight').value          = '';
       document.getElementById('p-description').value     = '';
       document.getElementById('p-image').value           = '';
       document.getElementById('p-stripe-price-id').value = '';
@@ -449,6 +458,13 @@
       volume_pricing: (() => { const tiers = Array.from(document.querySelectorAll('.t-row')).map(r => ({ min_qty: parseInt(r.querySelector('.t-min').value)||1, max_qty: parseInt(r.querySelector('.t-max').value)||null, discount_pct: parseInt(r.querySelector('.t-pct').value)||0 })).filter(t => t.discount_pct > 0); return tiers.length ? tiers : null; })(),
       images:          (() => { const imgs = Array.from(document.querySelectorAll('.g-url')).map(i => i.value.trim()).filter(Boolean); return imgs.length ? imgs : null; })(),
     };
+
+    // Weight is only sent when it has a value (or is being cleared), so saving products keeps working
+    // until the weight_kg column has been added (supabase/shipping.sql).
+    const wRaw = document.getElementById('p-weight').value.trim();
+    const editing = _editingId ? _all.find(x => x.id === _editingId) : null;
+    if (wRaw !== '') { const w = parseFloat(wRaw); payload.weight_kg = isNaN(w) ? null : Math.max(0, w); }
+    else if (editing && 'weight_kg' in editing) payload.weight_kg = null;
 
     let error;
     if (_editingId) {

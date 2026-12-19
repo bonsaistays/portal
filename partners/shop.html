@@ -625,6 +625,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../assets/nav.js"></script>
+<script src="../assets/shop-shipping.js"></script>
 <script>
   const sb = supabase.createClient(
     'https://zmbhpebiiyqdfqznruwz.supabase.co',
@@ -1277,6 +1278,7 @@
     }
     document.getElementById('cartTotal').textContent = '$' + total.toFixed(2);
     footer.style.display = 'block';
+    if (window.ShopShipping) ShopShipping.update({ cart: _cart, discountPercent: _discountPct || 0, merchandise: total });
   }
 
   // ── Checkout ───────────────────────────────────────────────────
@@ -1292,6 +1294,7 @@
         body: JSON.stringify({
           items: _cart.map(i => ({ product_id: i.id, name: i.name, price: i.price, qty: i.qty })),
           shop: 'partner',
+          country: window.ShopShipping ? ShopShipping.country() : 'CA',
           discount_percent: _discountPct || 0,
           success_url: window.location.origin + '/partners/shop.html?order=success',
           cancel_url:  window.location.origin + '/partners/shop.html?order=cancelled',
