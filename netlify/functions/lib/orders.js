@@ -120,14 +120,14 @@ function publicOrder(order, items) {
 }
 
 // ── Email ────────────────────────────────────────────────────────────────────
-async function sendEmail({ to, subject, html, text, replyTo }) {
+async function sendEmail({ to, subject, html, text, replyTo, from }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) { console.warn('RESEND_API_KEY not set — skipping email:', subject); return { skipped: true }; }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from:     process.env.ORDER_FROM_EMAIL || 'Bonsai Stays <orders@bonsaistays.com>',
+      from:     from || process.env.ORDER_FROM_EMAIL || 'Bonsai Stays <orders@bonsaistays.com>',
       to:       Array.isArray(to) ? to : [to],
       subject, html, text,
       reply_to: replyTo || NOTIFY(),
@@ -238,4 +238,5 @@ ${track ? button(track, 'Track your package') : ''}
 module.exports = {
   SITE, supabase, esc, money, orderFromSession, buildTrackingUrl, publicOrder, orderPageUrl,
   sendEmail, customerConfirmationEmail, ownerNotificationEmail, shippedEmail, notifyAddress: NOTIFY,
+  layout, button,
 };
