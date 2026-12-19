@@ -87,7 +87,7 @@
     if (trap && trap.value) { showThanks(card, first); return; }
 
     var sb = getClient();
-    if (!sb) { showMessage(card, 'Something went wrong. Please email us at hello@bonsaistays.com.'); return; }
+    if (!sb) { showMessage(card, 'Something went wrong. Please email us at info@bonsaistays.com.'); return; }
 
     var original = btn.textContent;
     btn.disabled = true;
@@ -104,14 +104,35 @@
       notes: notes || null
     };
 
-    try {
-      var res = await sb.from('quote_leads').insert(payload);
-      if (res.error) throw res.error;
+    // Portal copy (quote_leads) and email copy (Netlify Forms notification) are sent
+    // independently; the lead counts as received if either one works.
+    var saveToPortal = sb.from('quote_leads').insert(payload).then(function (res) { return !res.error; });
+    var emailBody = new URLSearchParams({
+      'form-name': 'bonsai-lead',
+      subject: 'New website enquiry: ' + payload.request_type + ' — ' + payload.name,
+      request_type: payload.request_type,
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone || '',
+      company: payload.property_name || '',
+      details: payload.property_details || '',
+      notes: payload.notes || ''
+    });
+    var sendEmail = fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: emailBody.toString()
+    }).then(function (r) { return r.ok; });
+
+    var results = await Promise.allSettled([saveToPortal, sendEmail]);
+    var ok = results.some(function (r) { return r.status === 'fulfilled' && r.value === true; });
+
+    if (ok) {
       showThanks(card, first);
-    } catch (err) {
+    } else {
       btn.disabled = false;
       btn.textContent = original;
-      showMessage(card, "Sorry, that didn't send. Please try again or email hello@bonsaistays.com.");
+      showMessage(card, "Sorry, that didn't send. Please try again or email info@bonsaistays.com.");
     }
   }
 
