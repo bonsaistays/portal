@@ -242,12 +242,12 @@
     /* Mobile stacked */
     @media (max-width: 768px) {
       body { overflow: auto; height: auto; }
-      .split-wrap { flex-direction: column; height: auto; min-height: 100vh; }
+      .split-wrap { flex-direction: column; height: auto; min-height: 100vh; gap: 7px; background: #1F3314; }
       .split-panel { min-height: 50vh; flex: none !important; }
       .split-panel:hover { flex: none !important; }
       .split-panel img, .split-panel:hover img { filter: blur(3px); transform: scale(1.08); }
       .split-divider { position: relative; top: auto; left: auto; width: 0; height: 0; background: none; align-self: center; }
-      .split-divider::before, .split-divider::after { content: ''; position: absolute; top: -1px; width: calc(50vw - 88px); height: 2px; background: rgba(255,255,255,0.55); }
+      .split-divider::before, .split-divider::after { content: ''; position: absolute; top: -1px; width: calc(50vw - 88px); height: 2px; background: var(--gold); }
       .split-divider::before { right: 60px; }
       .split-divider::after { left: 60px; }
       .split-logo { display: none; }
