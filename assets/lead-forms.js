@@ -75,8 +75,8 @@
       else if (/^last name/.test(l)) last = f.value;
       else if (/email/.test(l)) { email = f.value; emailCtl = f.ctl; }
       else if (/phone/.test(l)) phone = f.value;
-      else if (/company|organi[sz]ation/.test(l)) company = f.value;
-      else if (/^message$|anything else/.test(l)) notes = f.value;
+      else if (/company|organi[sz]ation|property name/.test(l)) company = f.value;
+      else if (/^message$|anything else|special requests/.test(l)) notes = f.value;
       else if (f.value) details.push(f.label.replace(/\?$/, '') + ': ' + f.value);
     });
 

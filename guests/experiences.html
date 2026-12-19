@@ -279,7 +279,7 @@
           </div>
         </div>
 
-        <div class="booking-form-card">
+        <div class="booking-form-card" data-lead-form="Experience inquiry" data-lead-response="24 hours">
           <h3>Experience Inquiry</h3>
           <p>We'll confirm availability and send a quote within 24 hours.</p>
           <div class="form-row">
@@ -451,6 +451,12 @@
 
 
   <script src="../assets/nav.js"></script>
+
+  <form name="bonsai-lead" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input name="bot-field" /><input name="subject" /><input name="request_type" /><input name="name" /><input name="email" /><input name="phone" /><input name="company" /><textarea name="details"></textarea><textarea name="notes"></textarea>
+  </form>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../assets/lead-forms.js"></script>
 
   <!--Start of Tawk.to Script-->
   <script type="text/javascript">
