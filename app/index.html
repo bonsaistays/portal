@@ -1720,11 +1720,8 @@ async function loadMember(user) {
           }).eq('id', _signupInviteId);
           // If code had a booking attached, add member to that booking's guest list
           if (_signupBookingId) {
-            const { data: bk } = await sb.from('bookings').select('guest_member_ids').eq('id', _signupBookingId).single();
-            const existing = bk?.guest_member_ids || [];
-            if (!existing.includes(member.id)) {
-              await sb.from('bookings').update({ guest_member_ids: [...existing, member.id] }).eq('id', _signupBookingId);
-            }
+            // Adds this member to the invited booking's guest list (server checks the redeemed invite).
+            await sb.rpc('attach_member_to_invited_booking', { p_booking_id: _signupBookingId });
           }
           _signupInviteId = null; _signupBookingId = null;
         }
@@ -2039,16 +2036,8 @@ let _lockAutoTimer = null;
 let _thermoState  = { setpoint: null, mode: 'auto', dirty: false };
 
 async function loadStay() {
-  if (!_member?.email) return;
-  const now = new Date().toISOString();
-  const { data } = await sb.from('bookings')
-    .select('*')
-    .eq('guest_email', _member.email)
-    .in('status', ['upcoming','active','confirmed'])
-    .gte('check_out', now)
-    .order('check_in')
-    .limit(1)
-    .single();
+  if (!_member) return;
+  const { data } = await sb.rpc('get_member_stay');
 
   if (!data) {
     document.getElementById('stay-empty').classList.remove('hidden');
@@ -2872,12 +2861,7 @@ async function refreshInviteSheet() {
     : 'You\'ve used all 8 invites.';
 
   // Load member's bookings for the "attach booking" dropdown
-  const { data: bookings } = await sb.from('bookings')
-    .select('id, property_id, check_in, check_out')
-    .or(`guest_email.eq.${_member.email},guest_member_ids.cs.["${_member.id}"]`)
-    .gte('check_out', new Date().toISOString())
-    .order('check_in', { ascending: true })
-    .limit(10);
+  const { data: bookings } = await sb.rpc('get_member_invite_bookings');
 
   const sel = document.getElementById('invite-booking-select');
   sel.innerHTML = '<option value="">No booking attached (sign-up only)</option>';

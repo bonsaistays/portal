@@ -33,7 +33,7 @@
     .embed-mode .quote-panel { position: static !important; }
 
     .nav { background: rgba(254,252,248,0.96); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--gray-pale); }
-    .nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
 
     /* Hero */
     .quote-hero {
@@ -775,6 +775,13 @@
             <li><a href="referral.html">Refer &amp; Earn</a></li>
       </ul>
       <div class="nav-cta">
+        <div class="nav-login">
+          <button type="button" class="btn btn-outline nav-login-toggle" aria-expanded="false" aria-haspopup="true">Log In</button>
+          <div class="nav-login-menu" aria-label="Log in options">
+            <a href="https://housekeeping-hub.vercel.app/login" target="_blank" rel="noopener noreferrer">Housekeeping &amp; Ops Portal<span>Cleaning schedules, turnover photos &amp; tasks</span></a>
+            <a href="../owner/login.html">Owner Portal<span>Property details, calendar &amp; stays</span></a>
+          </div>
+        </div>
         <a href="../contact.html" class="btn btn-gold" style="padding:10px 20px;font-size:0.82rem;">Contact Us</a>
       </div>
       <div class="nav-hamburger"><span></span><span></span><span></span></div>

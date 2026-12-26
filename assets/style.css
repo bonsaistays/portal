@@ -400,3 +400,73 @@ img { max-width: 100%; display: block; }
   }
   .nav-mobile-cta .btn { width: 100%; justify-content: center; text-align: center; }
 }
+
+/* --- Partner "Log In" dropdown --- */
+.nav-login { position: relative; display: inline-flex; }
+.nav-login-toggle { padding: 10px 18px; font-size: 0.82rem; }
+.nav-login-toggle::after {
+  content: '';
+  width: 6px; height: 6px;
+  margin-left: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.nav-login.open .nav-login-toggle::after { transform: translateY(1px) rotate(225deg); }
+.nav-login-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 270px;
+  background: var(--white);
+  border: 1px solid var(--gray-pale);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.14);
+  padding: 6px;
+  z-index: 300;
+}
+.nav-login.open .nav-login-menu { display: block; }
+.nav-login-menu a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--charcoal) !important;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-login-menu a span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--gray-mid);
+  white-space: normal;
+}
+.nav-login-menu a:hover, .nav-login-menu a:focus-visible {
+  background: var(--green-tint);
+  color: var(--green-deep) !important;
+  outline: none;
+}
+@media (max-width: 768px) {
+  /* In the mobile menu the dropdown sits inline and expands in place */
+  .nav-mobile-cta .nav-login { display: flex; flex-direction: column; width: 100%; }
+  .nav-mobile-cta .nav-login-toggle { width: 100%; justify-content: center; }
+  .nav-mobile-cta .nav-login-menu {
+    position: static;
+    min-width: 0;
+    margin-top: 8px;
+    box-shadow: none;
+    background: var(--cream, #faf7f1);
+  }
+}
+/* Keep header labels and buttons on one line now that the partner nav has a Log In button */
+.nav-links > li > a, .nav-cta .btn, .nav-login-toggle { white-space: nowrap; }
+.nav-links, .nav-cta, .nav-logo { flex-shrink: 0; }
+/* Mobile menu: the open-menu link colour was overriding primary CTA text (dark on dark green) */
+@media (max-width: 768px) {
+  .nav.nav-open .nav-links .nav-mobile-cta a.btn-primary { color: var(--white) !important; }
+}
