@@ -148,6 +148,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="assets/admin-guard.js"></script>
 <script>
   const sb = supabase.createClient(
     'https://zmbhpebiiyqdfqznruwz.supabase.co',
@@ -170,8 +171,8 @@
   function showToast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 
   async function init() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) { window.location.href = 'index.html'; return; }
+    const session = await BonsaiAdminGuard.requireAdmin(sb);
+    if (!session) return;
     _token = session.access_token;
     document.getElementById('admin-avatar').textContent = (session.user.email || '').slice(0, 2).toUpperCase();
     loadOrders();

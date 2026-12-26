@@ -289,6 +289,7 @@
 <div id="toast" style="display:none;position:fixed;bottom:24px;right:24px;background:var(--a-green);color:#fff;padding:12px 20px;border-radius:10px;font-size:0.85rem;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.18);transition:opacity 0.3s;"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/admin-guard.js"></script>
 <script>
 const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA';
@@ -319,8 +320,8 @@ let _multiBlocked  = false;
 // â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function init() {
   if (!PROP_ID) { alert('No property_id in URL'); return; }
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.href = 'index.html'; return; }
+  const session = await BonsaiAdminGuard.requireAdminOrPropertyOwner(sb, PROP_ID);
+  if (!session) return;
   _token = session.access_token;
   document.getElementById('admin-avatar').textContent = session.user.email[0].toUpperCase();
   await Promise.all([loadMonth(), loadFees()]);

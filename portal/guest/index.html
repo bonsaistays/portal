@@ -495,14 +495,17 @@ async function boot() {
 
   const { data, error } = await sb
     .from('bookings')
-    .select('*, properties(*)')
+    .select('*')
     .eq('token', token)
     .single();
 
   if (error || !data) { showScreen('error'); return; }
 
+  const { data: stayProperty, error: stayError } = await sb.rpc('get_guest_stay_property', { p_token: token });
+  if (stayError || !stayProperty) { showScreen('error'); return; }
+
   booking  = data;
-  property = data.properties;
+  property = stayProperty;
 
   populateBoardingPass();
   loadStamps();
@@ -520,11 +523,20 @@ async function loadStamps() {
   // If we have guest email, fetch all their bookings
   if (booking.guest_email) {
     const { data } = await sb.from('bookings')
-      .select('id, check_in, status, properties(name, city, region, thumbnail_url)')
+      .select('id, check_in, status, property_id')
       .eq('guest_email', booking.guest_email)
       .order('check_in');
     if (data && data.length) {
-      data.forEach(b => stays.push(b));
+      const ids = [...new Set(data.map(b => b.property_id).filter(Boolean))];
+      let propsById = {};
+      if (ids.length) {
+        const { data: props } = await sb
+          .from('public_properties')
+          .select('id, name, city, region, thumbnail_url')
+          .in('id', ids);
+        (props || []).forEach(p => { propsById[p.id] = p; });
+      }
+      data.forEach(b => stays.push({ ...b, properties: propsById[b.property_id] || null }));
     }
   }
 

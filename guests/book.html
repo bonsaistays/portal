@@ -596,7 +596,7 @@ async function loadBlockedDates(propertyId) {
 
 // ── Load properties (async — form is already usable) ──────
 (async () => {
-  const { data } = await sb.from('properties').select('id, name, price, booking_mode, screener_questions').order('name');
+  const { data } = await sb.from('public_properties').select('id, name, price, booking_mode, screener_questions').order('name');
   _properties = data || [];
   const sel = document.getElementById('f-property');
   sel.innerHTML = '<option value="">Select a property…</option>' +

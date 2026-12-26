@@ -528,7 +528,7 @@
       'https://zmbhpebiiyqdfqznruwz.supabase.co',
       'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
     );
-    const { data: prop } = await sb.from('properties').select('ical_urls, airbnb_url, name').eq('id', propId).maybeSingle();
+    const { data: prop } = await sb.from('public_properties').select('ical_urls, airbnb_url, name').eq('id', propId).maybeSingle();
 
     const wrap = document.getElementById('avail-calendar-wrap');
 
