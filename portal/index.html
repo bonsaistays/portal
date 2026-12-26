@@ -3,166 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bonsai Stays — Team Sign In</title>
-  <link rel="stylesheet" href="assets/portal.css" />
+  <title>Team Portal | Bonsai Stays</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    .login-wrap {
-      background: #182917;
+    :root {
+      --forest: #182917;
+      --gold: #C9A45C;
+      --gold-light: #D4B475;
+      --cream: #F7F4EE;
     }
-    .login-card {
-      background: #1F3314;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--cream);
+      background: var(--forest);
+    }
+    .page {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .bg, .scrim {
+      position: absolute;
+      inset: 0;
+    }
+    .bg {
+      background: url('assets/team-login-bg.jpg') center / cover no-repeat;
+    }
+    .scrim {
+      background: linear-gradient(160deg, rgba(16,36,22,0.88) 0%, rgba(24,41,23,0.78) 48%, rgba(18,40,28,0.62) 100%);
+    }
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .stack {
+      width: 100%;
+      max-width: 420px;
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .logo {
+      height: 68px;
+      width: auto;
+      margin: 0 auto 14px;
+      mix-blend-mode: lighten;
+    }
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--gold-light);
+    }
+    .card {
+      padding: 28px 22px;
+      border-radius: 28px;
       border: 1px solid rgba(212,180,117,0.28);
+      background: rgba(24,41,23,0.58);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.38), 0 0 40px rgba(201,164,92,0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
-    .login-card h2 {
-      color: #F7F4EE;
+    .card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-size: 2rem;
+      color: var(--cream);
+      margin-bottom: 8px;
     }
-    .login-subtitle,
-    .form-label,
-    .login-help,
+    .sub {
+      color: rgba(247,244,238,0.8);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--cream);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(247,244,238,0.18);
+      background: rgba(15,26,14,0.55);
+      color: var(--cream);
+      padding: 13px 16px;
+      font: inherit;
+      outline: none;
+    }
+    input::placeholder { color: rgba(247,244,238,0.5); }
+    input:focus {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 3px rgba(201,164,92,0.35);
+    }
+    .field { margin-bottom: 16px; }
+    .btn {
+      width: 100%;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--gold);
+      color: var(--forest);
+      font: inherit;
+      font-weight: 700;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--gold-light); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .error, .info {
+      display: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .error {
+      background: rgba(127,29,29,0.45);
+      border: 1px solid rgba(252,165,165,0.35);
+      color: #fee2e2;
+    }
+    .info {
+      background: rgba(201,164,92,0.14);
+      border: 1px solid rgba(212,180,117,0.35);
+      color: var(--cream);
+    }
+    .show { display: block; }
+    .forgot, .owner-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: var(--gold-light);
+      font-size: 0.84rem;
+    }
     .owner-link {
-      color: #F7F4EE;
-    }
-    .form-label { color: #F7F4EE !important; }
-    .form-input {
-      background: #122410;
-      border-color: rgba(247,244,238,0.22);
-      color: #F7F4EE;
-    }
-    .form-input::placeholder { color: rgba(247,244,238,0.5); }
-    .form-input:focus {
-      border-color: #C9A45C;
-      background: #122410;
-      box-shadow: 0 0 0 3px rgba(201,164,92,0.28);
-    }
-    .btn-submit {
-      background: #C9A45C;
-      color: #182917;
-    }
-    .btn-submit:hover:not(:disabled) { background: #D4B475; }
-    .forgot-link { color: #D4B475 !important; }
-    .owner-link {
-      display: inline-block;
-      margin-top: 18px;
-      font-size: 0.86rem;
-      color: rgba(247,244,238,0.82);
+      color: rgba(247,244,238,0.86);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    .owner-link:hover { color: #D4B475; }
+    .owner-link:hover, .forgot:hover { color: var(--cream); }
+    @media (min-width: 640px) {
+      .card { padding: 32px 28px; }
+    }
   </style>
 </head>
 <body>
+  <div class="page">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="stack">
+        <div class="brand">
+          <img class="logo" src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" />
+          <p class="eyebrow">TEAM PORTAL</p>
+        </div>
 
-<div class="login-wrap">
-  <div class="login-card">
-    <img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:56px;width:auto;display:block;margin:0 auto 8px;mix-blend-mode:lighten;" />
-    <div class="login-subtitle">Team Portal</div>
-    <h2>Welcome back</h2>
+        <div class="card">
+          <h2>Welcome back</h2>
+          <p class="sub">Sign in with your team email and password.</p>
 
-    <div id="login-error" class="login-error hidden"></div>
+          <div id="login-error" class="error"></div>
+          <div id="forgot-msg" class="info"></div>
 
-    <form id="login-form" onsubmit="doLogin(event)">
-      <div style="margin-bottom:16px;">
-        <label class="form-label">Email</label>
-        <input class="form-input" id="login-email" type="email" placeholder="you@bonsaistays.com" required autocomplete="email" />
+          <form id="login-form" onsubmit="doLogin(event)">
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" placeholder="you@bonsaistays.com" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn" id="login-btn">Sign in →</button>
+          </form>
+
+          <a href="#" id="forgot-link" class="forgot" onclick="forgotPassword(event)">Forgot password?</a>
+          <a class="owner-link" href="../owner/login.html">Property owner or manager? Sign in here →</a>
+        </div>
       </div>
-      <div style="margin-bottom:28px;">
-        <label class="form-label">Password</label>
-        <input class="form-input" id="login-password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
-      </div>
-      <button type="submit" class="btn-submit" id="login-btn">Sign in →</button>
-    </form>
-
-    <div id="forgot-msg" class="hidden" style="margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(91,191,133,0.12);border:1px solid rgba(91,191,133,0.3);font-size:0.82rem;color:#d7f5e4;text-align:center;line-height:1.5;"></div>
-
-    <div style="text-align:center;margin-top:16px;">
-      <a href="#" id="forgot-link" class="forgot-link" onclick="forgotPassword(event)" style="font-size:0.78rem;">Forgot password?</a>
-    </div>
-
-    <div style="text-align:center;">
-      <a class="owner-link" href="../owner/login.html">Property owner or manager? Sign in here →</a>
     </div>
   </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA';
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA';
+    const { createClient } = window.supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const { createClient } = window.supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    function redirectForUser(user) {
+      const role = user?.app_metadata?.role || '';
+      if (role === 'admin') {
+        location.href = 'dashboard.html';
+      } else if (role === 'owner' || role === 'manager') {
+        location.href = '../owner/dashboard.html';
+      } else {
+        location.href = '../app/index.html';
+      }
+    }
 
-function redirectForUser(user) {
-  const role = user?.app_metadata?.role || '';
-  if (role === 'admin') {
-    location.href = 'dashboard.html';
-  } else if (role === 'owner' || role === 'manager') {
-    location.href = '../owner/dashboard.html';
-  } else {
-    location.href = '../app/index.html';
-  }
-}
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) redirectForUser(session.user);
+    })();
 
-(async () => {
-  const { data: { session } } = await sb.auth.getSession();
-  if (session) redirectForUser(session.user);
-})();
+    async function doLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      const err = document.getElementById('login-error');
+      btn.textContent = 'Signing in…';
+      btn.disabled = true;
+      err.classList.remove('show');
 
-async function doLogin(e) {
-  e.preventDefault();
-  const btn = document.getElementById('login-btn');
-  const err = document.getElementById('login-error');
-  btn.textContent = 'Signing in…'; btn.disabled = true;
-  err.classList.add('hidden');
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('login-email').value.trim(),
+        password: document.getElementById('login-password').value,
+      });
 
-  const { data, error } = await sb.auth.signInWithPassword({
-    email:    document.getElementById('login-email').value.trim(),
-    password: document.getElementById('login-password').value,
-  });
+      if (error) {
+        err.textContent = error.message || 'Invalid email or password.';
+        err.classList.add('show');
+        btn.textContent = 'Sign in →';
+        btn.disabled = false;
+        return;
+      }
 
-  if (error) {
-    err.textContent = error.message || 'Invalid email or password.';
-    err.classList.remove('hidden');
-    btn.textContent = 'Sign in →'; btn.disabled = false;
-    return;
-  }
+      redirectForUser(data.user);
+    }
 
-  redirectForUser(data.user);
-}
-
-async function forgotPassword(e) {
-  e.preventDefault();
-  const email = document.getElementById('login-email').value.trim();
-  const msg   = document.getElementById('forgot-msg');
-  const link  = document.getElementById('forgot-link');
-  if (!email) {
-    msg.textContent = 'Enter your email address above first.';
-    msg.style.background = 'rgba(220,38,38,0.16)';
-    msg.style.borderColor = 'rgba(252,165,165,0.45)';
-    msg.style.color = '#fecaca';
-    msg.classList.remove('hidden');
-    return;
-  }
-  link.textContent = 'Sending…';
-  const { error } = await sb.auth.resetPasswordForEmail(email, {
-    redirectTo: location.origin + '/portal/reset-password.html'
-  });
-  link.textContent = 'Forgot password?';
-  if (error) {
-    msg.textContent = error.message;
-    msg.style.background = 'rgba(220,38,38,0.16)';
-    msg.style.borderColor = 'rgba(252,165,165,0.45)';
-    msg.style.color = '#fecaca';
-  } else {
-    msg.textContent = 'Check your inbox — we sent a password reset link to ' + email;
-    msg.style.background = 'rgba(91,191,133,0.12)';
-    msg.style.borderColor = 'rgba(91,191,133,0.3)';
-    msg.style.color = '#d7f5e4';
-  }
-  msg.classList.remove('hidden');
-}
-</script>
-
+    async function forgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const msg = document.getElementById('forgot-msg');
+      const link = document.getElementById('forgot-link');
+      if (!email) {
+        msg.textContent = 'Enter your email address above first.';
+        msg.classList.add('show');
+        return;
+      }
+      link.textContent = 'Sending…';
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + '/portal/reset-password.html'
+      });
+      link.textContent = 'Forgot password?';
+      msg.textContent = error
+        ? error.message
+        : 'Check your inbox — we sent a password reset link to ' + email;
+      msg.classList.add('show');
+    }
+  </script>
 </body>
 </html>
