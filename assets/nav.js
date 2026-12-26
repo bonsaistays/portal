@@ -105,3 +105,54 @@
     if (e.key === 'Escape') closeMenu();
   });
 })();
+
+/* ── Partner "Log In" dropdown (Housekeeping & Ops / Owner Portal) ───────
+   Uses event delegation so the copy cloned into the mobile menu works too. */
+(function () {
+  function setOpen(login, open) {
+    login.classList.toggle('open', open);
+    var toggle = login.querySelector('.nav-login-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function closeAll(except) {
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-login.open'), function (login) {
+      if (login !== except) setOpen(login, false);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var toggle = e.target.closest && e.target.closest('.nav-login-toggle');
+    if (toggle) {
+      var login = toggle.closest('.nav-login');
+      var willOpen = !login.classList.contains('open');
+      closeAll(login);
+      setOpen(login, willOpen);
+      e.stopPropagation();
+      return;
+    }
+    if (!(e.target.closest && e.target.closest('.nav-login-menu'))) closeAll(null);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var open = document.querySelector('.nav-login.open');
+    if (!open) return;
+    closeAll(null);
+    var toggle = open.querySelector('.nav-login-toggle');
+    if (toggle && open.contains(document.activeElement)) toggle.focus();
+  });
+
+  // Arrow keys move between the two options while the menu is open.
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var login = e.target.closest && e.target.closest('.nav-login');
+    if (!login) return;
+    var items = Array.prototype.slice.call(login.querySelectorAll('.nav-login-menu a'));
+    if (!items.length) return;
+    e.preventDefault();
+    if (!login.classList.contains('open')) { closeAll(login); setOpen(login, true); }
+    var idx = items.indexOf(document.activeElement);
+    var next = e.key === 'ArrowDown' ? (idx + 1) % items.length : (idx <= 0 ? items.length - 1 : idx - 1);
+    items[next].focus();
+  });
+})();
