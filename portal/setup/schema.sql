@@ -1,6 +1,10 @@
 -- ============================================================
 -- Bonsai Stays Portal — Supabase Schema
 -- Run this in your Supabase project → SQL Editor → New query
+--
+-- After the base schema is in place, apply
+-- supabase/migrations/20261226033000_portal_security_lockdown.sql
+-- so public reads, admin RLS, and portal-uploads writes are locked down.
 -- ============================================================
 
 -- Enable UUID extension

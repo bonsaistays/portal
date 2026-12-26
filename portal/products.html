@@ -288,6 +288,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="assets/admin-guard.js"></script>
 <script>
   const sb = supabase.createClient(
     'https://zmbhpebiiyqdfqznruwz.supabase.co',
@@ -298,8 +299,8 @@
 
   // ── Auth guard ────────────────────────────────────────────
   async function init() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) { window.location.href = 'index.html'; return; }
+    const session = await BonsaiAdminGuard.requireAdmin(sb);
+    if (!session) return;
     const email = session.user.email || '';
     const initials = email.slice(0,2).toUpperCase();
     const av = document.getElementById('admin-avatar');

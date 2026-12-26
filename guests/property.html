@@ -767,7 +767,7 @@
         setTimeout(() => reject(new Error('timeout')), 8000)
       );
       const query = sb
-        .from('properties')
+        .from('public_properties')
         .select('id,name,city,region,description,photos,thumbnail_url,badge,badge_type,bedrooms,bathrooms,guests,amenities,price,airbnb_url,vrbo_url,ical_urls,guesty_listing_id,owner_name,owner_photo_url,owner_story,owner_favorite,bonsai_truths,collection,rating,review_count,str_license')
         .eq('id', id)
         .eq('active', true)

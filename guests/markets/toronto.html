@@ -423,7 +423,7 @@
       const grid = document.getElementById('propertiesGrid');
       try {
         const { data, error } = await sb
-          .from('properties')
+          .from('public_properties')
           .select('id,name,city,thumbnail_url,region,price,bedrooms,bathrooms,guests,badge,badge_type,rating,review_count')
           .eq('active', true)
           .ilike('region', '%toronto%')

@@ -428,7 +428,7 @@
     async function loadProperties() {
       try {
         const { data, error } = await sb
-          .from('properties')
+          .from('public_properties')
           .select('id,name,city,thumbnail_url,photos,region,price,bedrooms,bathrooms,guests,badge,badge_type,collection,featured,rating,review_count,ical_urls,airbnb_url')
           .eq('active', true)
           .order('name', { ascending: true });

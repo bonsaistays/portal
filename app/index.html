@@ -2042,7 +2042,7 @@ async function loadStay() {
   if (!_member?.email) return;
   const now = new Date().toISOString();
   const { data } = await sb.from('bookings')
-    .select('*, properties(*)')
+    .select('*')
     .eq('guest_email', _member.email)
     .in('status', ['upcoming','active','confirmed'])
     .gte('check_out', now)
@@ -2056,8 +2056,14 @@ async function loadStay() {
     return;
   }
 
+  let stayProperty = null;
+  if (data.token) {
+    const { data: stay } = await sb.rpc('get_guest_stay_property', { p_token: data.token });
+    stayProperty = stay || null;
+  }
+
   _booking = data;
-  _stayProperty = data.properties;
+  _stayProperty = stayProperty;
   populateStay();
   startDoorCountdown();
   loadStayMessages();

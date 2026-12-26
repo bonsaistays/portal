@@ -288,6 +288,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/admin-guard.js"></script>
 <script>
 const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA';
@@ -302,8 +303,8 @@ let _activeType  = null;
 
 // ── Auth ───────────────────────────────────────────────────────────────────
 (async () => {
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.href = 'index.html'; return; }
+  const session = await BonsaiAdminGuard.requireAdmin(sb);
+  if (!session) return;
   document.getElementById('admin-avatar').textContent = session.user.email[0].toUpperCase();
   loadAll();
 })();
