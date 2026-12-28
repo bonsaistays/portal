@@ -1,6 +1,34 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "cd netlify/functions && npm install"
   publish = "."
+
+# tobonsai.com (apex and www, HTTP and HTTPS) permanently redirects to the Guests shop.
+# Domain aliases must be assigned to this Netlify site for these rules to apply.
+[[redirects]]
+  from = "https://tobonsai.com/*"
+  to = "https://bonsaistays.com/guests/shop.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://tobonsai.com/*"
+  to = "https://bonsaistays.com/guests/shop.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.tobonsai.com/*"
+  to = "https://bonsaistays.com/guests/shop.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.tobonsai.com/*"
+  to = "https://bonsaistays.com/guests/shop.html"
+  status = 301
+  force = true
 
 [functions]
   directory = "netlify/functions"
