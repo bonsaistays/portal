@@ -3,7 +3,7 @@
 -- Target: Supabase project bonsai-portal (zmbhpebiiyqdfqznruwz)
 --
 -- Idempotent. Safe to re-run. Review, then apply AFTER
--- 20261229230000_partner_pricing.sql. Do not apply from CI against
+-- 20261229260000_partner_pricing.sql. Do not apply from CI against
 -- production until that review is complete.
 --
 -- Final pricing rule

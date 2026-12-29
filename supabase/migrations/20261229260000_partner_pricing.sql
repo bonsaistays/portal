@@ -3,7 +3,7 @@
 -- Target: Supabase project bonsai-portal (zmbhpebiiyqdfqznruwz)
 --
 -- Idempotent. Safe to re-run. Review, then apply AFTER
--- 20261229220000_white_label_partners.sql. Do not apply from CI against
+-- 20261229250000_white_label_partners.sql. Do not apply from CI against
 -- production until that review is complete.
 --
 -- What this does

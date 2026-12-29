@@ -10,7 +10,8 @@
  *
  * Required env vars:
  *   SUPABASE_URL / SUPABASE_SERVICE_KEY
- *   GUESTY_CLIENT_ID / GUESTY_CLIENT_SECRET        (for guesty)
+ *   GUESTY_OPENAPI_CLIENT_ID / GUESTY_OPENAPI_CLIENT_SECRET (for guesty)
+ *   GUESTY_CLIENT_ID / GUESTY_CLIENT_SECRET stay reserved for Booking Engine pricing.
  *   HOSTAWAY_CLIENT_ID / HOSTAWAY_CLIENT_SECRET    (for hostaway)
  *   HOSPITABLE_API_KEY                             (for hospitable)
  */
@@ -51,6 +52,20 @@ exports.handler = async (event) => {
       .neq('auto_sync_bookings', false);
 
     const results = [];
+    const hasGuesty = (allProps || []).some((p) => (p.pms_type || (p.guesty_listing_id ? 'guesty' : null)) === 'guesty');
+    if (hasGuesty && action !== 'availability') {
+      try {
+        const adapter = ADAPTERS.guesty;
+        const res = await adapter.handler({
+          httpMethod: 'POST',
+          headers: { Authorization: `Bearer ${SB_KEY}` },
+          body: JSON.stringify({ action: 'reservations' }),
+        });
+        results.push({ property: 'guesty-reservations', status: res.statusCode });
+      } catch (e) {
+        results.push({ property: 'guesty-reservations', error: e.message });
+      }
+    }
     for (const p of allProps || []) {
       const pmsType = p.pms_type || (p.guesty_listing_id ? 'guesty' : null) || (p.hostaway_listing_id ? 'hostaway' : null) || (p.hospitable_property_id ? 'hospitable' : null);
       if (!pmsType) continue;
@@ -58,13 +73,16 @@ exports.handler = async (event) => {
         const adapter = ADAPTERS[pmsType];
         if (!adapter) continue;
         const listingId = p.pms_listing_id || p.guesty_listing_id || p.hostaway_listing_id || p.hospitable_property_id;
-        const credentials = pmsType === 'guesty' ? { clientId: p.guesty_client_id, clientSecret: p.guesty_client_secret }
-          : pmsType === 'hostaway' ? { clientId: p.hostaway_client_id, clientSecret: p.hostaway_client_secret }
-          : { apiKey: p.hospitable_api_key };
+        const credentials = pmsType === 'hostaway' ? { clientId: p.hostaway_client_id, clientSecret: p.hostaway_client_secret }
+          : pmsType === 'hospitable' ? { apiKey: p.hospitable_api_key }
+          : {};
+        const guestyAction = pmsType === 'guesty'
+          ? (action === 'reservations' ? 'availability' : (action === 'full' ? 'availability' : action))
+          : action;
         const res = await adapter.handler({
           httpMethod: 'POST',
           headers: { Authorization: `Bearer ${SB_KEY}` },
-          body: JSON.stringify({ action, listingId, propertyId: p.id, ...credentials }),
+          body: JSON.stringify({ action: guestyAction, listingId, propertyId: p.id, ...credentials }),
         });
         await sb.from('properties').update({ last_synced_at: new Date().toISOString() }).eq('id', p.id);
         results.push({ property: p.name, status: res.statusCode });
@@ -113,8 +131,7 @@ exports.handler = async (event) => {
 
   // Build credential payload for the adapter
   const credentials =
-    pmsType === 'guesty'     ? { clientId: prop.guesty_client_id,    clientSecret: prop.guesty_client_secret }
-  : pmsType === 'hostaway'   ? { clientId: prop.hostaway_client_id,  clientSecret: prop.hostaway_client_secret }
+    pmsType === 'hostaway'   ? { clientId: prop.hostaway_client_id,  clientSecret: prop.hostaway_client_secret }
   : pmsType === 'hospitable' ? { apiKey:   prop.hospitable_api_key }
   : {};
 

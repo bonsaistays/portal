@@ -42,6 +42,9 @@
 [functions."pms-sync"]
   schedule = "0 */6 * * *"
 
+[functions."guesty-ensure-webhook"]
+  schedule = "*/10 * * * *"
+
 [functions."unanswered-messages"]
   schedule = "*/10 * * * *"
 
