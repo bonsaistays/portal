@@ -1624,23 +1624,10 @@ async function signUp() {
 
   btn.textContent = 'Checking code…'; btn.disabled = true;
 
-  // Validate invite code
-  const { data: invite } = await sb
-    .from('invite_codes')
-    .select('id, booking_id, expires_at')
-    .eq('code', code)
-    .eq('active', true)
-    .is('redeemed_by', null)
-    .maybeSingle();
-
-  if (!invite) {
+  // Validate invite code through RPC (codes are no longer publicly readable)
+  const { data: inviteCheck } = await sb.rpc('validate_invite_code', { p_code: code });
+  if (!inviteCheck?.valid) {
     err.textContent = 'Invalid or already used invite code. Check with the person who sent it.';
-    err.classList.remove('hidden');
-    btn.textContent = 'Create account →'; btn.disabled = false;
-    return;
-  }
-  if (invite.expires_at && new Date(invite.expires_at) < new Date()) {
-    err.textContent = 'This invite code has expired.';
     err.classList.remove('hidden');
     btn.textContent = 'Create account →'; btn.disabled = false;
     return;
@@ -1656,8 +1643,8 @@ async function signUp() {
   }
   _signupName = name;
   _signupInviteCode = code;
-  _signupInviteId   = invite.id;
-  _signupBookingId  = invite.booking_id;
+  _signupInviteId   = null;
+  _signupBookingId  = null;
   await loadMember(data.user);
   btn.textContent = 'Create account →'; btn.disabled = false;
 }
@@ -1684,10 +1671,9 @@ async function saveName() {
   err.classList.add('hidden');
   btn.textContent = 'Joining…'; btn.disabled = true;
   const { data: { user } } = await sb.auth.getUser();
-  const num = 'BV-' + String(Math.floor(100000 + Math.random() * 900000));
-  const { error } = await sb.from('members').update({ name, member_number: num }).eq('user_id', user.id);
+  const { error } = await sb.from('members').update({ name }).eq('user_id', user.id);
   if (error) { err.textContent = error.message; err.classList.remove('hidden'); btn.textContent = 'Join Bon Voyage →'; btn.disabled = false; return; }
-  _member.name = name; _member.member_number = num;
+  _member.name = name;
   populateApp();
   showScreen('app');
   btn.textContent = 'Join Bon Voyage →'; btn.disabled = false;
@@ -1696,36 +1682,21 @@ async function saveName() {
 // ── Load / create member ──────────────────────────────────────────────────
 async function loadMember(user) {
   try {
-    let { data: member } = await sb.from('members').select('*').eq('user_id', user.id).single();
+    let { data: member } = await sb.from('members').select('*').eq('user_id', user.id).maybeSingle();
     if (!member) {
-      const num = 'BV-' + String(Math.floor(100000 + Math.random() * 900000));
-      const { data: newMember, error: insertError } = await sb.from('members')
-        .insert({ user_id: user.id, email: user.email, member_number: num, name: _signupName || '' })
-        .select().single();
-      if (insertError) {
-        // Member might exist with same email — try fetching by email
-        const { data: byEmail } = await sb.from('members').select('*').eq('email', user.email).single();
-        member = byEmail;
-        // Link user_id if missing
-        if (member && !member.user_id) {
-          await sb.from('members').update({ user_id: user.id }).eq('id', member.id);
-        }
-      } else {
-        member = newMember;
-        // Redeem invite code now that we have a member record
-        if (_signupInviteId && member) {
-          await sb.from('invite_codes').update({
-            redeemed_by: member.id,
-            redeemed_at: new Date().toISOString(),
-          }).eq('id', _signupInviteId);
-          // If code had a booking attached, add member to that booking's guest list
-          if (_signupBookingId) {
-            // Adds this member to the invited booking's guest list (server checks the redeemed invite).
-            await sb.rpc('attach_member_to_invited_booking', { p_booking_id: _signupBookingId });
-          }
-          _signupInviteId = null; _signupBookingId = null;
-        }
+      const { data: registered, error: registerError } = await sb.rpc('register_member', {
+        p_name: _signupName || '',
+        p_invite_code: _signupInviteCode || null,
+      });
+      if (registerError || !registered) {
+        console.error('register_member error:', registerError);
+        showScreen('login');
+        return;
       }
+      member = registered;
+      _signupInviteCode = '';
+      _signupInviteId = null;
+      _signupBookingId = null;
     }
     if (!member) { showScreen('login'); return; }
     _member = member;
@@ -2209,7 +2180,7 @@ async function fetchLockStatus(lockDevice) {
     const res = await fetch('/.netlify/functions/lock-control', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'status', deviceId: lockDevice.device_id, provider: lockDevice.provider, propertyId: _stayProperty.id })
+      body: JSON.stringify({ action: 'status', deviceId: lockDevice.device_id, provider: lockDevice.provider, propertyId: _stayProperty.id, token: _booking?.token })
     });
     const json = await res.json();
     setLockUI(json.locked ? 'locked' : 'unlocked');
@@ -2283,7 +2254,7 @@ async function remoteLockAction(action) {
     const res = await fetch('/.netlify/functions/lock-control', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, deviceId: lock.device_id, provider: lock.provider, propertyId: _stayProperty.id })
+      body: JSON.stringify({ action, deviceId: lock.device_id, provider: lock.provider, propertyId: _stayProperty.id, token: _booking?.token })
     });
     const json = await res.json();
     if (json.error) throw new Error(json.error);
@@ -2301,7 +2272,7 @@ async function fetchThermoStatus(thermoDevice) {
     const res = await fetch('/.netlify/functions/thermostat-control', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'get', deviceId: thermoDevice.device_id, provider: thermoDevice.provider, propertyId: _stayProperty.id })
+      body: JSON.stringify({ action: 'get', deviceId: thermoDevice.device_id, provider: thermoDevice.provider, propertyId: _stayProperty.id, token: _booking?.token })
     });
     const json = await res.json();
     if (json.error) throw new Error(json.error);
@@ -2387,6 +2358,7 @@ async function saveThermoSettings() {
         deviceId: thermo.device_id,
         provider: thermo.provider,
         propertyId: _stayProperty.id,
+        token: _booking?.token,
         setpoint: _thermoState.setpoint,
         mode: _thermoState.mode
       })
@@ -2450,6 +2422,7 @@ async function sendStayMessage() {
   if (!content || !_booking) return;
   input.value = '';
   await sb.from('messages').insert({ booking_id: _booking.id, sender: 'guest', content, read: false });
+  await loadStayMessages();
 }
 
 // ── Services booking ──────────────────────────────────────────────────────
@@ -3044,7 +3017,7 @@ let _appThermCool = null;
 async function appEcobee(action, params = {}) {
   const r = await fetch('/.netlify/functions/ecobee', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, ...params }),
+    body: JSON.stringify({ action, token: _booking?.token, ...params }),
   });
   return r.json();
 }

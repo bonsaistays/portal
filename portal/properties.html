@@ -760,10 +760,20 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let _editingId   = null;
 let _deletingId  = null;
 let _properties  = [];
+let _adminToken  = null;
+
+async function adminAuthHeaders() {
+  if (!_adminToken) {
+    const { data: { session } } = await sb.auth.getSession();
+    _adminToken = session?.access_token || '';
+  }
+  return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + _adminToken };
+}
 
 async function init() {
   const session = await BonsaiAdminGuard.requireAdmin(sb);
   if (!session) return;
+  _adminToken = session.access_token;
   document.getElementById('admin-avatar').textContent = session.user.email[0].toUpperCase();
   await loadProperties();
 }
@@ -1183,7 +1193,7 @@ async function openDevicePicker(filterType = 'lock', targetFieldId = 'p-seam-dev
 
   try {
     const url = '/.netlify/functions/seam-devices' + (filterType !== 'any' ? '?type=' + filterType : '');
-    const res  = await fetch(url);
+    const res  = await fetch(url, { headers: await adminAuthHeaders() });
     const json = await res.json();
 
     if (!res.ok || !json.ok) {
@@ -1239,7 +1249,7 @@ let _ecobeeCode = null;  // holds the code from the PIN step
 async function ecobeeCall(action, params = {}) {
   const r = await fetch('/.netlify/functions/ecobee', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await adminAuthHeaders(),
     body: JSON.stringify({ action, ...params }),
   });
   return r.json();

@@ -15,44 +15,104 @@
  *   SUPABASE_SERVICE_KEY   — Supabase service role key
  */
 
+const { requireAdmin, json, serviceKey } = require('./lib/admin-auth');
+const { rateLimit, requireStayAccess, propertyDevices, deviceAllowed } = require('./lib/stay-access');
+
 exports.handler = async (event) => {
+  if (event.httpMethod === 'OPTIONS') return json(204, {});
   if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
+    return json(405, { error: 'Method not allowed' });
+  }
+
+  if (!serviceKey()) {
+    return json(500, { error: 'Server not configured' });
+  }
+
+  if (!rateLimit(event, 'thermostat-control')) {
+    return json(429, { error: 'Too many requests' });
   }
 
   let body;
   try { body = JSON.parse(event.body); }
-  catch { return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON' }) }; }
+  catch { return json(400, { error: 'Invalid JSON' }); }
 
-  const { action, deviceId, provider, setpoint, mode } = body;
-  if (!action || !deviceId || !provider) {
-    return { statusCode: 400, body: JSON.stringify({ error: 'Missing required fields' }) };
+  const { action, deviceId, setpoint, mode, token } = body;
+  if (!action) {
+    return json(400, { error: 'Missing required fields' });
   }
+
+  let sb;
+  let propertyId = body.propertyId || null;
+
+  const admin = await requireAdmin(event);
+  if (admin.ok) {
+    sb = admin.sb;
+    if (!propertyId && !deviceId) {
+      return json(400, { error: 'propertyId or deviceId required' });
+    }
+    if (!propertyId && deviceId) {
+      const { data: row } = await sb
+        .from('property_smart_devices')
+        .select('property_id')
+        .eq('device_id', deviceId)
+        .eq('device_type', 'thermostat')
+        .maybeSingle();
+      propertyId = row?.property_id || null;
+      if (!propertyId) {
+        const { data: prop } = await sb
+          .from('properties')
+          .select('id')
+          .eq('ecobee_thermostat_id', deviceId)
+          .maybeSingle();
+        propertyId = prop?.id || null;
+      }
+    }
+  } else if (token) {
+    const access = await requireStayAccess(event, token, { requireWindow: true });
+    if (access.error) return json(access.status, { error: access.error });
+    sb = access.sb;
+    propertyId = access.booking.property_id;
+  } else {
+    return admin.response;
+  }
+
+  if (!propertyId) {
+    return json(403, { error: 'Thermostat is not linked to a property' });
+  }
+
+  const { devices } = await propertyDevices(sb, propertyId, 'thermostat');
+  const matched = deviceAllowed(devices, deviceId);
+  if (!matched) {
+    return json(403, { error: 'Thermostat is not linked to this property' });
+  }
+
+  const resolvedDeviceId = matched.device_id;
+  const resolvedProvider = (matched.provider || 'ecobee').toLowerCase();
 
   try {
     let result;
-    switch ((provider || '').toLowerCase()) {
+    switch (resolvedProvider) {
       case 'ecobee':
-        result = await controlEcobee(action, deviceId, setpoint, mode);
+        result = await controlEcobee(action, resolvedDeviceId, setpoint, mode);
         break;
       case 'nest':
       case 'google':
-        result = await controlNest(action, deviceId, setpoint, mode);
+        result = await controlNest(action, resolvedDeviceId, setpoint, mode);
         break;
       case 'honeywell':
       case 'resideo':
-        result = await controlHoneywell(action, deviceId, setpoint, mode);
+        result = await controlHoneywell(action, resolvedDeviceId, setpoint, mode);
         break;
       case 'sensibo':
-        result = await controlSensibo(action, deviceId, setpoint, mode);
+        result = await controlSensibo(action, resolvedDeviceId, setpoint, mode);
         break;
       default:
-        return { statusCode: 400, body: JSON.stringify({ error: `Unsupported provider: ${provider}` }) };
+        return json(400, { error: `Unsupported provider: ${resolvedProvider}` });
     }
-    return { statusCode: 200, body: JSON.stringify(result) };
+    return json(200, result);
   } catch(e) {
     console.error('Thermostat control error:', e.message);
-    return { statusCode: 500, body: JSON.stringify({ error: e.message }) };
+    return json(500, { error: e.message });
   }
 };
 

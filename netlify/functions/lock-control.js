@@ -14,66 +14,69 @@
  *   SUPABASE_SERVICE_KEY  — Supabase service role key (NOT anon key)
  */
 
-const { createClient } = require('@supabase/supabase-js');
-
-const SB_URL = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
-const SB_KEY = process.env.SUPABASE_SERVICE_KEY;
+const { json, serviceKey } = require('./lib/admin-auth');
+const { rateLimit, requireStayAccess, propertyDevices, deviceAllowed } = require('./lib/stay-access');
 
 exports.handler = async (event) => {
+  if (event.httpMethod === 'OPTIONS') return json(204, {});
   if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
+    return json(405, { error: 'Method not allowed' });
+  }
+
+  if (!serviceKey()) {
+    return json(500, { error: 'Server not configured' });
+  }
+
+  if (!rateLimit(event, 'lock-control')) {
+    return json(429, { error: 'Too many requests' });
   }
 
   let body;
   try { body = JSON.parse(event.body); }
-  catch { return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON' }) }; }
+  catch { return json(400, { error: 'Invalid JSON' }); }
 
-  const { action, deviceId, provider, propertyId, token } = body;
-  if (!action || !deviceId || !provider) {
-    return { statusCode: 400, body: JSON.stringify({ error: 'Missing required fields' }) };
+  const { action, deviceId, token } = body;
+  if (!action) {
+    return json(400, { error: 'Missing required fields' });
   }
 
-  // Security: verify the guest's booking token is valid for this property
-  if (SB_KEY && token) {
-    const sb = createClient(SB_URL, SB_KEY);
-    const { data: booking } = await sb
-      .from('bookings')
-      .select('id, property_id')
-      .eq('token', token)
-      .single();
-    if (!booking || (propertyId && booking.property_id !== propertyId)) {
-      return { statusCode: 403, body: JSON.stringify({ error: 'Invalid booking token' }) };
-    }
-  } else if (!token) {
-    // No token provided — reject for security
-    return { statusCode: 403, body: JSON.stringify({ error: 'Booking token required' }) };
+  const access = await requireStayAccess(event, token, { requireWindow: true });
+  if (access.error) return json(access.status, { error: access.error });
+
+  const { devices } = await propertyDevices(access.sb, access.booking.property_id, 'lock');
+  const matched = deviceAllowed(devices, deviceId);
+  if (!matched) {
+    return json(403, { error: 'Lock is not linked to this booking\'s property' });
   }
+
+  const resolvedDeviceId = matched.device_id;
+  const resolvedProvider = (matched.provider || 'seam').toLowerCase();
 
   try {
     let result;
-    switch ((provider || '').toLowerCase()) {
+    switch (resolvedProvider) {
       case 'ttlock':
-        result = await controlTTLock(action, deviceId);
+        result = await controlTTLock(action, resolvedDeviceId);
         break;
       case 'seam':
       case 'august':
       case 'yale':
       case 'schlage':
-        result = await controlSeam(action, deviceId);
+        result = await controlSeam(action, resolvedDeviceId);
         break;
       case 'remotelock':
-        result = await controlRemoteLock(action, deviceId);
+        result = await controlRemoteLock(action, resolvedDeviceId);
         break;
       case 'igloohome':
-        result = await controlIgloohome(action, deviceId);
+        result = await controlIgloohome(action, resolvedDeviceId);
         break;
       default:
-        return { statusCode: 400, body: JSON.stringify({ error: `Unsupported provider: ${provider}` }) };
+        return json(400, { error: `Unsupported provider: ${resolvedProvider}` });
     }
-    return { statusCode: 200, body: JSON.stringify(result) };
+    return json(200, result);
   } catch(e) {
     console.error('Lock control error:', e.message);
-    return { statusCode: 500, body: JSON.stringify({ error: e.message }) };
+    return json(500, { error: e.message });
   }
 };
 

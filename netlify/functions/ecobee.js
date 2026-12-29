@@ -9,9 +9,12 @@
 //   set      { thermostat_id, heat_temp, cool_temp }  → set setpoints (°F)
 //   list                         → list all thermostats on connected account
 
+const { requireAdmin, json, isServiceRoleBearer, serviceKey } = require('./lib/admin-auth');
+const { requireStayAccess, propertyDevices, deviceAllowed } = require('./lib/stay-access');
+
 const ECOBEE_API   = 'https://api.ecobee.com';
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SB_KEY       = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SB_KEY       = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
 const API_KEY      = process.env.ECOBEE_API_KEY;  // from developer.ecobee.com
 
 // ── Supabase helpers ──────────────────────────────────────────────────────
@@ -96,8 +99,45 @@ async function ecobeePost(path, body) {
   return d;
 }
 
+const ADMIN_ONLY_ACTIONS = new Set(['pin', 'token', 'list', 'refresh']);
+const STAY_ACTIONS = new Set(['status', 'set', 'resume']);
+
+async function authorizeEcobee(event, body) {
+  if (!serviceKey() || !SUPABASE_URL || !SB_KEY) {
+    return { error: json(500, { error: 'Server not configured' }) };
+  }
+
+  if (isServiceRoleBearer(event)) {
+    return { role: 'service' };
+  }
+
+  const admin = await requireAdmin(event);
+  if (admin.ok) return { role: 'admin', sb: admin.sb };
+
+  const action = body?.action;
+  if (!STAY_ACTIONS.has(action)) {
+    return { error: admin.response };
+  }
+
+  const token = body?.token;
+  if (!token) return { error: json(401, { error: 'Missing auth token' }) };
+
+  const access = await requireStayAccess(event, token, { requireWindow: true });
+  if (access.error) return { error: json(access.status, { error: access.error }) };
+
+  const { devices, property } = await propertyDevices(access.sb, access.booking.property_id, 'thermostat');
+  const requested = body.thermostat_id || property?.ecobee_thermostat_id;
+  const matched = deviceAllowed(devices, requested);
+  if (!matched) {
+    return { error: json(403, { error: 'Thermostat is not linked to this booking\'s property' }) };
+  }
+  body.thermostat_id = matched.device_id;
+  return { role: 'guest', sb: access.sb };
+}
+
 // ── Handler ───────────────────────────────────────────────────────────────
 exports.handler = async (event) => {
+  if (event.httpMethod === 'OPTIONS') return json(204, {});
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
   if (!API_KEY) return { statusCode: 500, body: JSON.stringify({ error: 'ECOBEE_API_KEY not configured' }) };
 
@@ -106,7 +146,13 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
+  const authz = await authorizeEcobee(event, body);
+  if (authz.error) return authz.error;
+
   const { action } = body;
+  if (ADMIN_ONLY_ACTIONS.has(action) && authz.role === 'guest') {
+    return json(403, { error: 'Admins only' });
+  }
 
   try {
     // ── 1. Start OAuth: get PIN ────────────────────────────────────────────

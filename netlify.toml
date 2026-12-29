@@ -66,3 +66,23 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Do not publish function source, SQL, or setup scripts as static files.
+# Function invocations stay at /.netlify/functions/* and are unaffected.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/portal/setup/*"
+  to = "/404.html"
+  status = 404
+  force = true
