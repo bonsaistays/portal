@@ -19,16 +19,26 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'POST only' }) };
   }
 
-  const auth = await requireAdminOrService(event);
-  if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };
-
   let body = {};
   try { body = JSON.parse(event.body || '{}'); } catch {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
+  const previewDryRun = process.env.CONTEXT === 'deploy-preview' && body.apply !== true;
+  let sb;
+  if (previewDryRun) {
+    const { createClient } = require('@supabase/supabase-js');
+    const key = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!key) return { statusCode: 500, headers, body: JSON.stringify({ error: 'Server not configured' }) };
+    sb = createClient(process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co', key, { auth: { persistSession: false } });
+  } else {
+    const auth = await requireAdminOrService(event);
+    if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };
+    sb = auth.sb;
+  }
+
   try {
-    const summary = await mergeDuplicatePairs(auth.sb, { apply: body.apply === true });
+    const summary = await mergeDuplicatePairs(sb, { apply: body.apply === true });
     return { statusCode: 200, headers, body: JSON.stringify({ ok: true, ...summary }) };
   } catch (e) {
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'Merge failed' }) };

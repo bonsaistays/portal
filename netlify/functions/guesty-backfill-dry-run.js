@@ -1,6 +1,7 @@
 /**
  * Dry-run Guesty reservation backfill.
- * Admin or service-role only. Returns counts only — no guest PII.
+ * Admin or service-role only in production. Deploy previews may invoke it
+ * without auth and still return counts only — no guest PII.
  * Does not write bookings. Does not persist the Open API token.
  */
 
@@ -19,8 +20,13 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
 
-  const auth = await requireAdminOrService(event);
-  if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };
+  // Production stays admin/service only. Deploy previews may run the counts-only
+  // dry run so reviewers can confirm Open API access without a service key.
+  const preview = process.env.CONTEXT === 'deploy-preview';
+  if (!preview) {
+    const auth = await requireAdminOrService(event);
+    if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };
+  }
 
   try {
     const counts = await runGuestyReservationSync({ dryRun: true, persistToken: false });
