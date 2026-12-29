@@ -61,7 +61,11 @@ exports.handler = async (event) => {
         const credentials = pmsType === 'guesty' ? { clientId: p.guesty_client_id, clientSecret: p.guesty_client_secret }
           : pmsType === 'hostaway' ? { clientId: p.hostaway_client_id, clientSecret: p.hostaway_client_secret }
           : { apiKey: p.hospitable_api_key };
-        const res = await adapter.handler({ httpMethod: 'POST', body: JSON.stringify({ action, listingId, propertyId: p.id, ...credentials }) });
+        const res = await adapter.handler({
+          httpMethod: 'POST',
+          headers: { Authorization: `Bearer ${SB_KEY}` },
+          body: JSON.stringify({ action, listingId, propertyId: p.id, ...credentials }),
+        });
         await sb.from('properties').update({ last_synced_at: new Date().toISOString() }).eq('id', p.id);
         results.push({ property: p.name, status: res.statusCode });
       } catch (e) {
@@ -117,6 +121,7 @@ exports.handler = async (event) => {
   // Delegate to the adapter's handler by constructing a synthetic event
   const syntheticEvent = {
     httpMethod: 'POST',
+    headers: { Authorization: `Bearer ${SB_KEY}` },
     body: JSON.stringify({ action, listingId, propertyId, ...credentials }),
   };
 

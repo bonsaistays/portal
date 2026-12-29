@@ -62,6 +62,15 @@ async function requireAdmin(event) {
   return { ok: true, user, sb };
 }
 
+async function requireAdminOrService(event) {
+  if (isServiceRoleBearer(event)) {
+    const sb = adminClient();
+    if (!sb) return { ok: false, response: json(500, { error: 'Server not configured' }) };
+    return { ok: true, user: null, sb, service: true };
+  }
+  return requireAdmin(event);
+}
+
 function isServiceRoleBearer(event) {
   const jwt = bearerToken(event);
   const key = serviceKey();
@@ -80,5 +89,6 @@ module.exports = {
   adminClient,
   isAdminUser,
   requireAdmin,
+  requireAdminOrService,
   isServiceRoleBearer,
 };
