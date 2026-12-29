@@ -119,5 +119,6 @@ describe('guesty matcher', () => {
     assert.equal(plan.action, 'insert');
     assert.equal(plan.patch.source, 'guesty');
     assert.equal(plan.patch.arrival_time, undefined);
+    assert.equal(plan.filledFields.filter((f) => f === 'guesty_reservation_id').length, 1);
   });
 });

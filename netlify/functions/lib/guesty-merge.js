@@ -74,10 +74,16 @@ function mergePatch(keep, drop) {
 }
 
 async function mergeDuplicatePairs(sb, { apply } = {}) {
-  const { data, error } = await sb
+  let { data, error } = await sb
     .from('bookings')
     .select('id, property_id, check_in, check_out, status, source, ical_uid, guesty_reservation_id, guest_name, guest_email, guest_phone, special_requests, num_guests, guests, confirmation_code, airbnb_confirmation, channel, total_price, currency, door_code, guest_door_code, seam_access_code_id, pre_arrival_complete');
-  if (error) throw new Error('Could not load bookings');
+  if (error) {
+    const fallback = await sb
+      .from('bookings')
+      .select('id, property_id, check_in, check_out, status, source, ical_uid, guesty_reservation_id, guest_name, guest_email, guest_phone, special_requests, num_guests, guests, confirmation_code, airbnb_confirmation, total_price, currency, door_code, guest_door_code, seam_access_code_id, pre_arrival_complete');
+    if (fallback.error) throw new Error('Could not load bookings');
+    data = fallback.data;
+  }
 
   const pairs = findDuplicatePairs(data || []);
   const summary = {

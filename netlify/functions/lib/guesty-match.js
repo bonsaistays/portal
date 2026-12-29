@@ -125,7 +125,9 @@ function planBookingWrite(mapped, existing) {
         filledFields.push(field);
       }
     }
-    filledFields.push('property_id', 'check_in', 'check_out', 'status', 'guesty_reservation_id');
+    for (const field of ['property_id', 'check_in', 'check_out', 'status', 'guesty_reservation_id']) {
+      if (!filledFields.includes(field)) filledFields.push(field);
+    }
     return {
       action: 'insert',
       patch: row,
