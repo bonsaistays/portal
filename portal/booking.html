@@ -65,6 +65,7 @@
           <div class="detail-row"><span class="detail-row-label">Arrival ETA</span><span class="detail-row-value" id="d-arrival">—</span></div>
           <div class="detail-row"><span class="detail-row-label">Special requests</span><span class="detail-row-value" id="d-notes" style="font-style:italic;">—</span></div>
           <div class="detail-row"><span class="detail-row-label">Airbnb ref</span><span class="detail-row-value" id="d-airbnb">—</span></div>
+          <div class="detail-row hidden" id="d-sync-note-row"><span class="detail-row-label">Sync note</span><span class="detail-row-value" id="d-sync-note" style="color:#B45309;">—</span></div>
           <div id="d-sig-row" class="hidden" style="padding:12px 0;">
             <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--a-gray);margin-bottom:8px;">Signature on file</div>
             <div style="background:var(--a-green);border-radius:10px;padding:12px;display:inline-block;">
@@ -316,6 +317,13 @@ function populatePage() {
   document.getElementById('d-arrival').textContent  = b.arrival_time || '—';
   document.getElementById('d-notes').textContent    = b.special_requests || 'None';
   document.getElementById('d-airbnb').textContent   = b.airbnb_confirmation || '—';
+  const syncNoteRow = document.getElementById('d-sync-note-row');
+  if (b.admin_sync_note) {
+    document.getElementById('d-sync-note').textContent = b.admin_sync_note;
+    syncNoteRow.classList.remove('hidden');
+  } else {
+    syncNoteRow.classList.add('hidden');
+  }
   if (b.signature) {
     document.getElementById('d-sig-img').src = b.signature;
     document.getElementById('d-sig-row').classList.remove('hidden');
@@ -481,6 +489,24 @@ async function saveEdit() {
     check_out:   new Date(document.getElementById('edit-checkout').value).toISOString(),
     status:      document.getElementById('edit-status').value,
   };
+  const override = new Set(Array.isArray(booking.manual_override_fields) ? booking.manual_override_fields : []);
+  const prev = {
+    guest_name: booking.guest_name || '',
+    guest_email: booking.guest_email || '',
+    guest_phone: booking.guest_phone || '',
+    door_code: booking.door_code || '',
+    status: booking.status || '',
+  };
+  if (updates.guest_name !== prev.guest_name) override.add('guest_name');
+  if (updates.guest_email !== prev.guest_email) override.add('guest_email');
+  if (updates.guest_phone !== prev.guest_phone) override.add('guest_phone');
+  if (updates.door_code !== prev.door_code) override.add('door_code');
+  if (updates.status !== prev.status) override.add('status');
+  const prevIn = booking.check_in ? new Date(booking.check_in).toISOString() : '';
+  const prevOut = booking.check_out ? new Date(booking.check_out).toISOString() : '';
+  if (updates.check_in !== prevIn) override.add('check_in');
+  if (updates.check_out !== prevOut) override.add('check_out');
+  updates.manual_override_fields = Array.from(override);
   await sb.from('bookings').update(updates).eq('id', bookingId);
   closeModal('modal-edit');
   await loadBooking();
