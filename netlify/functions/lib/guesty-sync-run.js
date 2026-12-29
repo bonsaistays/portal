@@ -14,6 +14,7 @@ const {
   planBookingWrite,
   emptyFieldCounts,
 } = require('./guesty-match');
+const { maybeSendGuestLinkEmail } = require('./guest-link-email');
 
 const SB_URL = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
 
@@ -53,6 +54,8 @@ const BOOKING_SELECT = [
   'seam_access_code_id',
   'manual_override_fields',
   'admin_sync_note',
+  'token',
+  'guest_link_email_sent_at',
 ].join(', ');
 
 async function loadProperties(sb) {
@@ -98,13 +101,27 @@ function summarizePlan(counts, plan, matched) {
 
 async function applyPlan(sb, plan, existing) {
   if (plan.action === 'insert') {
-    const { error } = await sb.from('bookings').insert(plan.patch);
+    const { data, error } = await sb.from('bookings').insert(plan.patch).select('id, token, guest_email, guest_link_email_sent_at, status').maybeSingle();
     if (error) throw new Error('Insert failed');
-    return;
+    return data;
   }
   if (plan.action === 'update' && existing?.id) {
     const { error } = await sb.from('bookings').update(plan.patch).eq('id', existing.id);
     if (error) throw new Error('Update failed');
+    return {
+      ...existing,
+      ...plan.patch,
+    };
+  }
+  return existing || null;
+}
+
+async function maybeEmailAfterSync(sb, booking) {
+  if (!booking?.id) return;
+  try {
+    await maybeSendGuestLinkEmail(sb, booking);
+  } catch {
+    console.error('Guest link email failed');
   }
 }
 
@@ -159,10 +176,11 @@ async function runGuestyReservationSync(opts) {
     if (dryRun) continue;
 
     if (plan.action === 'insert' || plan.action === 'update') {
-      await applyPlan(sb, plan, booking);
+      const saved = await applyPlan(sb, plan, booking);
+      await maybeEmailAfterSync(sb, saved);
       if (plan.action === 'insert') {
         counts.inserted += 1;
-        working.push({ ...plan.patch, id: `new-${mapped.guesty_reservation_id}` });
+        working.push({ ...plan.patch, id: saved?.id || `new-${mapped.guesty_reservation_id}` });
       } else if (booking) {
         counts.updated += 1;
         Object.assign(booking, plan.patch);
@@ -184,7 +202,8 @@ async function upsertMappedReservation(sb, reservation, { today } = {}) {
   const bookings = await loadBookings(sb);
   const { booking } = findMatchingBooking(mapped, bookings);
   const plan = planBookingWrite(mapped, booking);
-  await applyPlan(sb, plan, booking);
+  const saved = await applyPlan(sb, plan, booking);
+  await maybeEmailAfterSync(sb, saved);
   return {
     action: plan.action,
     matched: Boolean(booking),
