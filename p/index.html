@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guest Guidebook</title>
+  <link rel="stylesheet" href="/portal/assets/portal.css" />
+  <style>
+    body { background: var(--guest-bg, #1B3A4B); }
+    .guide-wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--guest-bg, #1B3A4B); color: #fff; }
+    .guide-hero { padding: 28px 22px 18px; }
+    .guide-logo { height: 36px; width: auto; max-width: 200px; object-fit: contain; margin-bottom: 18px; }
+    .guide-kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--guest-accent, #C4A35A); font-weight: 700; }
+    .guide-hero h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin: 8px 0 6px; }
+    .guide-hero p { color: rgba(255,255,255,0.7); font-size: 0.9rem; line-height: 1.5; }
+    .guide-body { background: #F5F3EF; color: #111827; border-radius: 24px 24px 0 0; padding: 22px; min-height: 60vh; }
+    .guide-card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .guide-card h2 { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7280; margin-bottom: 8px; }
+    .guide-card .text { white-space: pre-line; font-size: 0.92rem; line-height: 1.6; }
+    .guide-support { font-size: 0.85rem; }
+    .guide-support a { color: var(--guest-bg, #1B3A4B); font-weight: 700; }
+    .stay-note { font-size: 0.8rem; color: #6B7280; margin-top: 8px; }
+    .empty { text-align:center; padding: 60px 20px; color: rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body>
+  <div class="guide-wrap" id="app">
+    <div class="empty" id="loading">Loading guidebook…</div>
+    <div class="empty hidden" id="missing">This guidebook is not available.</div>
+    <div id="content" class="hidden">
+      <div class="guide-hero">
+        <img class="guide-logo hidden" id="logo" alt="" />
+        <div class="guide-kicker" id="partner-name">Guest guidebook</div>
+        <h1 id="prop-name">—</h1>
+        <p id="prop-address">—</p>
+      </div>
+      <div class="guide-body">
+        <div class="guide-card" id="card-welcome"><h2>Welcome</h2><div class="text" id="welcome"></div></div>
+        <div class="guide-card" id="card-parking"><h2>Parking</h2><div class="text" id="parking"></div></div>
+        <div class="guide-card" id="card-checkin"><h2>Check-in</h2><div class="text" id="checkin"></div></div>
+        <div class="guide-card" id="card-checkout"><h2>Check-out</h2><div class="text" id="checkout"></div></div>
+        <div class="guide-card" id="card-rules"><h2>House rules</h2><div class="text" id="rules"></div></div>
+        <div class="guide-card" id="card-local"><h2>Local tips</h2><div class="text" id="local"></div></div>
+        <div class="guide-card">
+          <h2>Need help?</h2>
+          <div class="guide-support" id="support"></div>
+          <div class="stay-note">Door codes and Wi-Fi passwords are sent on your private stay link. They are never published on this page.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA';
+const { createClient } = window.supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const PREVIEW = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  && new URLSearchParams(location.search).get('preview') === '1';
+
+function slugFromPath() {
+  const parts = location.pathname.split('/').filter(Boolean);
+  if (parts[0] === 'p' && parts[1] && parts[1] !== 'index.html') return parts[1];
+  return new URLSearchParams(location.search).get('partner') || '';
+}
+
+function applyBrand(partner) {
+  const primary = partner.primary_color || '#1B3A4B';
+  const accent = partner.accent_color || '#C4A35A';
+  document.documentElement.style.setProperty('--guest-bg', primary);
+  document.documentElement.style.setProperty('--guest-accent', accent);
+  document.body.style.background = primary;
+  document.getElementById('app').style.background = primary;
+  document.title = (partner.name || 'Guest') + ' — Guidebook';
+  document.getElementById('partner-name').textContent = partner.name || 'Guest guidebook';
+  const logo = document.getElementById('logo');
+  if (partner.logo_url) {
+    logo.src = partner.logo_url;
+    logo.alt = partner.name || '';
+    logo.classList.remove('hidden');
+  }
+}
+
+function fillProperty(property, partner) {
+  document.getElementById('prop-name').textContent = property.name || 'Your stay';
+  document.getElementById('prop-address').textContent = property.address || property.city || '';
+  setCard('welcome', 'card-welcome', property.welcome_message);
+  setCard('parking', 'card-parking', property.parking_info);
+  setCard('checkin', 'card-checkin', property.check_in_instructions);
+  setCard('checkout', 'card-checkout', property.checkout_instructions);
+  setCard('rules', 'card-rules', property.house_rules);
+  setCard('local', 'card-local', property.local_tips);
+  const bits = [];
+  if (partner.support_phone) bits.push('<a href="tel:' + esc(partner.support_phone) + '">' + esc(partner.support_phone) + '</a>');
+  if (partner.support_email) bits.push('<a href="mailto:' + esc(partner.support_email) + '">' + esc(partner.support_email) + '</a>');
+  if (property.host_phone) bits.push('Host: ' + esc(property.host_phone));
+  document.getElementById('support').innerHTML = bits.join('<br/>') || 'Contact your host.';
+}
+
+function setCard(id, cardId, value) {
+  const card = document.getElementById(cardId);
+  if (!value) { card.classList.add('hidden'); return; }
+  document.getElementById(id).textContent = value;
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function show(id) {
+  ['loading','missing','content'].forEach(x => document.getElementById(x).classList.toggle('hidden', x !== id));
+}
+
+async function boot() {
+  const slug = slugFromPath();
+  if (PREVIEW) {
+    const partner = {
+      name: 'Cayman Marshall',
+      slug: 'cayman-marshall',
+      logo_url: '',
+      primary_color: '#1B3A4B',
+      accent_color: '#C4A35A',
+      support_email: 'rentals@example.com',
+      support_phone: '+1-555-0100'
+    };
+    const property = {
+      name: 'Stone Ridge Estate',
+      address: '1080 Whitehead Farm Rd, Gravenhurst, Ontario',
+      welcome_message: 'Welcome to Stone Ridge Estate. Your hosts Nick and Jeff are glad you are here. Use this guidebook for arrival, parking, and house notes.',
+      parking_info: 'Park on the driveway at 1080 Whitehead Farm Rd. Leave space for other guests and do not block the road.',
+      check_in_instructions: 'Check-in is from 4:00 PM. Your host will share the door code on your private stay link on arrival day.',
+      checkout_instructions: 'Check-out is by 11:00 AM. Please start the dishwasher, bag garbage, and lock the doors.',
+      house_rules: '• No parties or events\n• Quiet hours 10 PM – 8 AM\n• No smoking indoors\n• Please respect the neighbours',
+      local_tips: '• Downtown Gravenhurst for groceries and coffee\n• Muskoka wharf and nearby lakes for a walk\n• Ask your host for restaurant reservations',
+      host_phone: '+1-555-0100'
+    };
+    applyBrand(partner);
+    fillProperty(property, partner);
+    show('content');
+    return;
+  }
+
+  if (!slug) { show('missing'); return; }
+  const { data: partner, error } = await sb.rpc('get_public_partner', { p_slug: slug });
+  if (error || !partner) { show('missing'); return; }
+  const { data: properties } = await sb.rpc('get_public_partner_properties', { p_slug: slug });
+  const list = Array.isArray(properties) ? properties : [];
+  const wanted = new URLSearchParams(location.search).get('property');
+  const property = list.find(p => p.id === wanted) || list[0];
+  if (!property) { applyBrand(partner); show('missing'); return; }
+  applyBrand(partner);
+  fillProperty(property, partner);
+  show('content');
+}
+
+boot();
+</script>
+</body>
+</html>

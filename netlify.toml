@@ -70,6 +70,24 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+[[headers]]
+  for = "/partner/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/admin/partners"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/admin/partners/"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 # Do not publish function source, SQL, or setup scripts as static files.
 # Function invocations stay at /.netlify/functions/* and are unaffected.
 [[redirects]]
@@ -90,7 +108,17 @@
   status = 404
   force = true
 
-# Decap CMS at /admin is unused: listings now come from Supabase /portal.
+# Bonsai admin CRM for white-label partners. Decap CMS at /admin stays unused.
+[[redirects]]
+  from = "/admin/partners"
+  to = "/portal/partner-crm.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/partners/"
+  to = "/portal/partner-crm.html"
+  status = 200
+
 [[redirects]]
   from = "/admin"
   to = "/404.html"
@@ -102,3 +130,26 @@
   to = "/404.html"
   status = 404
   force = true
+
+# White-label partner guest pages. v1 uses /p/<partner-slug>/ only.
+# Custom domains are a future paid add-on and are not routed.
+# There is no public partner signup route; Bonsai creates staff logins manually.
+[[redirects]]
+  from = "/p/:slug/guest"
+  to = "/portal/guest/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/p/:slug/guest/"
+  to = "/portal/guest/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/p/:slug"
+  to = "/p/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/p/:slug/"
+  to = "/p/index.html"
+  status = 200

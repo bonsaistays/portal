@@ -48,6 +48,7 @@
   <div class="login-card">
     <img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:42px;width:auto;display:block;margin:0 auto 8px;" />
     <div class="login-subtitle">Team Portal</div>
+    <!-- Partner staff sign in here. Bonsai creates those logins manually in v1; there is no public partner signup. -->
     <h2>Welcome back</h2>
 
     <!-- Role selector -->
@@ -60,6 +61,10 @@
       <button class="role-btn" id="role-owner" onclick="selectRole('owner')">
         <span class="role-icon">🏠</span>
         Owner / Manager
+      </button>
+      <button class="role-btn" id="role-partner" onclick="selectRole('partner')">
+        <span class="role-icon">🏷️</span>
+        Partner
       </button>
     </div>
 
@@ -101,14 +106,35 @@ function selectRole(role) {
   selectedRole = role;
   document.getElementById('role-employee').classList.toggle('active', role === 'employee');
   document.getElementById('role-owner').classList.toggle('active', role === 'owner');
+  document.getElementById('role-partner').classList.toggle('active', role === 'partner');
 }
 
-// Determine redirect destination based on Supabase role
-function redirectForUser(user) {
+// Determine redirect destination based on Supabase role and partner membership
+async function redirectForUser(user) {
   const role = user?.app_metadata?.role || '';
   if (role === 'admin') {
     location.href = 'dashboard.html';
-  } else if (role === 'owner' || role === 'manager') {
+    return;
+  }
+  const { data: membership } = await sb
+    .from('partner_users')
+    .select('partner_id, partners(is_default)')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (membership && membership.partners && membership.partners.is_default !== true) {
+    location.href = '../partner/';
+    return;
+  }
+  if (selectedRole === 'partner') {
+    const err = document.getElementById('login-error');
+    if (err) {
+      err.textContent = 'This account is not linked to a partner organization.';
+      err.classList.remove('hidden');
+    }
+    await sb.auth.signOut();
+    return;
+  }
+  if (role === 'owner' || role === 'manager' || selectedRole === 'owner') {
     location.href = '../owner/dashboard.html';
   } else {
     // employee / hk / no role
@@ -141,7 +167,7 @@ async function doLogin(e) {
     return;
   }
 
-  redirectForUser(data.user);
+  await redirectForUser(data.user);
 }
 
 async function forgotPassword(e) {

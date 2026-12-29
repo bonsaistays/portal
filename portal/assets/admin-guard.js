@@ -5,8 +5,19 @@
     return (user && user.app_metadata && user.app_metadata.role) || '';
   }
 
-  function redirectNonAdmin(user) {
+  async function redirectNonAdmin(sb, user) {
     var role = roleOf(user);
+    if (sb && user) {
+      var membership = await sb
+        .from('partner_users')
+        .select('partner_id, partners(is_default)')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (membership.data && membership.data.partners && membership.data.partners.is_default !== true) {
+        location.href = '../partner/';
+        return;
+      }
+    }
     if (role === 'owner' || role === 'manager') {
       location.href = '../owner/dashboard.html';
     } else {
@@ -22,7 +33,7 @@
       return null;
     }
     if (roleOf(session.user) !== 'admin') {
-      redirectNonAdmin(session.user);
+      await redirectNonAdmin(sb, session.user);
       return null;
     }
     return session;
@@ -37,7 +48,7 @@
     }
     if (roleOf(session.user) === 'admin') return session;
     if (!propertyId) {
-      redirectNonAdmin(session.user);
+      await redirectNonAdmin(sb, session.user);
       return null;
     }
     var own = await sb
@@ -47,7 +58,7 @@
       .eq('property_id', propertyId)
       .maybeSingle();
     if (!own.data) {
-      redirectNonAdmin(session.user);
+      await redirectNonAdmin(sb, session.user);
       return null;
     }
     return session;

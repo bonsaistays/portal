@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Your Bonsai Stay</title>
   <meta name="theme-color" content="#0B1F14" />
-  <link rel="stylesheet" href="../assets/portal.css" />
+  <link rel="stylesheet" href="/portal/assets/portal.css" />
   <style>
     body { background: #0B1F14; }
     /* Smooth screen transitions */
@@ -19,7 +19,7 @@
      SCREEN: Loading
      ═══════════════════════════════════════════════════════ -->
 <div id="s-loading" class="screen-loading portal-screen">
-  <div class="loading-logo"><img src="../../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:36px;width:auto;" /></div>
+  <div class="loading-logo"><img class="brand-logo" src="/PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:36px;width:auto;" /></div>
   <div class="spinner"></div>
   <div class="loading-text">Loading your stay…</div>
 </div>
@@ -32,7 +32,7 @@
   <h2>Booking not found</h2>
   <p>This link may be expired or incorrect.<br/>Contact your host for a new link.</p>
   <div style="margin-top:28px;">
-    <a href="https://bonsaistays.com" style="color:var(--g-gold);font-size:0.85rem;">← Back to Bonsai Stays</a>
+    <a id="error-home-link" href="https://bonsaistays.com" style="color:var(--g-gold);font-size:0.85rem;">← Back to Bonsai Stays</a>
   </div>
 </div>
 
@@ -45,7 +45,7 @@
     <img id="bp-photo" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=900&q=80&auto=format&fit=crop" alt="Property" />
     <div class="bp-photo-overlay"></div>
     <div class="bp-nav">
-      <div class="bp-logo"><img src="../../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:26px;width:auto;" /></div>
+      <div class="bp-logo"><img class="brand-logo" src="/PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:26px;width:auto;" /></div>
       <div class="bp-status-badge" id="bp-badge">Upcoming</div>
     </div>
     <div class="bp-property-label">
@@ -96,7 +96,7 @@
 
     <!-- Stamps -->
     <div id="stamps-section" style="padding:16px 0 4px;">
-      <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--g-gold);margin-bottom:12px;">🌿 Your Bonsai Stamps</div>
+      <div id="stamps-heading" style="font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--g-gold);margin-bottom:12px;">🌿 Your Bonsai Stamps</div>
       <div id="stamps-list" style="display:flex;gap:12px;flex-wrap:wrap;"></div>
     </div>
 
@@ -232,7 +232,7 @@
   <!-- Header -->
   <div class="home-header">
     <div class="home-header-top">
-      <div class="home-logo"><img src="../../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:28px;width:auto;" /></div>
+      <div class="home-logo"><img class="brand-logo" src="/PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:28px;width:auto;" /></div>
       <button onclick="showScreen('bp')" style="background:rgba(255,255,255,0.1);border:none;color:rgba(255,255,255,0.7);font-size:0.75rem;padding:7px 12px;border-radius:20px;cursor:pointer;">Passport</button>
     </div>
     <div class="home-greeting" id="home-greeting" style="margin-top:14px;">Welcome back</div>
@@ -258,6 +258,11 @@
   <div id="tab-stay" class="tab-content active">
     <div class="stay-info-wrap">
 
+      <div class="info-card hidden" id="welcome-card">
+        <div class="info-card-header"><div class="info-card-icon">👋</div><div class="info-card-title">Welcome</div></div>
+        <div class="instructions-text" id="welcome-message"></div>
+      </div>
+
       <!-- Address card -->
       <div class="info-card">
         <div class="info-card-header"><div class="info-card-icon">📍</div><div class="info-card-title">Address</div></div>
@@ -275,6 +280,11 @@
         <div style="font-size:0.72rem;color:rgba(255,255,255,0.55);margin-top:12px;margin-bottom:4px;">Password</div>
         <div class="wifi-pass" id="wifi-pass">—</div>
         <button class="btn-copy-wifi" onclick="copyWifi()">📋 Copy password</button>
+      </div>
+
+      <div class="info-card hidden" id="parking-card">
+        <div class="info-card-header"><div class="info-card-icon">🚗</div><div class="info-card-title">Parking</div></div>
+        <div class="instructions-text" id="parking-info"></div>
       </div>
 
       <!-- Check-in instructions -->
@@ -303,7 +313,7 @@
         </div>
         <div style="font-size:0.9rem;margin-bottom:12px;font-weight:600;">We're available 24/7 for urgent matters.</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="tel:+14165550100" style="background:rgba(255,255,255,0.12);color:#fff;font-size:0.82rem;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);">📞 Call us</a>
+          <a id="help-call-link" href="tel:+14165550100" style="background:rgba(255,255,255,0.12);color:#fff;font-size:0.82rem;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);">📞 Call us</a>
           <button onclick="switchTab('chat')" style="background:var(--g-gold);color:#0B1F14;font-size:0.82rem;font-weight:700;padding:9px 16px;border-radius:8px;border:none;cursor:pointer;">💬 Message us</button>
         </div>
       </div>
@@ -449,6 +459,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // ── App state ────────────────────────────────────────────────────────────
 let booking  = null;
 let property = null;
+let partnerBrand = null;
 let _pendingExpName = '';
 let _pendingExpPrice = '';
 let _pendingExpVariations = [];
@@ -503,10 +514,86 @@ async function boot() {
 
   booking  = data;
   property = stayProperty;
+  if (applyPartnerBrand(property) === false) return;
 
   populateBoardingPass();
   loadStamps();
   showScreen('bp');
+}
+
+function partnerSlugFromPath() {
+  const parts = location.pathname.split('/').filter(Boolean);
+  return (parts[0] === 'p' && parts[1]) ? parts[1] : '';
+}
+
+function hostLabel() {
+  return (partnerBrand && partnerBrand.name) || 'Bonsai Stays';
+}
+
+function applyPartnerBrand(stayProperty) {
+  const partner = stayProperty && stayProperty.partner;
+  const pathSlug = partnerSlugFromPath();
+  if (pathSlug && partner && partner.slug && partner.slug !== pathSlug) {
+    showScreen('error');
+    return false;
+  }
+  if (pathSlug && (!partner || partner.is_default)) {
+    showScreen('error');
+    return false;
+  }
+  if (!partner || partner.is_default) {
+    partnerBrand = partner || { name: 'Bonsai Stays', is_default: true };
+    loadTawk();
+    return true;
+  }
+  partnerBrand = partner;
+  const primary = partner.primary_color || stayProperty.brand_color || '#1B3A4B';
+  const accent = partner.accent_color || '#C4A35A';
+  document.documentElement.style.setProperty('--g-bg', primary);
+  document.documentElement.style.setProperty('--g-surface', primary);
+  document.documentElement.style.setProperty('--g-gold', accent);
+  document.body.style.background = primary;
+  document.title = 'Your stay with ' + (partner.name || 'your host');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', primary);
+  const logo = partner.logo_url || stayProperty.logo_url;
+  document.querySelectorAll('.brand-logo').forEach(img => {
+    if (logo) {
+      img.src = logo;
+      img.alt = partner.name || 'Host';
+    } else {
+      img.replaceWith(Object.assign(document.createElement('span'), {
+        className: 'brand-logo',
+        textContent: partner.name || 'Host',
+        style: 'font-weight:700;letter-spacing:.04em;'
+      }));
+    }
+  });
+  const home = document.getElementById('error-home-link');
+  if (home) {
+    home.href = partner.slug ? ('/p/' + partner.slug + '/') : '#';
+    home.textContent = '← Back to ' + (partner.name || 'guidebook');
+  }
+  const stamps = document.getElementById('stamps-section');
+  if (stamps) stamps.classList.add('hidden');
+  document.querySelectorAll('.tab-btn[data-tab="shop"], .tab-btn[data-tab="extras"]').forEach(btn => {
+    btn.classList.add('hidden');
+  });
+  const help = document.getElementById('help-call-link');
+  if (help && partner.support_phone) help.href = 'tel:' + partner.support_phone;
+  return true;
+}
+
+function loadTawk() {
+  if (window._tawkLoaded) return;
+  window._tawkLoaded = true;
+  var s1 = document.createElement('script');
+  var s0 = document.getElementsByTagName('script')[0];
+  s1.async = true;
+  s1.src = 'https://embed.tawk.to/6a15e4a761875d1c37232646/1jpioabv2';
+  s1.charset = 'UTF-8';
+  s1.setAttribute('crossorigin', '*');
+  s0.parentNode.insertBefore(s1, s0);
 }
 
 // ── Stamps ────────────────────────────────────────────────────────────────
@@ -745,6 +832,14 @@ function populateHome() {
   document.getElementById('wifi-name').textContent      = property.wifi_name || '—';
   document.getElementById('wifi-pass').textContent      = property.wifi_password || '—';
   document.getElementById('checkin-instructions').textContent = property.check_in_instructions || 'Your host will provide arrival instructions closer to your check-in date.';
+  if (property.welcome_message) {
+    document.getElementById('welcome-card').classList.remove('hidden');
+    document.getElementById('welcome-message').textContent = property.welcome_message;
+  }
+  if (property.parking_info) {
+    document.getElementById('parking-card').classList.remove('hidden');
+    document.getElementById('parking-info').textContent = property.parking_info;
+  }
   if (property.checkout_instructions) {
     document.getElementById('checkout-instructions').textContent = property.checkout_instructions;
   }
@@ -947,6 +1042,14 @@ async function requestShopItem(name, price) {
 async function loadLocal() {
   const list = document.getElementById('local-list');
   if (!list || !property) return;
+
+  if (partnerBrand && partnerBrand.is_default === false) {
+    const tips = property.local_tips || '';
+    list.innerHTML = tips
+      ? `<div style="background:#fff;border:1px solid #e8e8e4;border-radius:14px;padding:14px;white-space:pre-line;font-size:0.9rem;color:#333;line-height:1.6;">${escHtml(tips)}</div>`
+      : '<p style="color:#666;font-size:0.9rem;">No local tips yet — check back soon!</p>';
+    return;
+  }
 
   let query = sb.from('businesses').select('*').order('category').order('name');
   if (property.region) query = query.eq('region', property.region);
@@ -1188,7 +1291,7 @@ function renderMessages(msgs) {
   el.innerHTML = msgs.map(m => `
     <div class="chat-msg ${m.sender}">
       <div class="chat-bubble">${escHtml(m.content)}</div>
-      <div class="chat-meta">${m.sender === 'admin' ? 'Bonsai Stays · ' : ''}${fmtMsgTime(m.created_at)}</div>
+      <div class="chat-meta">${m.sender === 'admin' ? hostLabel() + ' · ' : ''}${fmtMsgTime(m.created_at)}</div>
     </div>
   `).join('');
   el.scrollTop = el.scrollHeight;
@@ -1219,7 +1322,7 @@ function appendMessage(msg) {
   document.getElementById('chat-empty').classList.add('hidden');
   const div   = document.createElement('div');
   div.className = 'chat-msg ' + msg.sender;
-  div.innerHTML = `<div class="chat-bubble">${escHtml(msg.content)}</div><div class="chat-meta">${msg.sender === 'admin' ? 'Bonsai Stays · ' : ''}${fmtMsgTime(msg.created_at)}</div>`;
+  div.innerHTML = `<div class="chat-bubble">${escHtml(msg.content)}</div><div class="chat-meta">${msg.sender === 'admin' ? hostLabel() + ' · ' : ''}${fmtMsgTime(msg.created_at)}</div>`;
   el.appendChild(div);
   el.scrollTop = el.scrollHeight;
 }
@@ -1256,19 +1359,7 @@ function showToast(msg) {
 boot();
 </script>
 
-<!--Start of Tawk.to Script-->
-<script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-(function(){
-var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-s1.async=true;
-s1.src='https://embed.tawk.to/6a15e4a761875d1c37232646/1jpioabv2';
-s1.charset='UTF-8';
-s1.setAttribute('crossorigin','*');
-s0.parentNode.insertBefore(s1,s0);
-})();
-</script>
-<!--End of Tawk.to Script-->
+<!-- Tawk.to loads only for default Bonsai stays, from applyPartnerBrand(). -->
 
 </body>
 </html>
