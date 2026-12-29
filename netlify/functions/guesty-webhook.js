@@ -16,13 +16,19 @@
  * ── Required env vars ─────────────────────────────────────────────────────
  *  SUPABASE_URL            — Portal Supabase project URL
  *  SUPABASE_SERVICE_KEY    — service role key
- *
- * ── Optional env vars ─────────────────────────────────────────────────────
- *  GUESTY_WEBHOOK_SECRET   — if set in Guesty, used to verify the
- *                            x-guesty-signature header
+ *  GUESTY_WEBHOOK_SECRET   — HMAC signing secret; requests are rejected
+ *                            when this is unset or the signature is invalid
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const crypto = require('crypto');
+
+function signaturesMatch(provided, expected) {
+  const a = Buffer.from(String(provided), 'utf8');
+  const b = Buffer.from(String(expected), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 exports.handler = async (event) => {
   const headers = { 'Content-Type': 'application/json' };
@@ -34,19 +40,21 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
 
-  // ── Optional signature verification ───────────────────────────────────
+  // A Guesty webhook must be created in Guesty (Integrations > Developer tools > Webhooks)
+  // and its signing secret saved as GUESTY_WEBHOOK_SECRET before this endpoint will accept events.
   const webhookSecret = process.env.GUESTY_WEBHOOK_SECRET;
-  if (webhookSecret) {
-    const sig = event.headers?.['x-guesty-signature'] || '';
-    const crypto = require('crypto');
-    const expected = crypto
-      .createHmac('sha256', webhookSecret)
-      .update(event.body || '')
-      .digest('hex');
-    if (sig !== expected && sig !== `sha256=${expected}`) {
-      console.warn('Guesty webhook signature mismatch');
-      return { statusCode: 401, headers, body: JSON.stringify({ error: 'Invalid signature' }) };
-    }
+  if (!webhookSecret) {
+    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
+  }
+
+  const sig = event.headers?.['x-guesty-signature'] || '';
+  const expected = crypto
+    .createHmac('sha256', webhookSecret)
+    .update(event.body || '')
+    .digest('hex');
+  if (!signaturesMatch(sig, expected) && !signaturesMatch(sig, `sha256=${expected}`)) {
+    console.warn('Guesty webhook signature mismatch');
+    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Invalid signature' }) };
   }
 
   // ── Parse payload ──────────────────────────────────────────────────────
