@@ -3,7 +3,7 @@
  * Netlify function: /.netlify/functions/guesty-webhook
  *
  * Events: reservation.created.v2, reservation.updated.v2
- * Fail-closed when GUESTY_WEBHOOK_SECRET is unset.
+ * Fail-closed when neither GUESTY_WEBHOOK_SECRET nor the DB secret exists.
  * Dedupes by svix-id, then fetches the full reservation and upserts
  * with the shared mapper. Does not log guest personal data.
  */
@@ -12,6 +12,7 @@ const { createClient } = require('@supabase/supabase-js');
 const { verifySvixSignature, rawBodyFromEvent } = require('./lib/svix-verify');
 const { fetchReservationForWebhook } = require('./lib/guesty-openapi');
 const { upsertMappedReservation } = require('./lib/guesty-sync-run');
+const { loadGuestyWebhookSecret } = require('./lib/guesty-webhook-secret');
 
 const HANDLED = new Set(['reservation.created.v2', 'reservation.updated.v2']);
 
@@ -25,7 +26,7 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
 
-  const webhookSecret = process.env.GUESTY_WEBHOOK_SECRET;
+  const webhookSecret = await loadGuestyWebhookSecret();
   if (!webhookSecret) {
     return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
