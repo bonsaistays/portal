@@ -2157,10 +2157,8 @@ async function loadSmartDevices(isActiveStay) {
   if (!_stayProperty?.id) return;
 
   // Fetch smart devices for this property
-  const { data: devices } = await sb
-    .from('property_smart_devices')
-    .select('*')
-    .eq('property_id', _stayProperty.id);
+  const { data } = await sb.rpc('get_member_stay_smart_devices');
+  const devices = (data || []).filter(d => d.property_id === _stayProperty.id);
 
   const locks      = (devices || []).filter(d => d.device_type === 'lock');
   const thermostats = (devices || []).filter(d => d.device_type === 'thermostat');
@@ -2409,12 +2407,9 @@ async function saveThermoSettings() {
 
 async function getPropertyDevices(type) {
   if (!_stayProperty?.id) return [];
-  const { data } = await sb
-    .from('property_smart_devices')
-    .select('*')
-    .eq('property_id', _stayProperty.id)
-    .eq('device_type', type);
-  if (data?.length) return data;
+  const { data } = await sb.rpc('get_member_stay_smart_devices');
+  const devices = (data || []).filter(d => d.property_id === _stayProperty.id && d.device_type === type);
+  if (devices?.length) return devices;
   // Fallback: use seam_device_id stored directly on the property record
   if (type === 'lock' && _stayProperty.seam_device_id) {
     return [{ device_id: _stayProperty.seam_device_id, provider: 'seam', device_type: 'lock' }];
