@@ -58,8 +58,8 @@
   </div>
 
   <p class="crm-note">
-    Listing discount is set per partner, not globally. 25% is the standard rate when homes are listed on the Bonsai website.
-    The 50% tier is available as a preset, but the condition for earning it is still an open question.
+    Listing discount is set per partner, not globally. Unlisted partners get 0%. Partners listing 1 to 4 homes get 25%.
+    50% off for partners listing 5+ homes. The listing rule applies automatically unless you override the discount for that customer.
     Monthly total = active properties × price × (1 − discount). This page records the plan only; it does not invoice or charge.
     v1 guest pages live at /p/&lt;slug&gt;/. Custom domains are a future paid add-on. Bonsai creates partner staff logins manually; there is no public partner signup.
   </p>
@@ -105,11 +105,16 @@
       <div>
         <label class="admin-label">Discount percent</label>
         <input class="admin-input" id="f-discount" type="number" min="0" max="100" step="0.01" value="0" />
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button type="button" class="preset" data-discount="0" onclick="setDiscount(0)">0%</button>
-          <button type="button" class="preset" data-discount="25" onclick="setDiscount(25)">25%</button>
-          <button type="button" class="preset" data-discount="50" onclick="setDiscount(50)">50%</button>
+        <div class="muted" id="listing-rule" style="margin-top:6px;"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button type="button" class="preset" data-discount="0" onclick="setDiscount(0)">0% unlisted</button>
+          <button type="button" class="preset" data-discount="25" onclick="setDiscount(25)">25% for 1–4 listed homes</button>
+          <button type="button" class="preset" data-discount="50" onclick="setDiscount(50)">50% off for partners listing 5+ homes</button>
+          <button type="button" class="preset" onclick="applyListingRule()">Apply listing rule</button>
         </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.88rem;">
+          <input type="checkbox" id="f-override" /> Override listing discount for this customer
+        </label>
       </div>
       <div>
         <label class="admin-label">Start date</label>
@@ -156,17 +161,19 @@ const PREVIEW_ROWS = [{
   contact_phone: '+1-555-0100',
   status: 'pilot',
   price_per_property: 10,
-  discount_percent: 25,
+  discount_percent: 0,
+  discount_override: false,
+  listing_discount_percent: 0,
   listed_on_website: false,
-  notes: 'Pilot placeholder. Listed-on-website is false until Daniel decides.',
+  notes: 'Pilot placeholder. Unlisted partners get 0%. 50% off for partners listing 5+ homes.',
   start_date: '2026-12-29',
   currency: 'CAD',
   active_property_count: 1,
-  monthly_total: 7.5
+  monthly_total: 10
 }];
 const PREVIEW_HISTORY = [{
   old_discount_percent: 0,
-  new_discount_percent: 25,
+  new_discount_percent: 0,
   changed_by_email: 'daniel@bonsaistays.com',
   changed_at: '2026-12-29T21:00:00Z'
 }];
@@ -180,6 +187,30 @@ function money(n) {
 
 function monthlyTotal(count, price, discount) {
   return Math.round((Number(count) * Number(price) * (1 - Number(discount) / 100)) * 100) / 100;
+}
+
+function listingDiscount(listed, count) {
+  if (!listed || Number(count) < 1) return 0;
+  if (Number(count) >= 5) return 50;
+  return 25;
+}
+
+function currentListingDiscount() {
+  const row = rows.find(r => r.id === editingId);
+  const count = row ? Number(row.active_property_count || 0) : 0;
+  return listingDiscount(document.getElementById('f-listed').checked, count);
+}
+
+function applyListingRule() {
+  document.getElementById('f-override').checked = false;
+  setDiscount(currentListingDiscount());
+  updateListingRule();
+}
+
+function updateListingRule() {
+  const suggested = currentListingDiscount();
+  document.getElementById('listing-rule').textContent =
+    'Listing rule for this partner: ' + suggested + '%. 50% off for partners listing 5+ homes.';
 }
 
 function renderTable() {
@@ -208,7 +239,10 @@ function renderTable() {
 function setDiscount(value) {
   document.getElementById('f-discount').value = value;
   document.querySelectorAll('.preset').forEach(b => b.classList.toggle('active', Number(b.dataset.discount) === Number(value)));
+  const suggested = currentListingDiscount();
+  document.getElementById('f-override').checked = Number(value) !== Number(suggested);
   updateComputed();
+  updateListingRule();
 }
 
 function updateComputed() {
@@ -243,7 +277,10 @@ async function openEditor(id) {
   document.getElementById('f-listed').checked = !!r.listed_on_website;
   document.getElementById('f-notes').value = r.notes || '';
   document.getElementById('save-status').textContent = '';
+  document.getElementById('f-override').checked = !!r.discount_override;
   setDiscount(Number(r.discount_percent ?? 0));
+  document.getElementById('f-override').checked = !!r.discount_override;
+  updateListingRule();
   await loadHistory(id);
 }
 
@@ -293,6 +330,7 @@ async function savePartner() {
     status: document.getElementById('f-status').value,
     price_per_property: price,
     discount_percent: discount,
+    discount_override: document.getElementById('f-override').checked,
     listed_on_website: document.getElementById('f-listed').checked,
     notes: document.getElementById('f-notes').value.trim() || null,
     start_date: document.getElementById('f-start').value || null
@@ -353,7 +391,18 @@ function esc(s) {
 
 async function init() {
   document.getElementById('f-price').addEventListener('input', updateComputed);
-  document.getElementById('f-discount').addEventListener('input', updateComputed);
+  document.getElementById('f-discount').addEventListener('input', () => {
+    const suggested = currentListingDiscount();
+    document.getElementById('f-override').checked = Number(document.getElementById('f-discount').value) !== Number(suggested);
+    updateComputed();
+  });
+  document.getElementById('f-listed').addEventListener('change', () => {
+    if (!document.getElementById('f-override').checked) applyListingRule();
+    else updateListingRule();
+  });
+  document.getElementById('f-override').addEventListener('change', () => {
+    if (!document.getElementById('f-override').checked) applyListingRule();
+  });
 
   if (PREVIEW) {
     document.getElementById('admin-avatar').textContent = 'D';

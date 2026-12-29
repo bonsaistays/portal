@@ -503,12 +503,12 @@ async function loadPlan() {
     plan = {
       status: 'pilot',
       price_per_property: 10,
-      discount_percent: 25,
+      discount_percent: 0,
       listed_on_website: false,
       currency: 'CAD',
       start_date: '2026-12-29',
       active_property_count: 1,
-      monthly_total: 7.5
+      monthly_total: 10
     };
   } else {
     const { data, error } = await sb.rpc('get_partner_plan_summary');
@@ -522,6 +522,7 @@ async function loadPlan() {
     <div><strong>Status:</strong> ${esc(plan.status)}</div>
     <div><strong>Price:</strong> $${Number(plan.price_per_property).toFixed(2)} ${esc(plan.currency || 'CAD')} per property / month</div>
     <div><strong>Discount:</strong> ${Number(plan.discount_percent)}%</div>
+    <div class="muted">Unlisted 0%. Listing 1–4 homes 25%. 50% off for partners listing 5+ homes.</div>
     <div><strong>Listed on Bonsai website:</strong> ${plan.listed_on_website ? 'Yes' : 'No'}</div>
     <div><strong>Active properties:</strong> ${Number(plan.active_property_count || 0)}</div>
     <div><strong>Monthly total:</strong> $${Number(plan.monthly_total || 0).toFixed(2)} ${esc(plan.currency || 'CAD')}</div>

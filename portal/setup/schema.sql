@@ -9,6 +9,7 @@
 -- supabase/migrations/20261229010000_members_messages_purchases_lockdown.sql
 -- supabase/migrations/20261229220000_white_label_partners.sql
 -- supabase/migrations/20261229230000_partner_pricing.sql
+-- supabase/migrations/20261229240000_partner_listing_discount.sql
 -- so public reads, admin RLS, and portal-uploads writes are locked down.
 -- Optional partner seed (do not apply unless asked):
 -- supabase/seeds/cayman_marshall_pilot.sql

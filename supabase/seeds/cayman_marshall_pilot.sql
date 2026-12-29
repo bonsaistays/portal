@@ -55,9 +55,9 @@ values (
   '+1-555-0100',
   'pilot',
   10.00,
-  25.00,
+  0.00,
   false,
-  'Placeholder pilot pricing. 25% is the standard listing discount; listed-on-website stays false until Daniel decides. 50% tier condition is still open.',
+  'Placeholder pilot pricing. Unlisted partners get 0%. Listing 1-4 homes gets 25%. 50% off for partners listing 5+ homes. listed-on-website stays false until Daniel decides.',
   current_date,
   'CAD'
 )

@@ -165,13 +165,23 @@ select pg_temp.assert(
 
 -- 10. Pricing RLS
 insert into public.partner_pricing (
-  partner_id, contact_name, contact_email, status, price_per_property, discount_percent, listed_on_website
+  partner_id, contact_name, contact_email, status, price_per_property, discount_percent, listed_on_website, discount_override
 ) values
-  ('c0000000-0000-4000-8000-00000000c401', 'Nick / Jeff', 'rentals@example.com', 'pilot', 10.00, 25.00, false),
-  ('d0000000-0000-4000-8000-00000000d401', 'Other Contact', 'other@example.com', 'lead', 10.00, 0, false)
+  ('c0000000-0000-4000-8000-00000000c401', 'Nick / Jeff', 'rentals@example.com', 'pilot', 10.00, 0.00, false, false),
+  ('d0000000-0000-4000-8000-00000000d401', 'Other Contact', 'other@example.com', 'lead', 10.00, 0, false, false)
 on conflict (partner_id) do update
   set discount_percent = excluded.discount_percent,
+      listed_on_website = excluded.listed_on_website,
+      discount_override = excluded.discount_override,
       status = excluded.status;
+
+select pg_temp.assert(
+  public.listing_discount_percent(false, 3) = 0
+  and public.listing_discount_percent(true, 1) = 25
+  and public.listing_discount_percent(true, 4) = 25
+  and public.listing_discount_percent(true, 5) = 50,
+  'Listing discount rule should be 0 / 25 / 50'
+);
 
 set role anon;
 select set_config('request.jwt.claim.role', 'anon', false);
@@ -193,7 +203,7 @@ select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222
 select set_config('request.jwt.claims', '{"app_metadata":{}}', false);
 
 select pg_temp.assert((select count(*) from public.partner_pricing) = 1, 'Cayman staff should see only their pricing row');
-select pg_temp.assert((select discount_percent from public.partner_pricing) = 25, 'Cayman staff can read their own discount');
+select pg_temp.assert((select discount_percent from public.partner_pricing) = 0, 'Unlisted Cayman staff should see the 0% listing discount');
 select pg_temp.assert((select count(*) from public.partner_pricing where partner_id = 'd0000000-0000-4000-8000-00000000d401') = 0, 'Cayman staff must not see other partner pricing');
 
 do $$
@@ -210,8 +220,8 @@ end;
 $$;
 
 select pg_temp.assert(
-  (public.get_partner_plan_summary() ->> 'monthly_total')::numeric = 7.50,
-  'Partner plan summary should compute 1 x 10 x 0.75 = 7.50'
+  (public.get_partner_plan_summary() ->> 'monthly_total')::numeric = 10.00,
+  'Unlisted partner plan summary should compute 1 x 10 x 1.00 = 10.00'
 );
 
 reset role;
@@ -224,7 +234,30 @@ select set_config('request.jwt.claims', '{"email":"admin@example.com","app_metad
 select pg_temp.assert((select count(*) from public.partner_pricing) = 2, 'Admin should see every partner pricing row');
 
 update public.partner_pricing
-   set discount_percent = 50
+   set listed_on_website = true,
+       discount_override = false
+ where partner_id = 'c0000000-0000-4000-8000-00000000c401';
+
+select pg_temp.assert(
+  (select discount_percent from public.partner_pricing where partner_id = 'c0000000-0000-4000-8000-00000000c401') = 25,
+  'Listing 1 home should apply the 25% discount automatically'
+);
+
+insert into public.properties (id, name, partner_id, active)
+values
+  ('c0000000-0000-4000-8000-00000000c403', 'Home 2', 'c0000000-0000-4000-8000-00000000c401', true),
+  ('c0000000-0000-4000-8000-00000000c404', 'Home 3', 'c0000000-0000-4000-8000-00000000c401', true),
+  ('c0000000-0000-4000-8000-00000000c405', 'Home 4', 'c0000000-0000-4000-8000-00000000c401', true),
+  ('c0000000-0000-4000-8000-00000000c406', 'Home 5', 'c0000000-0000-4000-8000-00000000c401', true);
+
+select pg_temp.assert(
+  (select discount_percent from public.partner_pricing where partner_id = 'c0000000-0000-4000-8000-00000000c401') = 50,
+  '50% off for partners listing 5+ homes should apply automatically'
+);
+
+update public.partner_pricing
+   set discount_percent = 50,
+       discount_override = true
  where partner_id = 'c0000000-0000-4000-8000-00000000c401';
 
 select pg_temp.assert(

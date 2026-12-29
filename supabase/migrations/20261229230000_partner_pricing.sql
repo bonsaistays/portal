@@ -9,8 +9,9 @@
 -- What this does
 --   1. Adds partner_pricing: contact, status, price per property, discount,
 --      listed-on-website, notes, start date. Default price is 10.00 CAD.
---   2. Discount is per partner (0–100), not a global rate. 25% is the
---      standard listing discount. The 50% tier condition is still undefined.
+--   2. Discount is per partner (0–100), not a global rate. Listing rule:
+--      0% unlisted, 25% for 1-4 listed homes, 50% off for partners listing
+--      5+ homes. Admins can override per customer.
 --   3. partner_pricing_history logs discount changes with who and when.
 --   4. RLS: only Bonsai admins can write pricing. Partner staff may SELECT
 --      only their own plan row. Nobody except admin can read history.
@@ -46,7 +47,7 @@ create table if not exists public.partner_pricing (
 );
 
 comment on table public.partner_pricing is
-  'Per-partner guest-app pricing. Discount is customizable per customer. 50% tier condition is still an open question.';
+  'Per-partner guest-app pricing. Discount is customizable per customer. 50% off for partners listing 5+ homes.';
 
 create table if not exists public.partner_pricing_history (
   id                      uuid primary key default gen_random_uuid(),
