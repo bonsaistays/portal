@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonsai Portal — Partner CRM</title>
+  <link rel="stylesheet" href="/portal/assets/portal.css" />
+  <style>
+    .crm-note { font-size:0.82rem; color:var(--a-gray); margin-bottom:18px; line-height:1.5; }
+    .crm-table { width:100%; border-collapse:collapse; background:#fff; border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
+    .crm-table th, .crm-table td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--a-gray-pale); font-size:0.85rem; vertical-align:top; }
+    .crm-table th { font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--a-gray); }
+    .status-pill { display:inline-block; padding:3px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; text-transform:uppercase; }
+    .status-lead { background:#eef2ff; color:#3730a3; }
+    .status-pilot { background:#ecfdf5; color:#047857; }
+    .status-active { background:#eff6ff; color:#1d4ed8; }
+    .status-paused { background:#fef2f2; color:#b91c1c; }
+    .card { background:#fff; border-radius:16px; box-shadow:var(--shadow); padding:22px; margin-top:20px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .preset { padding:7px 12px; border-radius:999px; border:1.5px solid var(--a-gray-pale); background:#fff; font-size:0.78rem; font-weight:700; cursor:pointer; }
+    .preset.active { background:var(--a-green); color:#fff; border-color:transparent; }
+    .muted { color:var(--a-gray); font-size:0.82rem; }
+    .history { font-size:0.82rem; }
+    .history div { padding:8px 0; border-bottom:1px solid var(--a-gray-pale); }
+    @media (max-width:800px) { .form-grid { grid-template-columns:1fr; } .crm-table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body class="admin-body">
+
+<nav class="admin-nav">
+  <div class="admin-nav-logo"><img src="/PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:42px;width:auto;" /></div>
+  <div class="admin-nav-links">
+    <a href="/portal/dashboard.html">Bookings</a>
+    <a href="/portal/properties.html">Properties</a>
+    <a href="/portal/experiences.html">Add Ons</a>
+    <a href="/portal/products.html">Shop</a>
+    <a href="/portal/orders.html">Orders</a>
+    <a href="/portal/members.html">Members</a>
+    <a href="/portal/businesses.html">Local Recs & Deals</a>
+    <a href="/portal/applications.html">Forms</a>
+    <a href="/portal/owners.html">Owners</a>
+    <a href="/portal/inbox.html">Inbox</a>
+    <a href="/admin/partners" class="active">Partners</a>
+  </div>
+  <div class="admin-nav-right">
+    <div class="admin-avatar" id="admin-avatar">D</div>
+    <button class="btn-logout" onclick="logout()">Sign out</button>
+  </div>
+</nav>
+
+<main class="admin-main">
+  <div class="admin-page-header">
+    <div>
+      <h1>Partner CRM</h1>
+      <p>Guest experience app pricing. Default $10.00 CAD per property per month.</p>
+    </div>
+    <button class="btn-primary" onclick="openEditor(null)">+ Add partner</button>
+  </div>
+
+  <p class="crm-note">
+    Listing discount is set per partner, not globally. 25% is the standard rate when homes are listed on the Bonsai website.
+    The 50% tier is available as a preset, but the condition for earning it is still an open question.
+    Monthly total = active properties × price × (1 − discount). This page records the plan only; it does not invoice or charge.
+    v1 guest pages live at /p/&lt;slug&gt;/. Custom domains are a future paid add-on. Bonsai creates partner staff logins manually; there is no public partner signup.
+  </p>
+
+  <div id="crm-wrap"></div>
+
+  <div class="card hidden" id="editor">
+    <h3 id="editor-title" style="margin-bottom:16px;">Partner</h3>
+    <div class="form-grid">
+      <div>
+        <label class="admin-label">Company name</label>
+        <input class="admin-input" id="f-name" />
+      </div>
+      <div>
+        <label class="admin-label">Slug</label>
+        <input class="admin-input" id="f-slug" placeholder="cayman-marshall" />
+      </div>
+      <div>
+        <label class="admin-label">Contact name</label>
+        <input class="admin-input" id="f-contact-name" />
+      </div>
+      <div>
+        <label class="admin-label">Contact email</label>
+        <input class="admin-input" id="f-contact-email" type="email" />
+      </div>
+      <div>
+        <label class="admin-label">Contact phone</label>
+        <input class="admin-input" id="f-contact-phone" />
+      </div>
+      <div>
+        <label class="admin-label">Status</label>
+        <select class="admin-select" id="f-status">
+          <option value="lead">Lead</option>
+          <option value="pilot">Pilot</option>
+          <option value="active">Active</option>
+          <option value="paused">Paused</option>
+        </select>
+      </div>
+      <div>
+        <label class="admin-label">Price per property / month (CAD)</label>
+        <input class="admin-input" id="f-price" type="number" min="0" step="0.01" value="10.00" />
+      </div>
+      <div>
+        <label class="admin-label">Discount percent</label>
+        <input class="admin-input" id="f-discount" type="number" min="0" max="100" step="0.01" value="0" />
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" class="preset" data-discount="0" onclick="setDiscount(0)">0%</button>
+          <button type="button" class="preset" data-discount="25" onclick="setDiscount(25)">25%</button>
+          <button type="button" class="preset" data-discount="50" onclick="setDiscount(50)">50%</button>
+        </div>
+      </div>
+      <div>
+        <label class="admin-label">Start date</label>
+        <input class="admin-input" id="f-start" type="date" />
+      </div>
+      <div>
+        <label class="admin-label">Listed on Bonsai website</label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.88rem;">
+          <input type="checkbox" id="f-listed" /> Homes appear on bonsaistays.com
+        </label>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <label class="admin-label">Notes</label>
+      <textarea class="admin-textarea" id="f-notes" rows="3"></textarea>
+    </div>
+    <div class="muted" id="computed" style="margin-top:12px;"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;align-items:center;">
+      <button class="btn-primary" onclick="savePartner()">Save partner</button>
+      <button class="btn-secondary" onclick="closeEditor()">Cancel</button>
+      <span class="muted" id="save-status"></span>
+    </div>
+    <div id="history-wrap" style="margin-top:22px;"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/assets/admin-guard.js"></script>
+<script>
+const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA';
+const { createClient } = window.supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const PREVIEW = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  && new URLSearchParams(location.search).get('preview') === '1';
+
+const PREVIEW_ROWS = [{
+  id: 'c0000000-0000-4000-8000-00000000c401',
+  name: 'Cayman Marshall',
+  slug: 'cayman-marshall',
+  contact_name: 'Nick / Jeff',
+  contact_email: 'rentals@example.com',
+  contact_phone: '+1-555-0100',
+  status: 'pilot',
+  price_per_property: 10,
+  discount_percent: 25,
+  listed_on_website: false,
+  notes: 'Pilot placeholder. Listed-on-website is false until Daniel decides.',
+  start_date: '2026-12-29',
+  currency: 'CAD',
+  active_property_count: 1,
+  monthly_total: 7.5
+}];
+const PREVIEW_HISTORY = [{
+  old_discount_percent: 0,
+  new_discount_percent: 25,
+  changed_by_email: 'daniel@bonsaistays.com',
+  changed_at: '2026-12-29T21:00:00Z'
+}];
+
+let rows = [];
+let editingId = null;
+
+function money(n) {
+  return '$' + Number(n || 0).toFixed(2);
+}
+
+function monthlyTotal(count, price, discount) {
+  return Math.round((Number(count) * Number(price) * (1 - Number(discount) / 100)) * 100) / 100;
+}
+
+function renderTable() {
+  const wrap = document.getElementById('crm-wrap');
+  if (!rows.length) {
+    wrap.innerHTML = '<div class="table-empty"><div class="table-empty-icon">🏷️</div><h3>No partners yet</h3><p>Add a lead or pilot to start tracking pricing.</p></div>';
+    return;
+  }
+  wrap.innerHTML = `<table class="crm-table"><thead><tr>
+    <th>Partner</th><th>Contact</th><th>Status</th><th>Properties</th><th>Price</th><th>Discount</th><th>Listed</th><th>Monthly</th><th></th>
+  </tr></thead><tbody>
+    ${rows.map(r => `<tr>
+      <td><strong>${esc(r.name)}</strong><div class="muted">/p/${esc(r.slug)}/</div></td>
+      <td>${esc(r.contact_name || '—')}<div class="muted">${esc(r.contact_email || '')}</div></td>
+      <td><span class="status-pill status-${esc(r.status || 'lead')}">${esc(r.status || 'lead')}</span></td>
+      <td>${Number(r.active_property_count || 0)}</td>
+      <td>${money(r.price_per_property)} ${esc(r.currency || 'CAD')}</td>
+      <td>${Number(r.discount_percent || 0)}%</td>
+      <td>${r.listed_on_website ? 'Yes' : 'No'}</td>
+      <td><strong>${money(r.monthly_total)}</strong></td>
+      <td><button class="btn-secondary" onclick="openEditor('${r.id}')">Edit</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function setDiscount(value) {
+  document.getElementById('f-discount').value = value;
+  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('active', Number(b.dataset.discount) === Number(value)));
+  updateComputed();
+}
+
+function updateComputed() {
+  const row = rows.find(r => r.id === editingId);
+  const count = row ? Number(row.active_property_count || 0) : 0;
+  const price = Number(document.getElementById('f-price').value || 0);
+  const discount = Number(document.getElementById('f-discount').value || 0);
+  document.getElementById('computed').textContent =
+    count + ' active propert' + (count === 1 ? 'y' : 'ies') + ' × ' + money(price) +
+    ' × (1 − ' + discount + '%) = ' + money(monthlyTotal(count, price, discount)) + ' CAD / month';
+}
+
+async function openEditor(id) {
+  editingId = id;
+  const r = rows.find(x => x.id === id) || {
+    name: '', slug: '', contact_name: '', contact_email: '', contact_phone: '',
+    status: 'lead', price_per_property: 10, discount_percent: 0, listed_on_website: false,
+    notes: '', start_date: '', active_property_count: 0
+  };
+  document.getElementById('editor').classList.remove('hidden');
+  document.getElementById('editor-title').textContent = id ? 'Edit ' + r.name : 'Add partner';
+  document.getElementById('f-name').value = r.name || '';
+  document.getElementById('f-slug').value = r.slug || '';
+  document.getElementById('f-slug').disabled = !!id;
+  document.getElementById('f-contact-name').value = r.contact_name || '';
+  document.getElementById('f-contact-email').value = r.contact_email || '';
+  document.getElementById('f-contact-phone').value = r.contact_phone || '';
+  document.getElementById('f-status').value = r.status || 'lead';
+  document.getElementById('f-price').value = Number(r.price_per_property ?? 10).toFixed(2);
+  document.getElementById('f-discount').value = Number(r.discount_percent ?? 0);
+  document.getElementById('f-start').value = r.start_date || '';
+  document.getElementById('f-listed').checked = !!r.listed_on_website;
+  document.getElementById('f-notes').value = r.notes || '';
+  document.getElementById('save-status').textContent = '';
+  setDiscount(Number(r.discount_percent ?? 0));
+  await loadHistory(id);
+}
+
+function closeEditor() {
+  document.getElementById('editor').classList.add('hidden');
+  editingId = null;
+}
+
+async function loadHistory(partnerId) {
+  const wrap = document.getElementById('history-wrap');
+  if (!partnerId) { wrap.innerHTML = ''; return; }
+  let history = [];
+  if (PREVIEW) {
+    history = PREVIEW_HISTORY;
+  } else {
+    const { data } = await sb.from('partner_pricing_history')
+      .select('old_discount_percent, new_discount_percent, changed_by_email, changed_at')
+      .eq('partner_id', partnerId)
+      .order('changed_at', { ascending: false })
+      .limit(20);
+    history = data || [];
+  }
+  if (!history.length) {
+    wrap.innerHTML = '<div class="muted">No discount changes logged yet.</div>';
+    return;
+  }
+  wrap.innerHTML = '<div class="admin-label">Discount history</div><div class="history">' +
+    history.map(h => `<div>${esc((h.changed_at || '').replace('T', ' ').slice(0,16))} · ${esc(h.changed_by_email || 'admin')} · ${Number(h.old_discount_percent ?? 0)}% → ${Number(h.new_discount_percent)}%</div>`).join('') +
+    '</div>';
+}
+
+async function savePartner() {
+  const statusEl = document.getElementById('save-status');
+  const name = document.getElementById('f-name').value.trim();
+  const slug = document.getElementById('f-slug').value.trim().toLowerCase();
+  const discount = Number(document.getElementById('f-discount').value);
+  const price = Number(document.getElementById('f-price').value);
+  if (!name) { statusEl.textContent = 'Company name is required.'; return; }
+  if (!editingId && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { statusEl.textContent = 'Slug must be lowercase letters, numbers, and hyphens.'; return; }
+  if (discount < 0 || discount > 100) { statusEl.textContent = 'Discount must be between 0 and 100.'; return; }
+  if (price < 0) { statusEl.textContent = 'Price cannot be negative.'; return; }
+
+  const pricing = {
+    contact_name: document.getElementById('f-contact-name').value.trim() || null,
+    contact_email: document.getElementById('f-contact-email').value.trim() || null,
+    contact_phone: document.getElementById('f-contact-phone').value.trim() || null,
+    status: document.getElementById('f-status').value,
+    price_per_property: price,
+    discount_percent: discount,
+    listed_on_website: document.getElementById('f-listed').checked,
+    notes: document.getElementById('f-notes').value.trim() || null,
+    start_date: document.getElementById('f-start').value || null
+  };
+
+  if (PREVIEW) {
+    if (editingId) {
+      const idx = rows.findIndex(r => r.id === editingId);
+      rows[idx] = { ...rows[idx], name, ...pricing, monthly_total: monthlyTotal(rows[idx].active_property_count, price, discount) };
+    } else {
+      rows.push({ id: 'preview-' + Date.now(), name, slug, ...pricing, active_property_count: 0, monthly_total: 0, currency: 'CAD' });
+    }
+    renderTable();
+    closeEditor();
+    return;
+  }
+
+  statusEl.textContent = 'Saving…';
+  let partnerId = editingId;
+  if (!partnerId) {
+    const { data, error } = await sb.from('partners').insert({ name, slug, is_default: false, active: true }).select('id').single();
+    if (error) { statusEl.textContent = error.message; return; }
+    partnerId = data.id;
+  } else {
+    const { error } = await sb.from('partners').update({ name }).eq('id', partnerId);
+    if (error) { statusEl.textContent = error.message; return; }
+  }
+
+  const { error: priceErr } = await sb.from('partner_pricing').upsert({ partner_id: partnerId, ...pricing });
+  if (priceErr) { statusEl.textContent = priceErr.message; return; }
+  await loadRows();
+  closeEditor();
+}
+
+async function loadRows() {
+  if (PREVIEW) {
+    rows = PREVIEW_ROWS.map(r => ({ ...r }));
+    renderTable();
+    return;
+  }
+  const { data, error } = await sb.rpc('admin_partner_crm_rows');
+  if (error) {
+    document.getElementById('crm-wrap').innerHTML = '<p class="muted">' + esc(error.message) + '</p>';
+    return;
+  }
+  rows = Array.isArray(data) ? data : [];
+  renderTable();
+}
+
+async function logout() {
+  if (!PREVIEW) await sb.auth.signOut();
+  location.href = '/portal/';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function init() {
+  document.getElementById('f-price').addEventListener('input', updateComputed);
+  document.getElementById('f-discount').addEventListener('input', updateComputed);
+
+  if (PREVIEW) {
+    document.getElementById('admin-avatar').textContent = 'D';
+    await loadRows();
+    openEditor(PREVIEW_ROWS[0].id);
+    return;
+  }
+
+  const session = await BonsaiAdminGuard.requireAdmin(sb);
+  if (!session) return;
+  document.getElementById('admin-avatar').textContent = (session.user.email || 'A')[0].toUpperCase();
+  await loadRows();
+}
+
+init();
+</script>
+</body>
+</html>

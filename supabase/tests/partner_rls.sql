@@ -163,4 +163,88 @@ select pg_temp.assert(
   'Partner property dates must not leak through the public Bonsai availability RPC'
 );
 
+-- 10. Pricing RLS
+insert into public.partner_pricing (
+  partner_id, contact_name, contact_email, status, price_per_property, discount_percent, listed_on_website
+) values
+  ('c0000000-0000-4000-8000-00000000c401', 'Nick / Jeff', 'rentals@example.com', 'pilot', 10.00, 25.00, false),
+  ('d0000000-0000-4000-8000-00000000d401', 'Other Contact', 'other@example.com', 'lead', 10.00, 0, false)
+on conflict (partner_id) do update
+  set discount_percent = excluded.discount_percent,
+      status = excluded.status;
+
+set role anon;
+select set_config('request.jwt.claim.role', 'anon', false);
+do $$
+begin
+  begin
+    perform 1 from public.partner_pricing;
+    raise exception 'ASSERT FAILED: anon should not read partner_pricing';
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
+$$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.role', 'authenticated', false);
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', false);
+select set_config('request.jwt.claims', '{"app_metadata":{}}', false);
+
+select pg_temp.assert((select count(*) from public.partner_pricing) = 1, 'Cayman staff should see only their pricing row');
+select pg_temp.assert((select discount_percent from public.partner_pricing) = 25, 'Cayman staff can read their own discount');
+select pg_temp.assert((select count(*) from public.partner_pricing where partner_id = 'd0000000-0000-4000-8000-00000000d401') = 0, 'Cayman staff must not see other partner pricing');
+
+do $$
+begin
+  begin
+    update public.partner_pricing set discount_percent = 50;
+    if found then
+      raise exception 'ASSERT FAILED: partner staff must not update pricing';
+    end if;
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
+$$;
+
+select pg_temp.assert(
+  (public.get_partner_plan_summary() ->> 'monthly_total')::numeric = 7.50,
+  'Partner plan summary should compute 1 x 10 x 0.75 = 7.50'
+);
+
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.role', 'authenticated', false);
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
+select set_config('request.jwt.claims', '{"email":"admin@example.com","app_metadata":{"role":"admin"}}', false);
+
+select pg_temp.assert((select count(*) from public.partner_pricing) = 2, 'Admin should see every partner pricing row');
+
+update public.partner_pricing
+   set discount_percent = 50
+ where partner_id = 'c0000000-0000-4000-8000-00000000c401';
+
+select pg_temp.assert(
+  (select count(*) from public.partner_pricing_history where partner_id = 'c0000000-0000-4000-8000-00000000c401' and new_discount_percent = 50) = 1,
+  'Discount changes should be logged'
+);
+select pg_temp.assert(
+  (select changed_by_email from public.partner_pricing_history where new_discount_percent = 50 limit 1) = 'admin@example.com',
+  'Discount history should record who changed it'
+);
+
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.role', 'authenticated', false);
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', false);
+select set_config('request.jwt.claims', '{"app_metadata":{}}', false);
+
+select pg_temp.assert((select count(*) from public.partner_pricing_history) = 0, 'Partner staff must not read pricing history');
+
+reset role;
+
 select 'partner RLS tests passed' as result;

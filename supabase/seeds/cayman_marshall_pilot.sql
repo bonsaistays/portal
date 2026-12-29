@@ -8,7 +8,8 @@
 --   - property Stone Ridge Estate, 1080 Whitehead Farm Rd, Gravenhurst
 --
 -- Placeholder branding only. No door codes, wifi passwords, iCal URLs, or
--- other secrets. Link a real staff login separately:
+-- other secrets. Bonsai creates partner staff logins manually in v1; there
+-- is no public partner signup. After creating the auth user, link it with:
 --   insert into partner_users (partner_id, user_id, role)
 --   values ('c0000000-0000-4000-8000-00000000c401', '<auth user uuid>', 'manager');
 -- =============================================================================
@@ -41,6 +42,36 @@ on conflict (id) do update
       support_phone = excluded.support_phone,
       active = true,
       updated_at = now();
+
+insert into public.partner_pricing (
+  partner_id, contact_name, contact_email, contact_phone,
+  status, price_per_property, discount_percent, listed_on_website,
+  notes, start_date, currency
+)
+values (
+  'c0000000-0000-4000-8000-00000000c401',
+  'Nick / Jeff',
+  'rentals@example.com',
+  '+1-555-0100',
+  'pilot',
+  10.00,
+  25.00,
+  false,
+  'Placeholder pilot pricing. 25% is the standard listing discount; listed-on-website stays false until Daniel decides. 50% tier condition is still open.',
+  current_date,
+  'CAD'
+)
+on conflict (partner_id) do update
+  set contact_name = excluded.contact_name,
+      contact_email = excluded.contact_email,
+      contact_phone = excluded.contact_phone,
+      status = excluded.status,
+      price_per_property = excluded.price_per_property,
+      discount_percent = excluded.discount_percent,
+      listed_on_website = excluded.listed_on_website,
+      notes = excluded.notes,
+      start_date = excluded.start_date,
+      currency = excluded.currency;
 
 insert into public.properties (
   id,

@@ -16,6 +16,7 @@ createdb "$DB_NAME"
 
 "${PSQL[@]}" -f "$ROOT/supabase/tests/setup_partner_rls.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261229220000_white_label_partners.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261229230000_partner_pricing.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/tests/partner_rls.sql"
 
 echo "Partner RLS tests passed."

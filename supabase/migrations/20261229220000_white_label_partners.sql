@@ -7,8 +7,9 @@
 -- against production until that review is complete.
 --
 -- What this does
---   1. Adds `partners` (name, slug, logo, colors, support contact, optional
---      custom domain) and `partner_users` (staff linked to a partner).
+--   1. Adds `partners` (name, slug, logo, colors, support contact, and a
+--      future custom_domain column) and `partner_users` (staff linked to a
+--      partner). Bonsai creates those staff logins manually in v1.
 --   2. Adds `properties.partner_id`. Existing rows belong to the default
 --      Bonsai Stays org, so current listings and guest stays keep working.
 --   3. Adds guest-content columns used by partner guidebooks: welcome,
@@ -22,8 +23,10 @@
 --      the Bonsai shop, booking, or listing pages.
 --   7. Partner staff may upload logos under portal-uploads/partners/<id>/.
 --
--- Custom domains are stored but not routed. Path URLs (/p/<slug>/...) are
--- the supported guest entry for this release.
+-- v1 guest URLs are /p/<partner-slug>/ only. There are no custom domains in
+-- v1; custom_domain is stored for a later paid add-on and is not routed.
+-- There is no public partner signup route. Bonsai creates partner staff
+-- logins manually; self-serve partner signup is a future phase.
 -- =============================================================================
 
 begin;
@@ -58,7 +61,10 @@ create unique index if not exists partners_one_default
   where is_default;
 
 comment on table public.partners is
-  'White-label organizations. The default row is Bonsai Stays. custom_domain is reserved for a later routing step.';
+  'White-label organizations. The default row is Bonsai Stays. custom_domain is unused in v1 and reserved for a future paid add-on.';
+
+comment on column public.partners.custom_domain is
+  'Future paid add-on. v1 partners use /p/<slug>/ only; this column is not routed.';
 
 insert into public.partners (
   id, name, slug, logo_url, primary_color, accent_color,
@@ -97,7 +103,7 @@ create table if not exists public.partner_users (
 create index if not exists partner_users_user_id_idx on public.partner_users (user_id);
 
 comment on table public.partner_users is
-  'Staff accounts for a partner org. Authorization uses this table, not user_metadata.';
+  'Staff accounts for a partner org. Authorization uses this table, not user_metadata. Bonsai creates these logins manually in v1; there is no public partner signup.';
 
 -- ── properties: partner ownership + guest content ───────────────────────────
 

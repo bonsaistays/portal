@@ -64,6 +64,7 @@
     <button class="partner-tab active" data-tab="brand" onclick="showTab('brand')">Brand</button>
     <button class="partner-tab" data-tab="properties" onclick="showTab('properties')">Properties</button>
     <button class="partner-tab" data-tab="bookings" onclick="showTab('bookings')">Bookings</button>
+    <button class="partner-tab" data-tab="plan" onclick="showTab('plan')">Plan</button>
   </div>
 
   <section id="tab-brand">
@@ -200,6 +201,14 @@
     </div>
   </section>
 
+  <section id="tab-plan" class="hidden">
+    <div class="card">
+      <h3 style="margin-bottom:8px;">Your plan</h3>
+      <p class="muted" style="margin-bottom:14px;">Read-only summary. Bonsai sets pricing and discounts.</p>
+      <div id="plan-summary" class="muted">Loading plan…</div>
+    </div>
+  </section>
+
   <section id="tab-bookings" class="hidden">
     <div class="card">
       <p class="muted" id="bookings-note" style="margin-bottom:12px;">Bookings appear here when a property has a calendar / iCal source and stays have been synced.</p>
@@ -261,7 +270,7 @@ let editingId = null;
 let sessionUser = null;
 
 function showTab(name) {
-  ['brand','properties','bookings'].forEach(t => {
+  ['brand','properties','bookings','plan'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
   });
   document.querySelectorAll('.partner-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -487,6 +496,39 @@ async function loadBookings() {
   </tbody></table>`;
 }
 
+async function loadPlan() {
+  const el = document.getElementById('plan-summary');
+  let plan = null;
+  if (PREVIEW) {
+    plan = {
+      status: 'pilot',
+      price_per_property: 10,
+      discount_percent: 25,
+      listed_on_website: false,
+      currency: 'CAD',
+      start_date: '2026-12-29',
+      active_property_count: 1,
+      monthly_total: 7.5
+    };
+  } else {
+    const { data, error } = await sb.rpc('get_partner_plan_summary');
+    if (error || !data) {
+      el.textContent = 'Plan details are not available yet.';
+      return;
+    }
+    plan = data;
+  }
+  el.innerHTML = `
+    <div><strong>Status:</strong> ${esc(plan.status)}</div>
+    <div><strong>Price:</strong> $${Number(plan.price_per_property).toFixed(2)} ${esc(plan.currency || 'CAD')} per property / month</div>
+    <div><strong>Discount:</strong> ${Number(plan.discount_percent)}%</div>
+    <div><strong>Listed on Bonsai website:</strong> ${plan.listed_on_website ? 'Yes' : 'No'}</div>
+    <div><strong>Active properties:</strong> ${Number(plan.active_property_count || 0)}</div>
+    <div><strong>Monthly total:</strong> $${Number(plan.monthly_total || 0).toFixed(2)} ${esc(plan.currency || 'CAD')}</div>
+    <div><strong>Start date:</strong> ${esc(plan.start_date || '—')}</div>
+  `;
+}
+
 async function logout() {
   if (!PREVIEW) await sb.auth.signOut();
   location.href = '../portal/';
@@ -505,6 +547,7 @@ async function init() {
     fillBrandForm();
     await loadProperties();
     await loadBookings();
+    await loadPlan();
     const tab = new URLSearchParams(location.search).get('tab');
     if (tab) showTab(tab);
     if (tab === 'properties') editProperty(properties[0] && properties[0].id);
@@ -540,6 +583,7 @@ async function init() {
   fillBrandForm();
   await loadProperties();
   await loadBookings();
+  await loadPlan();
   const tab = new URLSearchParams(location.search).get('tab');
   if (tab) showTab(tab);
 }
