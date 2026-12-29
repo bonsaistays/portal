@@ -11,7 +11,7 @@
  *  Table:  bookings
  *  Events: INSERT
  *  URL:    https://bonsaistays.com/.netlify/functions/notify-booking
- *  (Add x-webhook-secret header if WEBHOOK_SECRET env var is set)
+ *  Header: x-webhook-secret (x-bonsai-secret also accepted)
  *
  * ── Required env vars ─────────────────────────────────────────────────────
  *  TWILIO_ACCOUNT_SID   — from twilio.com/console
@@ -20,10 +20,30 @@
  *  NOTIFY_PHONE_TO      — your mobile number to receive alerts
  *  SUPABASE_URL         — Supabase project URL
  *  SUPABASE_SERVICE_KEY — service role key (to look up property name)
- *
- * ── Optional ──────────────────────────────────────────────────────────────
  *  WEBHOOK_SECRET       — shared secret sent as x-webhook-secret header
  */
+
+const crypto = require('crypto');
+
+function headerValue(headers, name) {
+  if (!headers) return '';
+  const lower = name.toLowerCase();
+  const direct = headers[name] ?? headers[lower];
+  if (direct != null && direct !== '') {
+    return Array.isArray(direct) ? String(direct[0] || '') : String(direct);
+  }
+  const found = Object.keys(headers).find((key) => key.toLowerCase() === lower);
+  if (!found) return '';
+  const value = headers[found];
+  return Array.isArray(value) ? String(value[0] || '') : String(value || '');
+}
+
+function secretsEqual(provided, secret) {
+  const a = Buffer.from(String(provided), 'utf8');
+  const b = Buffer.from(String(secret), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 exports.handler = async (event) => {
   const headers = { 'Content-Type': 'application/json' };
@@ -32,13 +52,16 @@ exports.handler = async (event) => {
     return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
 
-  // ── Optional webhook secret check ─────────────────────────────────────
+  // ── Webhook secret check (fail closed) ────────────────────────────────
   const secret = process.env.WEBHOOK_SECRET;
-  if (secret) {
-    const provided = event.headers?.['x-webhook-secret'] || event.headers?.['x-bonsai-secret'] || '';
-    if (provided !== secret) {
-      return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
-    }
+  if (!secret) {
+    console.error('WEBHOOK_SECRET is not set');
+    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Webhook not configured' }) };
+  }
+
+  const provided = headerValue(event.headers, 'x-webhook-secret') || headerValue(event.headers, 'x-bonsai-secret') || '';
+  if (!secretsEqual(provided, secret)) {
+    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 
   // ── Parse Supabase webhook payload ────────────────────────────────────
