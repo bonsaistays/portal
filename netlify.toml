@@ -67,6 +67,12 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+[[headers]]
+  for = "/partner/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 # Do not publish function source, SQL, or setup scripts as static files.
 # Function invocations stay at /.netlify/functions/* and are unaffected.
 [[redirects]]
@@ -99,3 +105,24 @@
   to = "/404.html"
   status = 404
   force = true
+
+# White-label partner guest pages. Custom domains are a later step.
+[[redirects]]
+  from = "/p/:slug/guest"
+  to = "/portal/guest/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/p/:slug/guest/"
+  to = "/portal/guest/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/p/:slug"
+  to = "/p/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/p/:slug/"
+  to = "/p/index.html"
+  status = 200

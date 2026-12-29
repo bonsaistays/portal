@@ -7,7 +7,10 @@
 -- supabase/migrations/20261226040000_bookings_security_lockdown.sql
 -- supabase/migrations/20261229000000_property_smart_devices_lockdown.sql
 -- supabase/migrations/20261229010000_members_messages_purchases_lockdown.sql
+-- supabase/migrations/20261229220000_white_label_partners.sql
 -- so public reads, admin RLS, and portal-uploads writes are locked down.
+-- Optional partner seed (do not apply unless asked):
+-- supabase/seeds/cayman_marshall_pilot.sql
 -- ============================================================
 
 -- Enable UUID extension

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partner Admin</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/portal/assets/portal.css" />
+  <style>
+    .partner-tabs { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+    .partner-tab {
+      padding:9px 16px; border-radius:999px; border:1.5px solid var(--a-gray-pale);
+      background:#fff; font-size:0.82rem; font-weight:600; color:var(--a-gray); cursor:pointer;
+    }
+    .partner-tab.active { background:var(--partner-primary, var(--a-green)); color:#fff; border-color:transparent; }
+    .brand-preview {
+      border-radius:16px; padding:28px; color:#fff; min-height:140px;
+      display:flex; align-items:center; gap:16px; margin-bottom:20px;
+    }
+    .brand-preview img { height:42px; width:auto; max-width:180px; object-fit:contain; }
+    .brand-preview .name { font-family:'Playfair Display', serif; font-size:1.4rem; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .card {
+      background:#fff; border-radius:16px; box-shadow:var(--shadow); padding:22px; margin-bottom:18px;
+    }
+    .prop-card { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .muted { color:var(--a-gray); font-size:0.82rem; }
+    .guest-link { font-size:0.78rem; color:var(--a-sage); font-weight:600; }
+    table.bookings { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    table.bookings th, table.bookings td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--a-gray-pale); }
+    .save-row { display:flex; gap:10px; align-items:center; margin-top:8px; }
+    input[type="color"].admin-input { height:44px; padding:6px; cursor:pointer; }
+    .status { font-size:0.82rem; color:var(--a-sage); }
+    .status.err { color:var(--a-red); }
+    @media (max-width:720px) { .form-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body class="admin-body">
+
+<nav class="admin-nav" id="partner-nav">
+  <div class="admin-nav-logo" style="display:flex;align-items:center;gap:10px;">
+    <img id="nav-logo" src="/PhotosLogos/Logo White.png" alt="" style="height:36px;width:auto;" />
+    <span id="nav-name">Partner Admin</span>
+  </div>
+  <div class="admin-nav-links">
+    <a href="#" class="active" id="nav-home">Dashboard</a>
+    <a href="#" id="nav-guest" target="_blank" rel="noopener">Guest page</a>
+  </div>
+  <div class="admin-nav-right">
+    <div class="admin-avatar" id="partner-avatar">P</div>
+    <button class="btn-logout" onclick="logout()">Sign out</button>
+  </div>
+</nav>
+
+<main class="admin-main">
+  <div class="admin-page-header">
+    <div>
+      <h1 id="page-title">Partner admin</h1>
+      <p id="page-sub">Manage your brand, properties, and guest guidebook.</p>
+    </div>
+  </div>
+
+  <div class="partner-tabs">
+    <button class="partner-tab active" data-tab="brand" onclick="showTab('brand')">Brand</button>
+    <button class="partner-tab" data-tab="properties" onclick="showTab('properties')">Properties</button>
+    <button class="partner-tab" data-tab="bookings" onclick="showTab('bookings')">Bookings</button>
+  </div>
+
+  <section id="tab-brand">
+    <div class="brand-preview" id="brand-preview">
+      <img id="preview-logo" alt="" hidden />
+      <div>
+        <div class="name" id="preview-name">Your company</div>
+        <div style="opacity:.75;font-size:.85rem;margin-top:4px;">Guest pages use this logo and these colors.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div>
+          <label class="admin-label">Company name</label>
+          <input class="admin-input" id="b-name" />
+        </div>
+        <div>
+          <label class="admin-label">Guest page path</label>
+          <input class="admin-input" id="b-slug" disabled />
+        </div>
+        <div>
+          <label class="admin-label">Primary color</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="admin-input" id="b-primary" type="color" style="width:64px;" />
+            <input class="admin-input" id="b-primary-hex" />
+          </div>
+        </div>
+        <div>
+          <label class="admin-label">Accent color</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="admin-input" id="b-accent" type="color" style="width:64px;" />
+            <input class="admin-input" id="b-accent-hex" />
+          </div>
+        </div>
+        <div>
+          <label class="admin-label">Support email</label>
+          <input class="admin-input" id="b-email" type="email" />
+        </div>
+        <div>
+          <label class="admin-label">Support phone</label>
+          <input class="admin-input" id="b-phone" />
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <label class="admin-label">Logo</label>
+        <input type="file" id="b-logo-file" accept="image/*" />
+        <div class="muted" style="margin-top:6px;">PNG or JPG. Shown on your guest pages instead of Bonsai branding.</div>
+      </div>
+      <div class="save-row">
+        <button class="btn-primary" id="brand-save" onclick="saveBrand()">Save brand</button>
+        <span class="status" id="brand-status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-properties" class="hidden">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+      <button class="btn-primary" onclick="editProperty(null)">+ Add property</button>
+    </div>
+    <div id="props-list"></div>
+    <div class="table-empty hidden" id="props-empty">
+      <div class="table-empty-icon">🏠</div>
+      <h3>No properties yet</h3>
+      <p>Add a home and fill in the guest guidebook.</p>
+    </div>
+
+    <div class="card hidden" id="prop-editor">
+      <h3 id="editor-title" style="margin-bottom:16px;">Property</h3>
+      <div class="form-grid">
+        <div>
+          <label class="admin-label">Name</label>
+          <input class="admin-input" id="p-name" />
+        </div>
+        <div>
+          <label class="admin-label">City</label>
+          <input class="admin-input" id="p-city" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="admin-label">Address</label>
+        <input class="admin-input" id="p-address" />
+      </div>
+      <div style="margin-top:12px;">
+        <label class="admin-label">Welcome</label>
+        <textarea class="admin-textarea" id="p-welcome" rows="3"></textarea>
+      </div>
+      <div class="form-grid" style="margin-top:12px;">
+        <div>
+          <label class="admin-label">Wi-Fi network</label>
+          <input class="admin-input" id="p-wifi-name" />
+        </div>
+        <div>
+          <label class="admin-label">Wi-Fi password</label>
+          <input class="admin-input" id="p-wifi-pass" />
+          <div class="muted">Shown only on a guest stay link, never on the public guidebook.</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="admin-label">Parking</label>
+        <textarea class="admin-textarea" id="p-parking" rows="2"></textarea>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="admin-label">House rules</label>
+        <textarea class="admin-textarea" id="p-rules" rows="4"></textarea>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="admin-label">Check-in instructions</label>
+        <textarea class="admin-textarea" id="p-checkin" rows="3"></textarea>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="admin-label">Check-out instructions</label>
+        <textarea class="admin-textarea" id="p-checkout" rows="3"></textarea>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="admin-label">Local tips</label>
+        <textarea class="admin-textarea" id="p-local" rows="3"></textarea>
+      </div>
+      <div class="form-grid" style="margin-top:12px;">
+        <div>
+          <label class="admin-label">Door code</label>
+          <input class="admin-input" id="p-door" />
+          <div class="muted">Private. Guests see this only after check-in on their stay link.</div>
+        </div>
+        <div>
+          <label class="admin-label">iCal URL (optional)</label>
+          <input class="admin-input" id="p-ical" placeholder="https://…" />
+        </div>
+      </div>
+      <div class="save-row">
+        <button class="btn-primary" onclick="saveProperty()">Save property</button>
+        <button class="btn-secondary" onclick="closeEditor()">Cancel</button>
+        <span class="status" id="prop-status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-bookings" class="hidden">
+    <div class="card">
+      <p class="muted" id="bookings-note" style="margin-bottom:12px;">Bookings appear here when a property has a calendar / iCal source and stays have been synced.</p>
+      <div id="bookings-wrap"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA';
+const { createClient } = window.supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const PREVIEW = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  && new URLSearchParams(location.search).get('preview') === '1';
+
+const PREVIEW_PARTNER = {
+  id: 'c0000000-0000-4000-8000-00000000c401',
+  name: 'Cayman Marshall',
+  slug: 'cayman-marshall',
+  logo_url: '',
+  primary_color: '#1B3A4B',
+  accent_color: '#C4A35A',
+  support_email: 'rentals@example.com',
+  support_phone: '+1-555-0100',
+  is_default: false
+};
+const PREVIEW_PROPS = [{
+  id: 'c0000000-0000-4000-8000-00000000c402',
+  name: 'Stone Ridge Estate',
+  address: '1080 Whitehead Farm Rd, Gravenhurst, Ontario',
+  city: 'Gravenhurst',
+  welcome_message: 'Welcome to Stone Ridge Estate. Your hosts Nick and Jeff are glad you are here.',
+  parking_info: 'Park on the driveway. Do not block the road.',
+  house_rules: '• No parties or events\n• Quiet hours 10 PM – 8 AM',
+  check_in_instructions: 'Check-in is from 4:00 PM. Door codes are sent on the private stay link.',
+  checkout_instructions: 'Check-out is by 11:00 AM.',
+  local_tips: '• Downtown Gravenhurst for groceries and coffee',
+  wifi_name: 'StoneRidge-Guest',
+  wifi_password: '',
+  door_code: '',
+  ical_urls: [{ platform: 'Airbnb', url: 'https://example.com/calendar.ics' }],
+  active: true
+}];
+const PREVIEW_BOOKINGS = [{
+  id: 'preview-booking',
+  guest_name: 'Sample Guest',
+  check_in: '2026-07-10T20:00:00Z',
+  check_out: '2026-07-14T15:00:00Z',
+  status: 'upcoming',
+  property_id: 'c0000000-0000-4000-8000-00000000c402'
+}];
+
+let partner = null;
+let properties = [];
+let editingId = null;
+let sessionUser = null;
+
+function showTab(name) {
+  ['brand','properties','bookings'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.partner-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+}
+
+function applyChrome() {
+  document.documentElement.style.setProperty('--partner-primary', partner.primary_color || '#0B1F14');
+  document.getElementById('partner-nav').style.background = partner.primary_color || '#0B1F14';
+  document.getElementById('nav-name').textContent = partner.name || 'Partner Admin';
+  document.getElementById('page-title').textContent = partner.name || 'Partner admin';
+  document.getElementById('preview-name').textContent = partner.name || 'Your company';
+  document.getElementById('brand-preview').style.background = partner.primary_color || '#1B3A4B';
+  const logo = document.getElementById('nav-logo');
+  const previewLogo = document.getElementById('preview-logo');
+  if (partner.logo_url) {
+    logo.src = partner.logo_url;
+    previewLogo.src = partner.logo_url;
+    previewLogo.hidden = false;
+  } else {
+    logo.style.display = 'none';
+    previewLogo.hidden = true;
+  }
+  document.getElementById('nav-guest').href = '/p/' + encodeURIComponent(partner.slug) + '/';
+  document.title = (partner.name || 'Partner') + ' — Admin';
+}
+
+document.getElementById('b-primary').addEventListener('input', e => { document.getElementById('b-primary-hex').value = e.target.value; });
+document.getElementById('b-accent').addEventListener('input', e => { document.getElementById('b-accent-hex').value = e.target.value; });
+document.getElementById('b-primary-hex').addEventListener('input', e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) document.getElementById('b-primary').value = e.target.value; });
+document.getElementById('b-accent-hex').addEventListener('input', e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) document.getElementById('b-accent').value = e.target.value; });
+
+function fillBrandForm() {
+  document.getElementById('b-name').value = partner.name || '';
+  document.getElementById('b-slug').value = '/p/' + (partner.slug || '') + '/';
+  document.getElementById('b-primary').value = partner.primary_color || '#1B3A4B';
+  document.getElementById('b-accent').value = partner.accent_color || '#C4A35A';
+  document.getElementById('b-primary-hex').value = partner.primary_color || '#1B3A4B';
+  document.getElementById('b-accent-hex').value = partner.accent_color || '#C4A35A';
+  document.getElementById('b-email').value = partner.support_email || '';
+  document.getElementById('b-phone').value = partner.support_phone || '';
+}
+
+function renderProperties() {
+  const list = document.getElementById('props-list');
+  const empty = document.getElementById('props-empty');
+  if (!properties.length) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  list.innerHTML = properties.map(p => `
+    <div class="card prop-card">
+      <div>
+        <div style="font-weight:700;">${esc(p.name)}</div>
+        <div class="muted">${esc(p.address || p.city || '')}</div>
+        <a class="guest-link" href="/p/${encodeURIComponent(partner.slug)}/" target="_blank" rel="noopener">Open guest guidebook →</a>
+      </div>
+      <button class="btn-secondary" onclick="editProperty('${p.id}')">Edit</button>
+    </div>
+  `).join('');
+}
+
+function editProperty(id) {
+  editingId = id;
+  const p = properties.find(x => x.id === id) || {};
+  document.getElementById('prop-editor').classList.remove('hidden');
+  document.getElementById('editor-title').textContent = id ? 'Edit property' : 'Add property';
+  document.getElementById('p-name').value = p.name || '';
+  document.getElementById('p-city').value = p.city || '';
+  document.getElementById('p-address').value = p.address || '';
+  document.getElementById('p-welcome').value = p.welcome_message || '';
+  document.getElementById('p-wifi-name').value = p.wifi_name || '';
+  document.getElementById('p-wifi-pass').value = p.wifi_password || '';
+  document.getElementById('p-parking').value = p.parking_info || '';
+  document.getElementById('p-rules').value = p.house_rules || '';
+  document.getElementById('p-checkin').value = p.check_in_instructions || '';
+  document.getElementById('p-checkout').value = p.checkout_instructions || '';
+  document.getElementById('p-local').value = p.local_tips || '';
+  document.getElementById('p-door').value = p.door_code || '';
+  const ical = Array.isArray(p.ical_urls) && p.ical_urls[0] ? (p.ical_urls[0].url || p.ical_urls[0]) : '';
+  document.getElementById('p-ical').value = ical || '';
+  document.getElementById('prop-status').textContent = '';
+  showTab('properties');
+}
+
+function closeEditor() {
+  document.getElementById('prop-editor').classList.add('hidden');
+  editingId = null;
+}
+
+async function saveBrand() {
+  const status = document.getElementById('brand-status');
+  status.className = 'status';
+  status.textContent = 'Saving…';
+  const payload = {
+    name: document.getElementById('b-name').value.trim(),
+    primary_color: document.getElementById('b-primary-hex').value.trim() || document.getElementById('b-primary').value,
+    accent_color: document.getElementById('b-accent-hex').value.trim() || document.getElementById('b-accent').value,
+    support_email: document.getElementById('b-email').value.trim() || null,
+    support_phone: document.getElementById('b-phone').value.trim() || null
+  };
+  if (!payload.name) { status.className = 'status err'; status.textContent = 'Name is required.'; return; }
+
+  const file = document.getElementById('b-logo-file').files[0];
+  if (PREVIEW) {
+    Object.assign(partner, payload);
+    if (file) partner.logo_url = URL.createObjectURL(file);
+    applyChrome();
+    status.textContent = 'Saved (preview).';
+    return;
+  }
+
+  if (file) {
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+    const path = 'partners/' + partner.id + '/logo.' + ext;
+    const { error: upErr } = await sb.storage.from('portal-uploads').upload(path, file, { upsert: true, contentType: file.type });
+    if (upErr) { status.className = 'status err'; status.textContent = upErr.message; return; }
+    const { data: pub } = sb.storage.from('portal-uploads').getPublicUrl(path);
+    payload.logo_url = pub.publicUrl;
+  }
+
+  const { error } = await sb.from('partners').update(payload).eq('id', partner.id);
+  if (error) { status.className = 'status err'; status.textContent = error.message; return; }
+  Object.assign(partner, payload);
+  applyChrome();
+  status.textContent = 'Brand saved.';
+}
+
+async function saveProperty() {
+  const status = document.getElementById('prop-status');
+  status.className = 'status';
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { status.className = 'status err'; status.textContent = 'Name is required.'; return; }
+  const ical = document.getElementById('p-ical').value.trim();
+  const payload = {
+    name,
+    city: document.getElementById('p-city').value.trim(),
+    address: document.getElementById('p-address').value.trim(),
+    welcome_message: document.getElementById('p-welcome').value.trim(),
+    wifi_name: document.getElementById('p-wifi-name').value.trim(),
+    wifi_password: document.getElementById('p-wifi-pass').value.trim(),
+    parking_info: document.getElementById('p-parking').value.trim(),
+    house_rules: document.getElementById('p-rules').value.trim(),
+    check_in_instructions: document.getElementById('p-checkin').value.trim(),
+    checkout_instructions: document.getElementById('p-checkout').value.trim(),
+    local_tips: document.getElementById('p-local').value.trim(),
+    door_code: document.getElementById('p-door').value.trim(),
+    ical_urls: ical ? [{ platform: 'iCal', url: ical }] : [],
+    active: true,
+    partner_id: partner.id
+  };
+
+  if (PREVIEW) {
+    if (editingId) {
+      const idx = properties.findIndex(p => p.id === editingId);
+      properties[idx] = { ...properties[idx], ...payload };
+    } else {
+      properties.push({ id: 'preview-' + Date.now(), ...payload });
+    }
+    renderProperties();
+    closeEditor();
+    return;
+  }
+
+  let error;
+  if (editingId) {
+    ({ error } = await sb.from('properties').update(payload).eq('id', editingId));
+  } else {
+    ({ error } = await sb.from('properties').insert(payload));
+  }
+  if (error) { status.className = 'status err'; status.textContent = error.message; return; }
+  await loadProperties();
+  closeEditor();
+}
+
+async function loadProperties() {
+  if (PREVIEW) { properties = PREVIEW_PROPS.map(p => ({ ...p })); renderProperties(); return; }
+  const { data, error } = await sb.from('properties').select('*').eq('partner_id', partner.id).order('name');
+  if (error) {
+    document.getElementById('props-empty').classList.remove('hidden');
+    document.getElementById('props-empty').querySelector('p').textContent = error.message;
+    return;
+  }
+  properties = data || [];
+  renderProperties();
+}
+
+async function loadBookings() {
+  const wrap = document.getElementById('bookings-wrap');
+  const note = document.getElementById('bookings-note');
+  const hasIcal = properties.some(p => Array.isArray(p.ical_urls) ? p.ical_urls.length : !!p.ical_urls);
+  if (!hasIcal) {
+    note.textContent = 'Add an iCal / calendar URL on a property to track bookings here.';
+    wrap.innerHTML = '';
+    return;
+  }
+  note.textContent = 'Upcoming and recent stays for your properties.';
+  let rows = [];
+  if (PREVIEW) {
+    rows = PREVIEW_BOOKINGS;
+  } else {
+    const ids = properties.map(p => p.id);
+    if (!ids.length) { wrap.innerHTML = '<p class="muted">No properties yet.</p>'; return; }
+    const { data, error } = await sb.from('bookings')
+      .select('id, guest_name, check_in, check_out, status, property_id')
+      .in('property_id', ids)
+      .order('check_in', { ascending: false })
+      .limit(100);
+    if (error) { wrap.innerHTML = '<p class="muted">' + esc(error.message) + '</p>'; return; }
+    rows = data || [];
+  }
+  if (!rows.length) { wrap.innerHTML = '<p class="muted">No bookings synced yet.</p>'; return; }
+  const names = Object.fromEntries(properties.map(p => [p.id, p.name]));
+  wrap.innerHTML = `<table class="bookings"><thead><tr><th>Guest</th><th>Property</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(b => `<tr>
+      <td>${esc(b.guest_name || 'Guest')}</td>
+      <td>${esc(names[b.property_id] || '—')}</td>
+      <td>${esc((b.check_in || '').slice(0,10))}</td>
+      <td>${esc((b.check_out || '').slice(0,10))}</td>
+      <td>${esc(b.status || '')}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function logout() {
+  if (!PREVIEW) await sb.auth.signOut();
+  location.href = '../portal/';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function init() {
+  if (PREVIEW) {
+    partner = { ...PREVIEW_PARTNER };
+    sessionUser = { email: 'pilot@example.com' };
+    document.getElementById('partner-avatar').textContent = 'C';
+    applyChrome();
+    fillBrandForm();
+    await loadProperties();
+    await loadBookings();
+    const tab = new URLSearchParams(location.search).get('tab');
+    if (tab) showTab(tab);
+    if (tab === 'properties') editProperty(properties[0] && properties[0].id);
+    return;
+  }
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.href = '../portal/'; return; }
+  if (session.user?.app_metadata?.role === 'admin') {
+    location.href = '../portal/dashboard.html';
+    return;
+  }
+
+  const { data: membership, error: memErr } = await sb
+    .from('partner_users')
+    .select('partner_id, role, partners(*)')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (memErr || !membership || !membership.partners) {
+    location.href = '../owner/dashboard.html';
+    return;
+  }
+
+  sessionUser = session.user;
+  partner = membership.partners;
+  if (partner.is_default) {
+    location.href = '../portal/dashboard.html';
+    return;
+  }
+  document.getElementById('partner-avatar').textContent = (session.user.email || 'P')[0].toUpperCase();
+  applyChrome();
+  fillBrandForm();
+  await loadProperties();
+  await loadBookings();
+  const tab = new URLSearchParams(location.search).get('tab');
+  if (tab) showTab(tab);
+}
+
+init();
+</script>
+</body>
+</html>
