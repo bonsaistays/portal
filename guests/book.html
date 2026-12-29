@@ -579,12 +579,7 @@ if (_paramCheckin && _paramCheckout) {
 
 async function loadBlockedDates(propertyId) {
   if (!propertyId) return;
-  const today = new Date().toISOString().split('T')[0];
-  const { data } = await sb.from('bookings')
-    .select('check_in, check_out')
-    .eq('property_id', propertyId)
-    .neq('status', 'cancelled')
-    .gte('check_out', today);
+  const { data } = await sb.rpc('get_property_booked_ranges', { p_property_id: propertyId });
   const ranges = (data || []).map(b => {
     const endDate = new Date(b.check_out.slice(0,10) + 'T12:00:00');
     endDate.setDate(endDate.getDate() - 1);

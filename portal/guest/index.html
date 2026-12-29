@@ -494,10 +494,7 @@ async function boot() {
   }
 
   const { data, error } = await sb
-    .from('bookings')
-    .select('*')
-    .eq('token', token)
-    .single();
+    .rpc('get_guest_booking_by_token', { p_token: token });
 
   if (error || !data) { showScreen('error'); return; }
 
@@ -522,10 +519,8 @@ async function loadStamps() {
 
   // If we have guest email, fetch all their bookings
   if (booking.guest_email) {
-    const { data } = await sb.from('bookings')
-      .select('id, check_in, status, property_id')
-      .eq('guest_email', booking.guest_email)
-      .order('check_in');
+    const stayToken = new URLSearchParams(location.search).get('token');
+    const { data } = await sb.rpc('get_guest_stay_stamps_by_token', { p_token: stayToken });
     if (data && data.length) {
       const ids = [...new Set(data.map(b => b.property_id).filter(Boolean))];
       let propsById = {};
@@ -701,8 +696,18 @@ async function submitPreArrival(e) {
     pre_arrival_complete: true,
   };
 
-  const { error } = await sb.from('bookings').update(updates).eq('id', booking.id);
-  if (error) {
+  const token = new URLSearchParams(location.search).get('token');
+  const { data: saved, error } = await sb.rpc('update_guest_booking_by_token', {
+    p_token:            token,
+    p_guest_name:       updates.guest_name,
+    p_guest_email:      updates.guest_email,
+    p_guest_phone:      updates.guest_phone,
+    p_num_guests:       updates.num_guests,
+    p_arrival_time:     updates.arrival_time,
+    p_special_requests: updates.special_requests,
+    p_signature:        updates.signature,
+  });
+  if (error || !saved) {
     err.textContent = 'Something went wrong. Please try again.';
     err.classList.remove('hidden');
     btn.textContent = 'Complete Pre-Arrival →'; btn.disabled = false;
