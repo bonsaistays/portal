@@ -250,11 +250,21 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let booking  = null;
 let _chatSub = null;
+let _adminToken = null;
 const bookingId = new URLSearchParams(location.search).get('id');
+
+async function adminAuthHeaders() {
+  if (!_adminToken) {
+    const { data: { session } } = await sb.auth.getSession();
+    _adminToken = session?.access_token || '';
+  }
+  return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + _adminToken };
+}
 
 async function init() {
   const session = await BonsaiAdminGuard.requireAdmin(sb);
   if (!session) return;
+  _adminToken = session.access_token;
   document.getElementById('admin-avatar').textContent = session.user.email[0].toUpperCase();
 
   if (!bookingId) { location.href = 'dashboard.html'; return; }
@@ -482,7 +492,7 @@ async function saveEdit() {
     try {
       const res = await fetch('/.netlify/functions/generate-access-code', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await adminAuthHeaders(),
         body: JSON.stringify({
           device_id:  p.seam_device_id,
           booking_id: bookingId,
@@ -510,7 +520,7 @@ async function saveEdit() {
 // ── Ecobee Thermostat ─────────────────────────────────────────────────────
 async function ecobeeCall(action, params = {}) {
   const r = await fetch('/.netlify/functions/ecobee', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: await adminAuthHeaders(),
     body: JSON.stringify({ action, ...params }),
   });
   return r.json();
@@ -589,7 +599,7 @@ async function generateDoorCode() {
   try {
     const res = await fetch('/.netlify/functions/generate-access-code', {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await adminAuthHeaders(),
       body: JSON.stringify({
         device_id:  p.seam_device_id,
         booking_id: b.id,

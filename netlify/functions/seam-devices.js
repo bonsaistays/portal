@@ -2,17 +2,24 @@
 // Lists all devices connected to your Seam account.
 // GET  /.netlify/functions/seam-devices          → all devices
 // GET  /.netlify/functions/seam-devices?type=lock → filter by device_type (lock | thermostat | sensor …)
+// Auth: admin JWT required.
+
+const { requireAdmin, json } = require('./lib/admin-auth');
 
 exports.handler = async (event) => {
+  if (event.httpMethod === 'OPTIONS') return json(204, {});
+
+  const auth = await requireAdmin(event);
+  if (!auth.ok) return auth.response;
+
   const SEAM_API_KEY = process.env.SEAM_API_KEY;
 
   if (!SEAM_API_KEY) {
-    return { statusCode: 500, body: JSON.stringify({ error: 'SEAM_API_KEY not configured in Netlify env vars' }) };
+    return json(500, { error: 'SEAM_API_KEY not configured in Netlify env vars' });
   }
 
-  const filterType = event.queryStringParameters?.type || null; // 'lock' | 'thermostat' | 'any'
+  const filterType = event.queryStringParameters?.type || null;
 
-  // Seam doesn't accept generic 'lock' — fetch all and filter client-side
   const url = 'https://connect.getseam.com/devices/list';
 
   let res, data;
@@ -20,14 +27,13 @@ exports.handler = async (event) => {
     res  = await fetch(url, { headers: { Authorization: `Bearer ${SEAM_API_KEY}` } });
     data = await res.json();
   } catch (err) {
-    return { statusCode: 502, body: JSON.stringify({ error: 'Cannot reach Seam: ' + err.message }) };
+    return json(502, { error: 'Cannot reach Seam: ' + err.message });
   }
 
   if (!res.ok) {
-    return { statusCode: res.status, body: JSON.stringify({ error: data?.error?.message || JSON.stringify(data) }) };
+    return json(res.status, { error: data?.error?.message || 'Seam request failed' });
   }
 
-  // Filter by category if requested ('lock' or 'thermostat')
   const rawDevices = (data.devices || []).filter(d => {
     if (!filterType || filterType === 'any') return true;
     if (filterType === 'lock') return d.device_type?.includes('lock');
@@ -35,7 +41,6 @@ exports.handler = async (event) => {
     return true;
   });
 
-  // Return a slimmed-down list with only what the UI needs
   const devices = rawDevices.map(d => ({
     device_id:    d.device_id,
     display_name: d.display_name || d.properties?.name || d.device_id,
@@ -43,16 +48,10 @@ exports.handler = async (event) => {
     manufacturer: d.properties?.manufacturer || '',
     model:        d.properties?.model || '',
     online:       d.properties?.online ?? null,
-    // lock-specific
     locked:       d.properties?.locked ?? null,
-    // thermostat-specific
     current_temp_f:    d.properties?.current_climate_setting?.temperature_fahrenheit ?? null,
     current_temp_c:    d.properties?.current_climate_setting?.temperature_celsius ?? null,
   }));
 
-  return {
-    statusCode: 200,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ok: true, devices }),
-  };
+  return json(200, { ok: true, devices });
 };

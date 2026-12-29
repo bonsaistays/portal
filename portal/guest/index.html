@@ -1035,7 +1035,8 @@ async function loadExperiences() {
 
 // ── Purchases / Extras ────────────────────────────────────────────────────
 async function loadPurchases() {
-  const { data } = await sb.from('purchases').select('*').eq('booking_id', booking.id);
+  const token = new URLSearchParams(location.search).get('token');
+  const { data } = await sb.rpc('get_guest_purchases', { p_token: token });
   if (!data || data.length === 0) return;
   renderPurchases(data);
 }
@@ -1078,13 +1079,13 @@ function renderPurchases(purchases) {
 }
 
 async function addUpgrade(itemType, itemName, dollars) {
-  const { data, error } = await sb.from('purchases').insert({
+  const { error } = await sb.from('purchases').insert({
     booking_id: booking.id,
     item_type:  itemType,
     item_name:  itemName,
     amount:     dollars * 100,
     status:     'pending',
-  }).select().single();
+  });
   if (error) { showToast('Error — please message your host'); return; }
   showToast('✓ ' + itemName + ' requested!');
   loadPurchases();
@@ -1173,7 +1174,8 @@ async function confirmExperience() {
 let _chatSub = null;
 
 async function loadMessages() {
-  const { data } = await sb.from('messages').select('*').eq('booking_id', booking.id).order('created_at', { ascending: true });
+  const token = new URLSearchParams(location.search).get('token');
+  const { data } = await sb.rpc('get_guest_messages', { p_token: token });
   renderMessages(data || []);
   subscribeMessages();
 }
@@ -1194,16 +1196,22 @@ function renderMessages(msgs) {
 
 function subscribeMessages() {
   if (_chatSub) return;
-  _chatSub = sb.channel('chat-' + booking.id)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'booking_id=eq.' + booking.id }, payload => {
-      appendMessage(payload.new);
-      if (payload.new.sender === 'admin') {
+  // anon no longer has SELECT on messages, so poll the token-scoped RPC.
+  _chatSub = setInterval(async () => {
+    const token = new URLSearchParams(location.search).get('token');
+    const { data } = await sb.rpc('get_guest_messages', { p_token: token });
+    const msgs = data || [];
+    const prev = document.querySelectorAll('#chat-messages .chat-msg').length;
+    renderMessages(msgs);
+    if (msgs.length > prev) {
+      const last = msgs[msgs.length - 1];
+      if (last?.sender === 'admin') {
         const badge = document.getElementById('chat-badge');
         const active = document.querySelector('.tab-btn[data-tab="chat"]')?.classList.contains('active');
         if (!active) { badge.textContent = parseInt(badge.textContent || '0') + 1; badge.classList.remove('hidden'); }
       }
-    })
-    .subscribe();
+    }
+  }, 4000);
 }
 
 function appendMessage(msg) {
@@ -1222,10 +1230,12 @@ async function sendMessage() {
   if (!txt) return;
   input.value = '';
   await sb.from('messages').insert({ booking_id: booking.id, sender: 'guest', content: txt });
+  await loadMessages();
 }
 
 async function markMessagesRead() {
-  await sb.from('messages').update({ read: true }).eq('booking_id', booking.id).eq('sender', 'admin').eq('read', false);
+  const token = new URLSearchParams(location.search).get('token');
+  await sb.rpc('mark_guest_messages_read', { p_token: token });
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────

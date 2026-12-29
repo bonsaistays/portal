@@ -26,7 +26,10 @@ async function sb(path, method = 'GET', body = null) {
 async function ecobee(action, params) {
   const r = await fetch(`${BASE_URL}/.netlify/functions/ecobee`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${SB_KEY}`,
+    },
     body: JSON.stringify({ action, ...params }),
   });
   return r.json();
