@@ -8,6 +8,12 @@
 const { requireAdminOrService } = require('./lib/admin-auth');
 const { runGuestyReservationSync } = require('./lib/guesty-sync-run');
 
+function isDeployPreview(event) {
+  if (process.env.CONTEXT === 'deploy-preview') return true;
+  const host = String(event.headers?.host || event.headers?.Host || event.headers?.['x-forwarded-host'] || '').toLowerCase();
+  return host.includes('deploy-preview-') || /--stellar-biscotti-e0bd66\.netlify\.app$/.test(host);
+}
+
 exports.handler = async (event) => {
   const headers = {
     'Content-Type': 'application/json',
@@ -22,7 +28,7 @@ exports.handler = async (event) => {
 
   // Production stays admin/service only. Deploy previews may run the counts-only
   // dry run so reviewers can confirm Open API access without a service key.
-  const preview = process.env.CONTEXT === 'deploy-preview';
+  const preview = isDeployPreview(event);
   if (!preview) {
     const auth = await requireAdminOrService(event);
     if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };

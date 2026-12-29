@@ -7,6 +7,12 @@
 const { requireAdminOrService } = require('./lib/admin-auth');
 const { mergeDuplicatePairs } = require('./lib/guesty-merge');
 
+function isDeployPreview(event) {
+  if (process.env.CONTEXT === 'deploy-preview') return true;
+  const host = String(event.headers?.host || event.headers?.Host || event.headers?.['x-forwarded-host'] || '').toLowerCase();
+  return host.includes('deploy-preview-') || /--stellar-biscotti-e0bd66\.netlify\.app$/.test(host);
+}
+
 exports.handler = async (event) => {
   const headers = {
     'Content-Type': 'application/json',
@@ -24,7 +30,7 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
-  const previewDryRun = process.env.CONTEXT === 'deploy-preview' && body.apply !== true;
+  const previewDryRun = isDeployPreview(event) && body.apply !== true;
   let sb;
   if (previewDryRun) {
     const { createClient } = require('@supabase/supabase-js');
