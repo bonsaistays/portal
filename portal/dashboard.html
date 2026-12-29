@@ -266,7 +266,11 @@ async function syncNow() {
   icon.style.animation = 'spin 1s linear infinite';
   btn.querySelector ? null : null;
   try {
-    const res  = await fetch('/.netlify/functions/sync-ical-now', { method: 'POST' });
+    const { data: { session } } = await sb.auth.getSession();
+    const res  = await fetch('/.netlify/functions/sync-ical-now', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + (session?.access_token || '') },
+    });
     const data = await res.json();
     await loadBookings();
     icon.textContent = '✓';

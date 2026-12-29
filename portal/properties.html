@@ -1699,7 +1699,7 @@ async function runIcalSync() {
   status.textContent   = 'Running iCal sync…';
 
   try {
-    const res  = await fetch('/.netlify/functions/sync-ical-now', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+    const res  = await fetch('/.netlify/functions/sync-ical-now', { method: 'POST', headers: await adminAuthHeaders(), body: JSON.stringify({}) });
     const data = await res.json();
     if (!res.ok || data.error) {
       status.style.color  = '#e05252';
@@ -1924,7 +1924,7 @@ async function syncFromGuesty() {
   try {
     const res = await fetch('/.netlify/functions/guesty-sync', {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await adminAuthHeaders(),
       body: JSON.stringify({
         action:       'full',
         listingId,
@@ -2090,7 +2090,7 @@ async function syncFromHostaway() {
   try {
     const res = await fetch('/.netlify/functions/hostaway-sync', {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await adminAuthHeaders(),
       body: JSON.stringify({
         action:       'full',
         listingId,
@@ -2143,7 +2143,7 @@ async function syncFromHospitable() {
   try {
     const res = await fetch('/.netlify/functions/hospitable-sync', {
       method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await adminAuthHeaders(),
       body: JSON.stringify({
         action:     'full',
         listingId,

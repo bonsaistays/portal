@@ -9,6 +9,8 @@
  *   SUPABASE_SERVICE_KEY  — Supabase service role key
  */
 
+const { requireAdminOrService } = require('./lib/admin-auth');
+
 const GUESTY_TOKEN_URL = 'https://open-api.guesty.com/oauth2/token';
 const GUESTY_API_BASE  = 'https://open-api.guesty.com/v1';
 const SB_URL_GLOBAL    = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
@@ -276,6 +278,13 @@ exports.handler = async (event) => {
   catch { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON body' }) }; }
 
   const { action = 'full', listingId, propertyId, clientId, clientSecret } = body;
+
+  // Public listing calendars may read availability. Writes and full syncs need admin
+  // (or the service-role bearer used by the scheduled pms-sync dispatcher).
+  if (action !== 'availability') {
+    const auth = await requireAdminOrService(event);
+    if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };
+  }
 
   if (!listingId) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'listingId is required' }) };

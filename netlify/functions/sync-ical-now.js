@@ -5,6 +5,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { requireAdmin } = require('./lib/admin-auth');
 
 exports.handler = async (event) => {
   const headers = {
@@ -14,6 +15,11 @@ exports.handler = async (event) => {
   };
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
+
+  // Manual HTTP trigger. The scheduled path is ical-sync, which Netlify
+  // already blocks from public URL invocation.
+  const auth = await requireAdmin(event);
+  if (!auth.ok) return auth.response;
 
   const SB_URL = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
   const SB_KEY = process.env.SUPABASE_SERVICE_KEY;

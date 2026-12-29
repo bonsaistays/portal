@@ -9,7 +9,7 @@
 //   set      { thermostat_id, heat_temp, cool_temp }  → set setpoints (°F)
 //   list                         → list all thermostats on connected account
 
-const { requireAdmin, json, isServiceRoleBearer, serviceKey } = require('./lib/admin-auth');
+const { requireAdmin, json, isServiceRoleBearer, serviceKey, bearerToken } = require('./lib/admin-auth');
 const { requireStayAccess, propertyDevices, deviceAllowed } = require('./lib/stay-access');
 
 const ECOBEE_API   = 'https://api.ecobee.com';
@@ -103,6 +103,11 @@ const ADMIN_ONLY_ACTIONS = new Set(['pin', 'token', 'list', 'refresh']);
 const STAY_ACTIONS = new Set(['status', 'set', 'resume']);
 
 async function authorizeEcobee(event, body) {
+  // Unauthenticated callers must get 401 even when env vars are missing.
+  if (!bearerToken(event) && !(body && body.token)) {
+    return { error: json(401, { error: 'Missing auth token' }) };
+  }
+
   if (!serviceKey() || !SUPABASE_URL || !SB_KEY) {
     return { error: json(500, { error: 'Server not configured' }) };
   }
@@ -139,15 +144,16 @@ async function authorizeEcobee(event, body) {
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return json(204, {});
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
-  if (!API_KEY) return { statusCode: 500, body: JSON.stringify({ error: 'ECOBEE_API_KEY not configured' }) };
 
   let body;
-  try { body = JSON.parse(event.body); } catch {
-    return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON' }) };
+  try { body = JSON.parse(event.body || '{}'); } catch {
+    body = null;
   }
 
-  const authz = await authorizeEcobee(event, body);
+  const authz = await authorizeEcobee(event, body || {});
   if (authz.error) return authz.error;
+  if (body === null) return { statusCode: 400, body: JSON.stringify({ error: 'Invalid JSON' }) };
+  if (!API_KEY) return { statusCode: 500, body: JSON.stringify({ error: 'ECOBEE_API_KEY not configured' }) };
 
   const { action } = body;
   if (ADMIN_ONLY_ACTIONS.has(action) && authz.role === 'guest') {

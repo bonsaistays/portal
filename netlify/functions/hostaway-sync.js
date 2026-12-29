@@ -121,6 +121,8 @@ async function syncAvailability(listingId, clientId, clientSecret) {
 
 /* ─── Handler ──────────────────────────────────────────────────────────── */
 
+const { requireAdminOrService } = require('./lib/admin-auth');
+
 exports.handler = async (event) => {
   const headers = {
     'Access-Control-Allow-Origin':  '*',
@@ -130,6 +132,9 @@ exports.handler = async (event) => {
 
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
   if (event.httpMethod !== 'POST')    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
+
+  const auth = await requireAdminOrService(event);
+  if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };
 
   let body;
   try { body = JSON.parse(event.body || '{}'); }
