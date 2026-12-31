@@ -673,6 +673,20 @@ img { display: block; max-width: 100%; }
 .btn-modal-close { background: none; color: var(--a-gray); font-size: 1.3rem; padding: 4px; transition: var(--transition); }
 .btn-modal-close:hover { color: var(--a-charcoal); }
 .modal-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 26px; overflow-y: auto; flex: 1; }
+/* Scroll the body instead of shrinking children. A flex item with overflow
+   other than visible has min-height:auto computed as 0, which collapsed the
+   property editor tab strip after the modal became a fixed-header column. */
+.modal-body > * { flex-shrink: 0; }
+.modal-tabs {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--a-gray-pale);
+  margin: -8px 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+}
+.modal-tabs::-webkit-scrollbar { display: none; }
 .modal-footer { padding: 16px 24px; border-top: 1px solid var(--a-gray-pale); display: flex; gap: 10px; justify-content: flex-end; }
 
 /* Admin form elements */
