@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affiliate dashboard — Bonsai Stays</title>
+  <meta name="robots" content="noindex" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <style>
+    .dash { padding: 140px 0 80px; }
+    .dash-card { background: var(--white); border: 1px solid var(--gray-pale); border-radius: var(--radius-lg); padding: 28px; max-width: 720px; }
+    .dash-card label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    .dash-card input { width: 100%; box-sizing: border-box; padding: 12px; border: 1.5px solid var(--gray-pale); border-radius: 10px; font: inherit; }
+    .dash-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .dash-stats div { background: var(--cream); border-radius: 12px; padding: 14px; }
+    .dash-msg { color: #B42318; margin-top: 12px; }
+    @media (max-width: 640px) { .dash-stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="dash">
+    <div class="container">
+      <span class="eyebrow">Affiliates</span>
+      <h1>Your dashboard</h1>
+      <p>Sign in with the same guest account email used on your approved application.</p>
+
+      <div class="dash-card" id="loginCard">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="email" />
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" />
+        <p style="margin-top:16px;"><button class="btn btn-primary" type="button" id="loginBtn">Sign in</button></p>
+        <p class="dash-msg" id="loginMsg" hidden></p>
+      </div>
+
+      <div class="dash-card" id="dashCard" hidden>
+        <p>Your code</p>
+        <h2 id="affCode">—</h2>
+        <label for="shareLink">Share link</label>
+        <input id="shareLink" readonly />
+        <div class="dash-stats">
+          <div><strong id="statCount">0</strong><br />Redemptions</div>
+          <div><strong id="statPending">$0.00</strong><br />Pending rewards</div>
+          <div><strong id="statApproved">$0.00</strong><br />Approved rewards</div>
+          <div><strong id="statPaid">$0.00</strong><br />Paid rewards</div>
+        </div>
+        <p style="margin-top:16px;"><button class="btn btn-outline" type="button" id="logoutBtn">Sign out</button></p>
+      </div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/nav.js"></script>
+  <script>
+    const sb = supabase.createClient(
+      'https://zmbhpebiiyqdfqznruwz.supabase.co',
+      'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
+    );
+    const money = (cents) => '$' + ((Number(cents) || 0) / 100).toFixed(2);
+
+    async function loadDash() {
+      const session = (await sb.auth.getSession()).data.session;
+      if (!session) return;
+      const res = await fetch('/.netlify/functions/affiliate-dashboard', {
+        headers: { Authorization: 'Bearer ' + session.access_token }
+      });
+      const data = await res.json();
+      const msg = document.getElementById('loginMsg');
+      if (!res.ok) {
+        msg.textContent = data.error || 'Could not load the dashboard.';
+        msg.hidden = false;
+        return;
+      }
+      document.getElementById('loginCard').hidden = true;
+      document.getElementById('dashCard').hidden = false;
+      document.getElementById('affCode').textContent = data.code;
+      document.getElementById('shareLink').value = location.origin + data.share_path;
+      document.getElementById('statCount').textContent = data.redemptions;
+      document.getElementById('statPending').textContent = money(data.pending_cents);
+      document.getElementById('statApproved').textContent = money(data.approved_cents);
+      document.getElementById('statPaid').textContent = money(data.paid_cents);
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async function () {
+      const msg = document.getElementById('loginMsg');
+      msg.hidden = true;
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('loginEmail').value.trim(),
+        password: document.getElementById('loginPassword').value
+      });
+      if (error) {
+        msg.textContent = error.message;
+        msg.hidden = false;
+        return;
+      }
+      loadDash();
+    });
+    document.getElementById('logoutBtn').addEventListener('click', async function () {
+      await sb.auth.signOut();
+      location.reload();
+    });
+    loadDash();
+  </script>
+</body>
+</html>

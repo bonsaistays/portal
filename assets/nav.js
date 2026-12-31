@@ -116,6 +116,9 @@
     var links = primary.map(function (tab) {
       return '<li>' + tabLink(tab) + '</li>';
     }).join('');
+    if (section === 'guest') {
+      more.push({ href: '/affiliates.html', label: 'Affiliates', match: [/^\/affiliates(\.html)?$/] });
+    }
     if (more.length) {
       var moreCurrent = more.some(isCurrent) ? ' aria-current="page"' : '';
       links +=
@@ -179,6 +182,29 @@
     if (isShopPage()) document.body.classList.add('shop-page');
     fitHeader();
     window.addEventListener('resize', fitHeader);
+    if (sectionNow() === 'guest') addAffiliateFooterLink();
+    loadAffiliateRef();
+  }
+
+  function addAffiliateFooterLink() {
+    document.querySelectorAll('footer a[href="referral.html"], footer a[href="guests/referral.html"], footer a[href="/guests/referral.html"], footer a[href="../guests/referral.html"]').forEach(function (link) {
+      var item = link.parentElement;
+      if (!item || !item.parentElement) return;
+      if (item.parentElement.querySelector('a[href="/affiliates.html"], a[href="affiliates.html"], a[href="../affiliates.html"]')) return;
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '/affiliates.html';
+      a.textContent = 'Affiliates';
+      li.appendChild(a);
+      item.parentElement.insertBefore(li, item.nextSibling);
+    });
+  }
+
+  function loadAffiliateRef() {
+    if (document.querySelector('script[src="/assets/affiliate-ref.js"], script[src="../assets/affiliate-ref.js"], script[src="assets/affiliate-ref.js"]')) return;
+    var script = document.createElement('script');
+    script.src = '/assets/affiliate-ref.js';
+    document.body.appendChild(script);
   }
 
   function headerOverflows() {

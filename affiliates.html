@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affiliates — Bonsai Stays</title>
+  <meta name="description" content="Share Bonsai Stays with your audience. Guests get 10% off, and approved affiliates earn 10% back on qualifying stays and shop orders." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <style>
+    .aff-hero { background: var(--green-deep); padding: 140px 0 88px; }
+    .aff-hero h1 { color: var(--white); max-width: 16ch; }
+    .aff-hero h1 em { color: var(--gold-light); font-style: italic; }
+    .aff-hero p { color: rgba(255,255,255,0.78); max-width: 58ch; font-size: 1.05rem; line-height: 1.75; }
+    .aff-section { padding: 80px 0; }
+    .aff-section.alt { background: var(--cream); }
+    .aff-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 36px; }
+    .aff-step, .aff-offer, .aff-faq details, .aff-form {
+      background: var(--white); border: 1px solid var(--gray-pale); border-radius: var(--radius-lg); padding: 24px;
+    }
+    .aff-step span { display: block; color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 8px; }
+    .aff-offer { margin-top: 28px; }
+    .aff-offer p { font-family: 'Playfair Display', serif; font-size: 1.45rem; line-height: 1.45; color: var(--green-deep); margin: 0; }
+    .aff-faq { display: grid; gap: 12px; margin-top: 28px; }
+    .aff-faq summary { cursor: pointer; font-weight: 600; color: var(--charcoal); }
+    .aff-faq p { margin: 10px 0 0; color: var(--gray-mid); line-height: 1.7; }
+    .aff-form { max-width: 720px; }
+    .aff-form .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .aff-form .form-group { min-width: 0; margin-bottom: 16px; }
+    .aff-form label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; }
+    .aff-form input, .aff-form textarea {
+      width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+      border: 1.5px solid var(--gray-pale); border-radius: 10px; padding: 12px 14px; font: inherit;
+    }
+    .aff-terms { margin-top: 28px; padding: 20px; border: 1px dashed var(--gold); border-radius: 12px; background: #fffaf1; }
+    .aff-terms strong { color: #8A5C0E; }
+    .aff-msg { margin-top: 12px; color: #B42318; }
+    .aff-ok { margin-top: 12px; color: var(--green-deep); }
+    @media (max-width: 800px) {
+      .aff-steps, .aff-form .form-row { grid-template-columns: 1fr; }
+      .aff-hero { padding: 120px 0 64px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="aff-hero">
+    <div class="container">
+      <span class="eyebrow" style="color:var(--gold-light);">Affiliate program</span>
+      <h1>Share the stay. <em>Earn with us.</em></h1>
+      <p>This program is separate from the $50 refer-a-friend offer. It is for people who introduce Bonsai Stays to an audience.</p>
+      <p style="margin-top:24px;"><a class="btn btn-primary" href="#apply">Apply to join</a> <a class="btn" href="affiliates-dashboard.html" style="margin-left:8px;color:#fff;border:1.5px solid rgba(255,255,255,0.45);">Affiliate dashboard</a></p>
+    </div>
+  </section>
+
+  <section class="aff-section">
+    <div class="container">
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps.</h2>
+      <div class="aff-steps">
+        <article class="aff-step"><span>1</span><h3>Sign up</h3><p>Send an application. Bonsai reviews it before a code is issued.</p></article>
+        <article class="aff-step"><span>2</span><h3>Share your code</h3><p>Once approved, share your code or your personal link.</p></article>
+        <article class="aff-step"><span>3</span><h3>Earn</h3><p>You earn on a qualifying stay or guest shop order after it is completed or shipped.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="aff-section alt">
+    <div class="container">
+      <span class="eyebrow">The offer</span>
+      <h2>A clear split.</h2>
+      <div class="aff-offer">
+        <p>Your audience gets 10% off. You earn 10% back on every qualifying order.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="aff-section">
+    <div class="container">
+      <span class="eyebrow">FAQ</span>
+      <h2>Before you apply.</h2>
+      <div class="aff-faq">
+        <details><summary>Who can apply?</summary><p>Anyone with an audience who wants to recommend Bonsai Stays stays or the guest shop. Approval is required.</p></details>
+        <details><summary>What counts as a qualifying order?</summary><p>A paid guest stay booked on this site, or a paid guest shop order, that used your active code. The reward is 10% of the net amount before tax.</p></details>
+        <details><summary>Does the 10% stack with other discounts?</summary><p>No. The guest receives the single best discount. A Bon Voyage coupon, when one is issued, and Bon Voyage points are compared with the affiliate 10%, and only the larger discount is applied.</p></details>
+        <details><summary>When can a reward be paid?</summary><p>A reward stays pending until the stay is complete or the shop order ships. Cancelled or refunded orders are void. Bonsai marks approved rewards as paid. There is no automatic cash payout.</p></details>
+        <details><summary>Is this the $50 referral program?</summary><p>No. Refer a friend stays a separate guest offer. Affiliate codes are issued only after an application is approved.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="aff-section alt" id="apply">
+    <div class="container">
+      <span class="eyebrow">Apply</span>
+      <h2>Tell us about your audience.</h2>
+      <form class="aff-form" id="affiliateForm">
+        <div class="form-row">
+          <div class="form-group"><label for="first_name">First name</label><input id="first_name" name="first_name" required autocomplete="given-name" /></div>
+          <div class="form-group"><label for="last_name">Last name</label><input id="last_name" name="last_name" required autocomplete="family-name" /></div>
+        </div>
+        <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
+        <div class="form-group"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" /></div>
+        <div class="form-group"><label for="website">Website or social handle</label><input id="website" name="website" required /></div>
+        <div class="form-group"><label for="audience">Audience and how you will promote</label><textarea id="audience" name="audience" rows="4" required></textarea></div>
+        <div class="form-group"><label for="preferred_code">Preferred code (optional)</label><input id="preferred_code" name="preferred_code" maxlength="16" /></div>
+        <div class="form-group" style="position:absolute;left:-9999px;" aria-hidden="true">
+          <label for="company_website">Company website</label>
+          <input id="company_website" name="company_website" tabindex="-1" autocomplete="off" />
+        </div>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;">
+          <input id="agree" name="agree" type="checkbox" required style="width:auto;margin-top:4px;" />
+          <span>I agree to the draft affiliate terms below.</span>
+        </label>
+        <p style="margin-top:18px;"><button class="btn btn-primary" type="submit">Submit application</button></p>
+        <p class="aff-msg" id="affMsg" hidden></p>
+        <p class="aff-ok" id="affOk" hidden>Thank you. Your application is pending review. We will not email you until it is approved.</p>
+      </form>
+
+      <div class="aff-terms" id="terms">
+        <strong>DRAFT — for legal review. Not final terms.</strong>
+        <p>Placeholder only. These notes are not a contract. Legal review is required before this program is offered publicly.</p>
+        <p>Draft outline: approved affiliates may share a unique code. A qualifying paid stay or guest shop order may earn a reward after completion or shipment. Bonsai may deny an application, void a reward after cancellation or refund, and change or end the program. Rewards are paid only when Bonsai marks them paid. Self-use of a code, misleading promotion, and stacking with other discounts are not allowed under this draft.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2026 Bonsai Stays Inc. All rights reserved.</span>
+        <div class="footer-bottom-links"><a href="guests/referral.html">Refer a Friend</a><a href="affiliates.html">Affiliates</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/nav.js"></script>
+  <script>
+    document.getElementById('affiliateForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('affMsg');
+      var ok = document.getElementById('affOk');
+      msg.hidden = true;
+      ok.hidden = true;
+      var payload = {
+        first_name: document.getElementById('first_name').value,
+        last_name: document.getElementById('last_name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        website: document.getElementById('website').value,
+        audience: document.getElementById('audience').value,
+        preferred_code: document.getElementById('preferred_code').value,
+        agree: document.getElementById('agree').checked,
+        company_website: document.getElementById('company_website').value
+      };
+      try {
+        var res = await fetch('/.netlify/functions/affiliate-apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not send the application.');
+        document.getElementById('affiliateForm').reset();
+        ok.hidden = false;
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

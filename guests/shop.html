@@ -796,6 +796,10 @@
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer" id="cartFooter" style="display:none;">
     <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+    <div class="cart-subtotal" style="gap:8px;align-items:center;">
+      <label for="affiliateCode" style="font-size:0.8rem;">Affiliate code</label>
+      <input id="affiliateCode" data-affiliate-code maxlength="16" placeholder="Optional" style="flex:1;min-width:0;padding:8px;border:1px solid var(--gray-pale);border-radius:8px;" />
+    </div>
     <div class="cart-total"><span>Total (CAD)</span><span id="cartTotal">$0.00</span></div>
     <button class="btn-checkout" id="checkoutBtn" onclick="goToCheckout()">Secure Checkout </button>
     <p class="checkout-note"> Powered by Stripe &nbsp;·&nbsp; Ships to Canada &amp; the USA</p>
@@ -1304,8 +1308,9 @@
       </div>`).join('');
 
     const subtotal = _cart.reduce((s, i) => s + i.qty * Number(i.price), 0);
+    const affiliateOff = window._guestAffiliateValid ? Math.round(subtotal * 0.10 * 100) / 100 : 0;
     document.getElementById('cartSubtotal').textContent = '$' + subtotal.toFixed(2);
-    document.getElementById('cartTotal').textContent    = '$' + subtotal.toFixed(2);
+    document.getElementById('cartTotal').textContent    = '$' + (subtotal - affiliateOff).toFixed(2);
     footer.style.display = 'block';
     if (window.ShopShipping) ShopShipping.update({ cart: _cart, discountPercent: 0, merchandise: subtotal });
   }
@@ -1331,6 +1336,7 @@
         body: JSON.stringify({
           items: _cart.map(i => ({ price_id: i.stripe_price_id, product_id: i.id, name: i.name, price: i.price, qty: i.qty })),
           shop: 'guest',
+          affiliate_code: (document.getElementById('affiliateCode') || {}).value || '',
           country: window.ShopShipping ? ShopShipping.country() : 'CA',
           success_url: window.location.origin + '/guests/shop.html?order=success',
           cancel_url:  window.location.origin + '/guests/shop.html?order=cancelled',
@@ -1387,6 +1393,29 @@
   // ── Init ──────────────────────────────────────────────────
   updateCartCount();
   loadProducts();
+  (function () {
+    const input = document.getElementById('affiliateCode');
+    if (!input) return;
+    async function checkAffiliate() {
+      window._guestAffiliateValid = false;
+      const code = (input.value || '').trim();
+      if (code) {
+        try {
+          const res = await fetch('/.netlify/functions/affiliate-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code })
+          });
+          const data = await res.json();
+          window._guestAffiliateValid = !!data.valid;
+        } catch (e) { window._guestAffiliateValid = false; }
+      }
+      renderCart();
+    }
+    input.addEventListener('change', checkAffiliate);
+    input.addEventListener('blur', checkAffiliate);
+    setTimeout(checkAffiliate, 500);
+  })();
 </script>
 
 </body>

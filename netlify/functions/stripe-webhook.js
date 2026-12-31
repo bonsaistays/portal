@@ -17,6 +17,7 @@ const lib = require('./lib/orders');
 const { confirmPaidBooking } = require('./lib/booking-confirm');
 const { enqueueGuestyPush, triggerGuestyPushBackground } = require('./lib/guesty-push');
 const { createClient } = require('@supabase/supabase-js');
+const affiliateStore = require('./lib/affiliate-store');
 
 const deps = {
   stripe: null,
@@ -87,6 +88,8 @@ exports.handler = async (event) => {
       const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
       await enqueueGuestyPush(sb, booking, property || {});
       await triggerGuestyPushBackground(bookingId);
+      try { await affiliateStore.recordPaidCheckout(sb, session); }
+      catch (e) { console.error('affiliate booking reward:', e.message); }
       return reply(200, { ok: true, booking: true });
     } catch (e) {
       console.error('stripe-webhook booking confirm error:', e.message);
@@ -111,6 +114,8 @@ exports.handler = async (event) => {
       throw new Error('Saving order failed: ' + ins.error.message);
     }
     const order = ins.data;
+    try { await affiliateStore.recordPaidCheckout(sb, session); }
+    catch (e) { console.error('affiliate order reward:', e.message); }
 
     if (items.length) {
       const itemsIns = await sb.from('order_items').insert(items.map((i) => ({ ...i, order_id: order.id })));

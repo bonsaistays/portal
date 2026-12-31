@@ -442,6 +442,14 @@
           <span class="lbl">Extras</span>
           <span class="val green" id="sum-extras">—</span>
         </div>
+        <div class="sidebar-row" id="sum-affiliate-row" style="display:none;">
+          <span class="lbl">Affiliate code</span>
+          <span class="val green" id="sum-affiliate">—</span>
+        </div>
+        <div class="book-field" style="margin:10px 0 4px;">
+          <label class="book-label" for="affiliate-code">Affiliate code (optional)</label>
+          <input class="book-input" id="affiliate-code" data-affiliate-code maxlength="16" placeholder="Optional" />
+        </div>
         <div class="sidebar-row" id="sum-points-row" style="display:none;">
           <span class="lbl"> Points applied</span>
           <span class="val green" id="sum-points">—</span>
@@ -787,7 +795,20 @@ function renderPointsAndTotal() {
 
   if (_priceBreakdown && _priceBreakdown.grand_total > 0) {
     let total = _priceBreakdown.grand_total;
-    if (_pointsToRedeem > 0) total = Math.max(0, total - parseFloat(ptsToValue(_pointsToRedeem, _memberTier)));
+    const pointsOff = _pointsToRedeem > 0 ? parseFloat(ptsToValue(_pointsToRedeem, _memberTier)) : 0;
+    const affiliateOff = window._affiliateValid ? Math.round(total * 10) / 100 : 0;
+    const affiliateRow = document.getElementById('sum-affiliate-row');
+    if (affiliateOff > pointsOff && affiliateOff > 0) {
+      total = Math.max(0, total - affiliateOff);
+      if (affiliateRow) {
+        affiliateRow.style.display = 'flex';
+        document.getElementById('sum-affiliate').textContent = '−$' + affiliateOff.toFixed(2);
+      }
+      ptsRow.style.display = 'none';
+    } else {
+      if (_pointsToRedeem > 0) total = Math.max(0, total - pointsOff);
+      if (affiliateRow) affiliateRow.style.display = 'none';
+    }
 
     // Build breakdown HTML inside the sidebar
     let breakdownHtml = '';
@@ -815,7 +836,10 @@ function renderPointsAndTotal() {
   } else if (_propPrice > 0 && nts > 0) {
     // Fallback: simple calc
     let total = nts * _propPrice;
-    if (_pointsToRedeem > 0) total = Math.max(0, total - parseFloat(ptsToValue(_pointsToRedeem, _memberTier)));
+    const pointsOff = _pointsToRedeem > 0 ? parseFloat(ptsToValue(_pointsToRedeem, _memberTier)) : 0;
+    const affiliateOff = window._affiliateValid ? Math.round(total * 10) / 100 : 0;
+    if (affiliateOff > pointsOff) total = Math.max(0, total - affiliateOff);
+    else if (_pointsToRedeem > 0) total = Math.max(0, total - pointsOff);
     totalEl.textContent = fmt(total);
     totalRow.style.display = 'flex';
   } else {
@@ -1064,6 +1088,7 @@ async function submitBooking() {
         extras:           selectedExtras,
         member_id:        _memberId       || null,
         points_redeemed:  _pointsToRedeem || 0,
+        affiliate_code:   (document.getElementById('affiliate-code') || {}).value || '',
       }),
     });
 
@@ -1227,5 +1252,30 @@ document.getElementById('children-minus').disabled = true;
 </script>
 
   <script src="../assets/nav.js"></script>
+  <script>
+    (function () {
+      var input = document.getElementById('affiliate-code');
+      if (!input) return;
+      async function check() {
+        var code = (input.value || '').trim();
+        window._affiliateValid = false;
+        if (code) {
+          try {
+            var res = await fetch('/.netlify/functions/affiliate-code', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code: code })
+            });
+            var data = await res.json();
+            window._affiliateValid = !!data.valid;
+          } catch (e) { window._affiliateValid = false; }
+        }
+        if (typeof renderPointsAndTotal === 'function') renderPointsAndTotal();
+      }
+      input.addEventListener('change', check);
+      input.addEventListener('blur', check);
+      setTimeout(check, 400);
+    })();
+  </script>
 </body>
 </html>
