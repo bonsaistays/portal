@@ -666,8 +666,8 @@
           <select class="search-field" id="hero-region" style="cursor:pointer;appearance:none;background-image:none;">
             <option value="">Any destination</option>
             <option value="Muskoka">Muskoka / Cottage Country</option>
-            <option value="Collingwood">Collingwood / Wasaga Beach</option>
-            <option value="Toronto">Toronto / GTA</option>
+            <option value="Collingwood">Collingwood / Wasaga Beach — Coming soon</option>
+            <option value="Toronto">Toronto / GTA — Coming soon</option>
           </select>
           <div class="search-sep"></div>
           <div style="display:flex;flex-direction:column;padding:4px 4px 4px 14px;">
@@ -767,8 +767,8 @@
       <div class="filter-chips">
         <div class="chip active" onclick="filterChip(this)">All Regions</div>
         <div class="chip" onclick="filterChip(this)">Muskoka / Cottage Country</div>
-        <div class="chip" onclick="filterChip(this)">Collingwood / Wasaga Beach</div>
-        <div class="chip" onclick="filterChip(this)">Toronto</div>
+        <div class="chip region-soon" onclick="filterChip(this)">Collingwood / Wasaga Beach · Coming soon</div>
+        <div class="chip region-soon" onclick="filterChip(this)">Toronto · Coming soon</div>
       </div>
 
       <div class="property-grid" id="homepagePropertyGrid"></div>
@@ -950,18 +950,20 @@
             <p>Muskoka & surrounding cottage country</p>
           </div>
         </div>
-        <div class="region-card" onclick="window.location='markets/collingwood.html'" style="cursor:pointer;">
+        <div class="region-card region-soon" onclick="window.location='markets/collingwood.html'" style="cursor:pointer;">
           <img src="/guests/region-collingwood.jpeg" alt="Collingwood Wasaga Beach" loading="lazy" />
           <div class="region-card-overlay">
             <h4>Collingwood / Wasaga Beach</h4>
             <p>Collingwood, Wasaga Beach & Georgian Bay</p>
+            <span class="region-soon-tag">Coming soon</span>
           </div>
         </div>
-        <div class="region-card" onclick="window.location='markets/toronto.html'" style="cursor:pointer;">
+        <div class="region-card region-soon" onclick="window.location='markets/toronto.html'" style="cursor:pointer;">
           <img src="/guests/region-toronto.jpeg" alt="Toronto skyline" loading="lazy" />
           <div class="region-card-overlay">
             <h4>Toronto / GTA</h4>
             <p>Downtown, midtown & surrounding areas</p>
+            <span class="region-soon-tag">Coming soon</span>
           </div>
         </div>
       </div>
@@ -1068,8 +1070,8 @@
           <ul>
             <li><a href="properties.html">All Properties</a></li>
             <li><a href="properties.html">Muskoka / Cottage Country</a></li>
-            <li><a href="properties.html">Collingwood / Wasaga Beach</a></li>
-            <li><a href="properties.html">Toronto</a></li>
+            <li><a href="properties.html">Collingwood / Wasaga Beach</a> <span class="region-soon-tag">Coming soon</span></li>
+            <li><a href="properties.html">Toronto</a> <span class="region-soon-tag">Coming soon</span></li>
           </ul>
         </div>
         <div class="footer-col">

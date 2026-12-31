@@ -96,6 +96,17 @@
   status = 404
   force = true
 
+# Owner portal login alias. Visual page only; auth stays on /owner/login.html.
+[[redirects]]
+  from = "/partner-login"
+  to = "/owner/login.html"
+  status = 200
+
+[[redirects]]
+  from = "/partner-login/"
+  to = "/owner/login.html"
+  status = 200
+
 # Decap CMS at /admin is unused: listings now come from Supabase /portal.
 [[redirects]]
   from = "/admin"

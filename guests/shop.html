@@ -839,7 +839,7 @@
 
     const grid = document.getElementById('productGrid');
     if (error) {
-      grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon"></div><p>Unable to load products. Please try again.</p></div>`;
+      grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2L21 8H7"/></svg></div><p>Unable to load products. Please try again.</p></div>`;
       return;
     }
     _allProducts = data || [];
@@ -937,7 +937,7 @@
       if (count) count.textContent = groups.length ? `${groups.length} item${groups.length === 1 ? '' : 's'}` : '';
       grid.className = 'shop-grid';
       if (!groups.length) {
-        grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon"></div><p>No products in this category yet.</p></div>`;
+        grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2L21 8H7"/></svg></div><p>No products in this category yet.</p></div>`;
         return;
       }
       grid.innerHTML = groups.map((g, i) => groupCardHTML(g, i)).join('');
@@ -955,7 +955,7 @@
       (catGroups['Other'] = catGroups['Other'] || []).push(g);
     });
     if (!Object.keys(catGroups).length) {
-      grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon"></div><p>No products yet.</p></div>`;
+      grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2L21 8H7"/></svg></div><p>No products yet.</p></div>`;
       return;
     }
     grid.innerHTML = Object.entries(catGroups).map(([cat, gs]) => `
@@ -1232,7 +1232,7 @@
     const container = document.getElementById('cartItems');
     const footer    = document.getElementById('cartFooter');
     if (_cart.length === 0) {
-      container.innerHTML = `<div class="cart-empty-msg"><div class="ce-icon"></div><p>Your cart is empty.<br><a href="#" style="color:var(--green-deep);" onclick="closeCart()">Keep shopping</a></p></div>`;
+      container.innerHTML = `<div class="cart-empty-msg"><div class="ce-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2L21 8H7"/></svg></div><p>Your cart is empty.<br><a href="#" style="color:var(--green-deep);" onclick="closeCart()">Keep shopping</a></p></div>`;
       footer.style.display = 'none';
       return;
     }

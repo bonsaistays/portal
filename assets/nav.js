@@ -17,15 +17,8 @@
     { href: '/partners/about.html', label: 'About', match: [/^\/partners\/about/] },
     { href: '/partners/shop.html', label: 'Shop', match: [/^\/partners\/shop/] },
     { href: '/partners/quote.html', label: 'Get a Quote', match: [/^\/partners\/quote/] },
-    { href: '/contact.html', label: 'Contact', match: [/^\/contact/] },
+    { href: '/contact.html?side=partner', label: 'Contact', match: [/^\/contact/] },
     { href: '/partners/referral.html', label: 'Refer & Earn', match: [/^\/partners\/referral/] }
-  ];
-
-  var COMPANY_TABS = [
-    { href: '/guests/index.html', label: 'For Guests', match: [/^\/guests(\/|$)/] },
-    { href: '/partners/index.html', label: 'For Partners', match: [/^\/partners(\/|$)/] },
-    { href: '/guests/about.html', label: 'About', match: [/^\/guests\/about/, /^\/careers/] },
-    { href: '/contact.html', label: 'Contact', match: [/^\/contact/, /^\/book-a-call/] }
   ];
 
   function pathNow() {
@@ -43,72 +36,104 @@
     return /\/(guests|partners)\/shop(\.html)?$/.test(pathNow());
   }
 
+  function requestedSide() {
+    var side = '';
+    try { side = new URLSearchParams(location.search).get('side') || ''; } catch (e) { side = ''; }
+    side = side.toLowerCase();
+    if (side === 'partner' || side === 'partners') return 'partner';
+    if (side === 'guest' || side === 'guests') return 'guest';
+    return '';
+  }
+
   function sectionNow() {
     var p = pathNow();
     if (p === '/' || p === '/index.html' || p === '/index') return 'home';
     if (/^\/partners(\/|$)/.test(p)) return 'partner';
     if (/^\/guests(\/|$)/.test(p)) return 'guest';
-    return 'company';
+    // Shared pages such as contact, careers, book-a-call, and 404 follow ?side=,
+    // otherwise the guest header.
+    return requestedSide() || 'guest';
   }
 
   function tabsFor(section) {
     if (section === 'partner') return PARTNER_TABS;
-    if (section === 'guest') return GUEST_TABS;
-    return COMPANY_TABS;
+    return GUEST_TABS;
+  }
+
+  function shopMoreLabels(section) {
+    if (!isShopPage()) return [];
+    return section === 'partner' ? ['Refer & Earn'] : ['Bon Voyage', 'Refer a Friend'];
+  }
+
+  function tabLink(tab) {
+    var current = isCurrent(tab) ? ' aria-current="page"' : '';
+    return '<a href="' + tab.href + '"' + current + '>' + tab.label + '</a>';
+  }
+
+  function cartButtonHTML() {
+    return (
+      '<button class="cart-btn cart-btn-icon" type="button" onclick="openCart()" aria-label="Open cart">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>' +
+        '<span class="cart-count hidden" id="navCartCount">0</span>' +
+      '</button>'
+    );
   }
 
   function ctaHTML(section) {
-    var cart = isShopPage()
-      ? '<button class="cart-btn" type="button" onclick="openCart()">Cart <span class="cart-count hidden" id="navCartCount">0</span></button>'
-      : '';
+    var cart = isShopPage() ? cartButtonHTML() : '';
 
     if (section === 'partner') {
       return (
         '<div class="nav-cta">' +
-          cart +
           '<div class="nav-login">' +
             '<button type="button" class="btn btn-outline nav-login-toggle" aria-expanded="false" aria-haspopup="true">Log In</button>' +
             '<div class="nav-login-menu" aria-label="Log in options">' +
-              '<a href="https://housekeeping-hub.vercel.app/login" target="_blank" rel="noopener noreferrer">Housekeeping &amp; Ops Portal<span>Cleaning schedules, turnover photos &amp; tasks</span></a>' +
-              '<a href="/owner/login.html">Owner Portal<span>Property details, calendar &amp; stays</span></a>' +
+              '<a class="login-photo-card login-photo-hk" href="https://housekeeping-hub.vercel.app/login" target="_blank" rel="noopener noreferrer">Housekeeping &amp; Ops Portal<span>Cleaning schedules, turnover photos &amp; tasks</span></a>' +
+              '<a class="login-photo-card login-photo-owner" href="/owner/login.html">Owner Portal<span>Property details, calendar &amp; stays</span></a>' +
             '</div>' +
           '</div>' +
           '<a href="/guests/index.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">For Guests</a>' +
           '<a href="/partners/quote.html" class="btn btn-gold" style="padding:10px 18px;font-size:0.82rem;">Get Started</a>' +
-        '</div>'
-      );
-    }
-
-    if (section === 'guest') {
-      return (
-        '<div class="nav-cta">' +
           cart +
-          '<a href="/app/" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem;">Member Login</a>' +
-          '<a href="/partners/index.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">For Partners</a>' +
         '</div>'
       );
     }
 
     return (
       '<div class="nav-cta">' +
-        '<a href="/guests/properties.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">Browse Stays</a>' +
-        '<a href="/partners/index.html" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem;">Partner with Us</a>' +
+        '<a href="/app/" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem;">Member Login</a>' +
+        '<a href="/partners/index.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">For Partners</a>' +
+        cart +
       '</div>'
     );
   }
 
   function headerHTML() {
     var section = sectionNow();
-    var links = tabsFor(section).map(function (tab) {
-      var current = isCurrent(tab) ? ' aria-current="page"' : '';
-      return '<li><a href="' + tab.href + '"' + current + '>' + tab.label + '</a></li>';
+    var moreLabels = shopMoreLabels(section);
+    var primary = [];
+    var more = [];
+    tabsFor(section).forEach(function (tab) {
+      if (moreLabels.indexOf(tab.label) !== -1) more.push(tab);
+      else primary.push(tab);
+    });
+    var links = primary.map(function (tab) {
+      return '<li>' + tabLink(tab) + '</li>';
     }).join('');
+    if (more.length) {
+      var moreCurrent = more.some(isCurrent) ? ' aria-current="page"' : '';
+      links +=
+        '<li class="nav-more">' +
+          '<button type="button" class="nav-more-toggle" aria-expanded="false" aria-haspopup="true"' + moreCurrent + '>More</button>' +
+          '<div class="nav-more-menu" aria-label="More pages">' +
+            more.map(tabLink).join('') +
+          '</div>' +
+        '</li>';
+    }
 
     var badge = section === 'partner'
       ? '<span class="nav-badge partner">Partners</span>'
-      : section === 'guest'
-        ? '<span class="nav-badge guest">Guests</span>'
-        : '';
+      : '<span class="nav-badge guest">Guests</span>';
 
     return (
       '<div class="nav-inner">' +
@@ -148,6 +173,7 @@
     nav.id = nav.id || 'mainNav';
     nav.setAttribute('aria-label', 'Primary');
     nav.innerHTML = headerHTML();
+    if (isShopPage()) document.body.classList.add('shop-page');
   }
 
   if (document.body) ensureHeader();
@@ -299,6 +325,33 @@
   });
 
   // Arrow keys move between the two options while the menu is open.
+  document.addEventListener('click', function (e) {
+    var toggle = e.target.closest && e.target.closest('.nav-more-toggle');
+    var more = document.querySelector('.nav-more');
+    if (!more) return;
+    if (toggle) {
+      var open = !more.classList.contains('open');
+      more.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      e.stopPropagation();
+      return;
+    }
+    if (!(e.target.closest && e.target.closest('.nav-more-menu'))) {
+      more.classList.remove('open');
+      var btn = more.querySelector('.nav-more-toggle');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var more = document.querySelector('.nav-more.open');
+    if (!more) return;
+    more.classList.remove('open');
+    var btn = more.querySelector('.nav-more-toggle');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
+
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     var login = e.target.closest && e.target.closest('.nav-login');

@@ -421,6 +421,18 @@ img { max-width: 100%; display: block; }
     color: var(--charcoal) !important;
     font-weight: 500;
   }
+  .nav.nav-open .nav-more-toggle { display: none; }
+  .nav.nav-open .nav-more-menu {
+    display: flex;
+    flex-direction: column;
+    position: static;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .nav.nav-open .nav-more-menu a { padding: 15px 0; }
   /* CTA buttons appended inside dropdown by nav.js */
   .nav-mobile-cta {
     display: flex;
@@ -470,6 +482,33 @@ img { max-width: 100%; display: block; }
   text-decoration: none;
   white-space: nowrap;
 }
+.nav-login-menu a.login-photo-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 92px;
+  margin-bottom: 6px;
+  padding: 14px 14px 12px;
+  color: #F7F4EE !important;
+  background-size: cover;
+  background-position: center;
+  white-space: normal;
+}
+.nav-login-menu a.login-photo-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(44,33,24,0.78), rgba(44,33,24,0.46));
+}
+.nav-login-menu a.login-photo-card span,
+.nav-login-menu a.login-photo-card { position: relative; z-index: 1; }
+.nav-login-menu a.login-photo-card span { color: rgba(247,244,238,0.86); }
+.nav-login-menu a.login-photo-hk { background-image: url('/PhotosLogos/muskoka.jpg'); }
+.nav-login-menu a.login-photo-owner { background-image: url('/assets/photos/goldenwood-exterior.jpg'); }
+.nav-login-menu a.login-photo-card:hover,
+.nav-login-menu a.login-photo-card:focus-visible {
+  color: #F7F4EE !important;
+  background-color: transparent;
+}
 .nav-login-menu a span {
   display: block;
   margin-top: 2px;
@@ -496,8 +535,113 @@ img { max-width: 100%; display: block; }
   }
 }
 /* Keep header labels and buttons on one line now that the partner nav has a Log In button */
-.nav-links > li > a, .nav-cta .btn, .nav-login-toggle { white-space: nowrap; }
+.nav-links > li > a, .nav-cta .btn, .nav-login-toggle, .nav-more-toggle { white-space: nowrap; }
 .nav-links, .nav-cta, .nav-logo { flex-shrink: 0; }
+
+/* Shop header: compact cart at the far right, secondary tabs in More */
+.nav .cart-btn.cart-btn-icon {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green-deep);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nav .cart-btn.cart-btn-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav .cart-btn.cart-btn-icon .cart-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--charcoal);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+.nav .cart-btn.cart-btn-icon .cart-count.hidden { display: none; }
+.nav-more { position: relative; }
+.nav-more-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+}
+.nav-links .nav-more-toggle { color: rgba(255,255,255,0.88); }
+.nav.scrolled .nav-more-toggle,
+.nav.nav-on-light .nav-more-toggle { color: var(--gray-mid); }
+.nav-more-toggle[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.nav-more-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  min-width: 180px;
+  padding: 8px;
+  background: var(--white);
+  border: 1px solid var(--gray-pale);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  z-index: 120;
+}
+.nav-more.open .nav-more-menu { display: flex; flex-direction: column; gap: 2px; }
+.nav-more-menu a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--charcoal) !important;
+  text-decoration: none;
+}
+.nav-more-menu a:hover { background: var(--cream); }
+.region-soon { opacity: 0.62; }
+.region-soon-tag {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+}
+.footer .region-soon-tag { margin-top: 0; margin-left: 6px; color: var(--footer-muted); }
+@media (max-width: 1280px) and (min-width: 769px) {
+  body.shop-page .nav-inner { padding-left: 12px; padding-right: 12px; max-width: none; }
+  body.shop-page .nav-links { gap: 11px; }
+  body.shop-page .nav-links a,
+  body.shop-page .nav-more-toggle { font-size: 0.76rem; }
+  body.shop-page .nav-cta { gap: 6px; }
+  body.shop-page .nav-cta .btn,
+  body.shop-page .nav-login-toggle { padding: 7px 9px; font-size: 0.72rem; }
+  body.shop-page .nav-logo img { height: 52px !important; margin: -6px 0; }
+  body.shop-page .nav-badge { display: none; }
+}
 /* Mobile menu: the open-menu link colour was overriding primary CTA text (dark on dark green) */
 @media (max-width: 768px) {
   .nav.nav-open .nav-links .nav-mobile-cta a.btn-primary { color: var(--white) !important; }
@@ -578,3 +722,119 @@ img { max-width: 100%; display: block; }
 .benefit-check:empty {
   display: none;
 }
+
+/* Line icons restored after emoji removal */
+.line-icon,
+.value-icon:has(svg),
+.service-icon:has(svg),
+.service-feature-icon:has(svg),
+.why-point-icon:has(svg),
+.contact-perk-icon:has(svg),
+.perk-icon:has(svg),
+.role-icon:has(svg),
+.benefit-icon:has(svg),
+.trust-card-icon:has(svg),
+.region-emoji:has(svg),
+.step-icon:has(svg),
+.earn-icon:has(svg),
+.reward-icon:has(svg),
+.standard-pillar-icon:has(svg),
+.info-card-icon:has(svg),
+.house-rule-icon:has(svg),
+.contact-method-icon:has(svg),
+.partner-type-icon:has(svg),
+.booking-perk-icon:has(svg),
+.pitch-perk-icon:has(svg),
+.who-icon:has(svg),
+.payout-icon:has(svg),
+.owner-perk-icon:has(svg),
+.reward-tier-icon:has(svg),
+.access-banner-icon:has(svg),
+.app-feature-icon:has(svg),
+.app-screen-icon:has(svg),
+.form-card-icon:has(svg),
+.inquiry-type-icon:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green-sage);
+}
+.line-icon svg,
+.value-icon svg,
+.service-icon svg,
+.service-feature-icon svg,
+.why-point-icon svg,
+.contact-perk-icon svg,
+.perk-icon svg,
+.role-icon svg,
+.benefit-icon svg,
+.trust-card-icon svg,
+.region-emoji svg,
+.step-icon svg,
+.earn-icon svg,
+.reward-icon svg,
+.standard-pillar-icon svg,
+.info-card-icon svg,
+.house-rule-icon svg,
+.contact-method-icon svg,
+.partner-type-icon svg,
+.booking-perk-icon svg,
+.pitch-perk-icon svg,
+.who-icon svg,
+.payout-icon svg,
+.owner-perk-icon svg,
+.reward-tier-icon svg,
+.access-banner-icon svg,
+.app-feature-icon svg,
+.app-screen-icon svg,
+.form-card-icon svg,
+.inquiry-type-icon svg,
+.linen-item svg,
+.btn-app-icon svg {
+  width: 30px;
+  height: 30px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.value-icon:has(svg),
+.perk-icon:has(svg),
+.role-icon:has(svg),
+.benefit-icon:has(svg),
+.trust-card-icon:has(svg),
+.region-emoji:has(svg),
+.step-icon:has(svg),
+.earn-icon:has(svg),
+.reward-icon:has(svg),
+.standard-pillar-icon:has(svg),
+.info-card-icon:has(svg),
+.partner-type-icon:has(svg),
+.who-icon:has(svg),
+.payout-icon:has(svg),
+.reward-tier-icon:has(svg),
+.access-banner-icon:has(svg),
+.app-screen-icon:has(svg),
+.form-card-icon:has(svg),
+.inquiry-type-icon:has(svg),
+.booking-perk-icon:has(svg) {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--green-tint);
+  margin-bottom: 14px;
+}
+.region-emoji:has(svg),
+.house-rule-icon:has(svg),
+.owner-perk-icon:has(svg),
+.booking-perk-icon:has(svg) {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--green-tint);
+  margin-bottom: 0;
+}
+.trust-card-icon:has(svg) { margin-left: auto; margin-right: auto; }
+.service-card.featured .service-icon { color: var(--gold-light); }
