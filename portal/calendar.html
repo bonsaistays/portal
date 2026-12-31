@@ -877,7 +877,7 @@ async function syncFromGuestyNow() {
       body: JSON.stringify({ action: 'sync_now' }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.status);
+    if (!res.ok) throw new Error(data.summary || data.error || 'Guesty sync failed');
     const webhook = data.webhook || {};
     let webhookLabel = 'webhook unchanged';
     if (webhook.skipped) webhookLabel = 'webhook skipped on this deploy';
@@ -885,14 +885,17 @@ async function syncFromGuestyNow() {
     else if (webhook.created) webhookLabel = 'webhook registered';
     else if (webhook.updated) webhookLabel = 'webhook events updated';
     else if (webhook.existed) webhookLabel = 'webhook already registered';
-    out.style.color = webhook.error ? 'var(--a-red)' : 'var(--a-sage)';
-    out.textContent = `${data.listings_synced || 0} listing(s) synced · ${data.dates_updated || 0} date(s) updated · ${webhookLabel}`;
-    showToast(webhook.error ? 'Sync finished, webhook needs attention' : 'Guesty sync complete', Boolean(webhook.error));
+    const summary = data.summary
+      || `${data.listings_synced || 0} homes synced`;
+    const failed = Array.isArray(data.failures) && data.failures.length > 0;
+    out.style.color = (webhook.error || failed) ? 'var(--a-red)' : 'var(--a-sage)';
+    out.textContent = `${summary} · ${data.dates_updated || 0} date(s) updated · ${webhookLabel}`;
+    showToast(failed || webhook.error ? summary : 'Guesty sync complete', Boolean(failed || webhook.error));
     await loadMonth();
   } catch (e) {
     out.style.color = 'var(--a-red)';
     out.textContent = e.message || 'Guesty sync failed';
-    showToast('Guesty sync failed', true);
+    showToast(e.message || 'Guesty sync failed', true);
   } finally {
     btn.disabled = false;
     btn.textContent = 'Sync from Guesty now';

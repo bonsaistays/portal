@@ -61,4 +61,4 @@ The older laptop script remains available as a dry-run helper, but go-live does 
 
 ## Daily safety re-sync
 
-Scheduled function `guesty-price-sync` runs once a day (`0 7 * * *` UTC), ensures the calendar webhook exists, and re-pulls every linked listing.
+Scheduled function `guesty-price-sync` runs once a day (`0 7 * * *` UTC), ensures the calendar webhook exists, and re-pulls every linked listing. Archived and inactive properties are skipped. A failure on one listing does not stop the others; the admin sync returns HTTP 200 with a per-listing result and a partial-failure list.

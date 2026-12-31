@@ -60,7 +60,10 @@ exports.handler = async (event) => {
     const { webhook, sync } = await runGoLiveSync();
     console.log('guesty price sync now', {
       linked: sync.linked,
+      listings_synced: sync.listings_synced,
       upserted: sync.upserted,
+      skipped: (sync.skipped || []).length,
+      failures: (sync.failures || []).length,
       unmatched: sync.unmatched.length,
       webhook_created: Boolean(webhook.created),
       webhook_existed: Boolean(webhook.existed),
@@ -73,10 +76,15 @@ exports.handler = async (event) => {
       headers,
       body: JSON.stringify({
         ok: true,
+        partial: Boolean(sync.partial),
         linked: sync.linked,
-        listings_synced: sync.linked,
-        dates_updated: sync.upserted,
+        listings_synced: sync.listings_synced,
+        dates_updated: sync.dates_updated,
         upserted: sync.upserted,
+        skipped: sync.skipped,
+        failures: sync.failures,
+        listings: sync.listings,
+        summary: sync.summary,
         unmatched: sync.unmatched,
         auto_matched: sync.auto_matched,
         webhook: publicWebhookStatus(webhook),

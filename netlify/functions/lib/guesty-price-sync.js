@@ -74,9 +74,42 @@ async function fetchAllListings({ persistToken } = {}) {
 async function loadProperties(sb) {
   const { data, error } = await sb
     .from('properties')
-    .select('id, name, address, city, guesty_listing_id, active, markup_percent, price');
-  if (error) throw new Error('Could not load properties');
+    .select('id, name, address, city, guesty_listing_id, active, archived_at, markup_percent, price');
+  if (error) {
+    const fallback = await sb
+      .from('properties')
+      .select('id, name, address, city, guesty_listing_id, active, markup_percent, price');
+    if (fallback.error) throw new Error('Could not load properties');
+    return fallback.data || [];
+  }
   return data || [];
+}
+
+function skipReason(property) {
+  if (property?.archived_at) return 'archived';
+  if (property?.active === false) return 'inactive';
+  return null;
+}
+
+function listingErrorInfo(err) {
+  const status = Number(err?.status) || null;
+  if (status === 429) return { error: 'rate_limited', http_status: 429 };
+  if (status === 401 || status === 403) return { error: 'guesty_auth_failed', http_status: status };
+  if (status === 404) return { error: 'listing_not_found', http_status: 404 };
+  if (status) return { error: 'listing_request_failed', http_status: status };
+  return { error: 'listing_sync_failed', http_status: null };
+}
+
+function buildSyncSummary({ synced, skipped, failures }) {
+  const syncedCount = (synced || []).length;
+  const parts = [`${syncedCount} home${syncedCount === 1 ? '' : 's'} synced`];
+  for (const row of skipped || []) {
+    parts.push(`${row.name || 'Property'} skipped (${row.reason})`);
+  }
+  for (const row of failures || []) {
+    parts.push(`${row.name || 'Property'} failed`);
+  }
+  return parts.join(', ');
 }
 
 async function loadOverrides(sb, propertyId, startDate, endDate) {
@@ -241,27 +274,79 @@ async function runGuestyPriceSync(opts) {
   }
 
   const listings = [];
+  const synced = [];
+  const skipped = [];
+  const failures = [];
+
   for (const property of linked) {
-    const result = await syncListingPrices(sb, property, {
-      dryRun,
-      persistToken,
-      startDate: opts?.startDate,
-      endDate: opts?.endDate,
-      now: opts?.now,
-      fetchCalendar: opts?.fetchCalendar,
-    });
-    listings.push(result);
+    const reason = skipReason(property);
+    if (reason) {
+      const row = {
+        property_id: property.id,
+        name: property.name || '',
+        listing_id: property.guesty_listing_id,
+        status: 'skipped',
+        reason,
+        upserted: 0,
+      };
+      listings.push(row);
+      skipped.push(row);
+      continue;
+    }
+
+    try {
+      const result = await syncListingPrices(sb, property, {
+        dryRun,
+        persistToken,
+        startDate: opts?.startDate,
+        endDate: opts?.endDate,
+        now: opts?.now,
+        fetchCalendar: opts?.fetchCalendar,
+      });
+      const row = {
+        ...result,
+        name: property.name || '',
+        status: 'synced',
+      };
+      listings.push(row);
+      synced.push(row);
+    } catch (err) {
+      const info = listingErrorInfo(err);
+      const row = {
+        property_id: property.id,
+        name: property.name || '',
+        listing_id: property.guesty_listing_id,
+        status: 'failed',
+        upserted: 0,
+        ...info,
+      };
+      listings.push(row);
+      failures.push(row);
+      console.error('guesty price sync listing failed', {
+        property_id: property.id,
+        http_status: info.http_status,
+        error: info.error,
+      });
+    }
     await sleep(50);
   }
 
+  const upserted = synced.reduce((sum, row) => sum + (row.upserted || 0), 0);
   return {
     dry_run: dryRun,
     properties: properties.length,
     linked: linked.length,
+    listings_synced: synced.length,
+    dates_updated: upserted,
     auto_matched: autoMatched,
     unmatched: unmatchedReport(matches),
     listings,
-    upserted: listings.reduce((sum, row) => sum + (row.upserted || 0), 0),
+    synced,
+    skipped,
+    failures,
+    partial: failures.length > 0,
+    summary: buildSyncSummary({ synced, skipped, failures }),
+    upserted,
   };
 }
 
@@ -273,4 +358,7 @@ module.exports = {
   upsertRows,
   syncListingPrices,
   runGuestyPriceSync,
+  skipReason,
+  listingErrorInfo,
+  buildSyncSummary,
 };

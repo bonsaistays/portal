@@ -1,7 +1,12 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { planPriceUpsert } = require('../netlify/functions/lib/guesty-price');
-const { syncListingPrices } = require('../netlify/functions/lib/guesty-price-sync');
+const {
+  syncListingPrices,
+  runGuestyPriceSync,
+  skipReason,
+  buildSyncSummary,
+} = require('../netlify/functions/lib/guesty-price-sync');
 
 function fakeSupabase(initialRows) {
   const rows = initialRows.map((row) => ({ ...row }));
@@ -118,5 +123,97 @@ describe('guesty price sync upsert', () => {
     });
     assert.equal(again.upserted, 0);
     assert.equal(again.unchanged, 2);
+  });
+});
+
+function fakeSyncSupabase(properties) {
+  const rows = [];
+  return {
+    rows,
+    from(table) {
+      const state = { filters: {} };
+      const api = {
+        select() { return api; },
+        eq(col, val) { state.filters[col] = val; return api; },
+        gte(col, val) { state.filters[`${col}_gte`] = val; return api; },
+        lte(col, val) { state.filters[`${col}_lte`] = val; return api; },
+        is() { return api; },
+        update() { return api; },
+        then(resolve) {
+          if (table === 'properties') {
+            return Promise.resolve({ data: properties, error: null }).then(resolve);
+          }
+          const data = rows.filter((row) => {
+            if (state.filters.property_id && row.property_id !== state.filters.property_id) return false;
+            if (state.filters.date_gte && row.date < state.filters.date_gte) return false;
+            if (state.filters.date_lte && row.date > state.filters.date_lte) return false;
+            return true;
+          });
+          return Promise.resolve({ data, error: null }).then(resolve);
+        },
+        upsert(chunk) {
+          for (const next of chunk) {
+            const idx = rows.findIndex((row) => row.property_id === next.property_id && row.date === next.date);
+            if (idx >= 0) rows[idx] = { ...rows[idx], ...next };
+            else rows.push({ ...next });
+          }
+          return Promise.resolve({ error: null });
+        },
+      };
+      return api;
+    },
+  };
+}
+
+describe('guesty price sync isolation', () => {
+  it('skips archived and inactive properties', () => {
+    assert.equal(skipReason({ archived_at: '2026-12-31T04:41:49Z', active: false }), 'archived');
+    assert.equal(skipReason({ active: false }), 'inactive');
+    assert.equal(skipReason({ active: true }), null);
+    assert.equal(
+      buildSyncSummary({
+        synced: [{}, {}, {}],
+        skipped: [{ name: 'Serendipity', reason: 'archived' }],
+        failures: [],
+      }),
+      '3 homes synced, Serendipity skipped (archived)',
+    );
+  });
+
+  it('continues after one listing fails and returns partial results', async () => {
+    const sb = fakeSyncSupabase([
+      { id: 'p1', name: 'Amelia', guesty_listing_id: 'list_1', active: true, archived_at: null },
+      { id: 'p2', name: 'Serendipity', guesty_listing_id: 'list_bad', active: false, archived_at: '2026-12-31T04:41:49Z' },
+      { id: 'p3', name: 'Goldenwood', guesty_listing_id: 'list_fail', active: true, archived_at: null },
+    ]);
+    const fetched = [];
+    const result = await runGuestyPriceSync({
+      sb,
+      autoMatch: false,
+      startDate: '2026-08-01',
+      endDate: '2026-08-01',
+      now: new Date('2026-08-01T12:00:00.000Z'),
+      fetchCalendar: async (listingId) => {
+        fetched.push(listingId);
+        if (listingId === 'list_fail') {
+          const err = new Error('Guesty Open API GET failed (404)');
+          err.status = 404;
+          throw err;
+        }
+        return { data: { days: [{ date: '2026-08-01', price: 400 }] } };
+      },
+    });
+
+    assert.deepEqual(fetched, ['list_1', 'list_fail']);
+    assert.equal(result.listings_synced, 1);
+    assert.equal(result.skipped.length, 1);
+    assert.equal(result.skipped[0].reason, 'archived');
+    assert.equal(result.failures.length, 1);
+    assert.equal(result.failures[0].http_status, 404);
+    assert.equal(result.partial, true);
+    assert.equal(result.upserted, 1);
+    assert.match(result.summary, /1 home synced/);
+    assert.match(result.summary, /Serendipity skipped \(archived\)/);
+    assert.match(result.summary, /Goldenwood failed/);
   });
 });
