@@ -13,6 +13,7 @@
  */
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { guestNightlyPriceForDate } = require('./lib/guesty-price');
 
 const REDEEM_RATE = { Classic: 100, Black: 100, Gold: 90, Platinum: 75 };
 
@@ -58,10 +59,17 @@ exports.handler = async (event) => {
   try {
     // 1. Look up property
     const propRes = await fetch(
-      `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(property_id)}&select=id,name,price,markup_percent&limit=1`,
+      `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(property_id)}&select=id,name,price,markup_percent,discount_type,discount_value&limit=1`,
       { headers: sbHeaders }
     );
-    const props = await propRes.json();
+    let props = await propRes.json();
+    if (!Array.isArray(props) || props.length === 0) {
+      const fallbackRes = await fetch(
+        `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(property_id)}&select=id,name,price,markup_percent&limit=1`,
+        { headers: sbHeaders }
+      );
+      props = await fallbackRes.json();
+    }
     if (!Array.isArray(props) || props.length === 0)
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Property not found' }) };
 
@@ -79,18 +87,20 @@ exports.handler = async (event) => {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Check-out must be after check-in' }) };
 
     // 3. Load per-date overrides and active fees
-    const [overridesRes, feesRes] = await Promise.all([
+    const [overridesRes, feesRes, discountRes] = await Promise.all([
       fetch(`${SB_URL}/rest/v1/property_calendar_overrides?property_id=eq.${property_id}&date=gte.${check_in}&date=lt.${check_out}&select=date,is_blocked,custom_price`, { headers: sbHeaders }),
       fetch(`${SB_URL}/rest/v1/property_fees?property_id=eq.${property_id}&is_active=eq.true&select=name,amount,fee_type`, { headers: sbHeaders }),
+      fetch(`${SB_URL}/rest/v1/property_discount_ranges?property_id=eq.${property_id}&start_date=lte.${check_out}&end_date=gte.${check_in}&select=start_date,end_date,discount_type,discount_value,updated_at,created_at`, { headers: sbHeaders }),
     ]);
     const overrideRows = await overridesRes.json();
     const feeRows      = await feesRes.json();
+    const discountRows = await discountRes.json();
+    const discountRanges = Array.isArray(discountRows) ? discountRows : [];
 
     const overrideMap = {};
     (Array.isArray(overrideRows) ? overrideRows : []).forEach(o => { overrideMap[o.date] = o; });
 
     // 4. Calculate nightly total with markup and per-date custom prices
-    const markupMult = 1 + ((property.markup_percent || 0) / 100);
     const startDate  = new Date(check_in + 'T12:00:00');
     let nightlyTotal = 0;
 
@@ -101,8 +111,14 @@ exports.handler = async (event) => {
       const ov = overrideMap[dateStr];
       if (ov?.is_blocked)
         return { statusCode: 400, headers, body: JSON.stringify({ error: `The date ${dateStr} is not available. Please choose different dates.` }) };
-      const rate = (ov?.custom_price != null) ? ov.custom_price : property.price;
-      nightlyTotal += Math.round(rate * markupMult * 100) / 100;
+      nightlyTotal += guestNightlyPriceForDate({
+        customPrice: ov?.custom_price,
+        propertyPrice: property.price,
+        markupPercent: property.markup_percent,
+        date: dateStr,
+        propertyDiscount: { type: property.discount_type, value: property.discount_value },
+        ranges: discountRanges,
+      });
     }
 
     // 5. Add fees

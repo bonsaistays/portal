@@ -56,6 +56,44 @@ describe('guesty price mapping and markup', () => {
     assert.equal(guestNightlyPrice(1000, 13), 1130);
   });
 
+  it('applies percent and flat discounts before markup and floors at zero', () => {
+    const { guestNightlyPriceForDate, applyDiscount, resolveDiscountForDate } = require('../netlify/functions/lib/guesty-price');
+    assert.equal(applyDiscount(400, { type: 'percent', value: 10 }), 360);
+    assert.equal(applyDiscount(400, { type: 'flat', value: 50 }), 350);
+    assert.equal(applyDiscount(40, { type: 'flat', value: 75 }), 0);
+    assert.equal(guestNightlyPrice(400, 10, { type: 'percent', value: 10 }), 396);
+    assert.equal(guestNightlyPrice(400, 10, { type: 'flat', value: 50 }), 385);
+    assert.equal(guestNightlyPrice(40, 10, { type: 'flat', value: 75 }), 0);
+
+    const ranges = [{
+      start_date: '2026-08-10',
+      end_date: '2026-08-12',
+      discount_type: 'flat',
+      discount_value: 80,
+      updated_at: '2026-08-01T00:00:00Z',
+    }];
+    assert.deepEqual(
+      resolveDiscountForDate('2026-08-11', { type: 'percent', value: 5 }, ranges),
+      { type: 'flat', value: 80 },
+    );
+    assert.equal(guestNightlyPriceForDate({
+      customPrice: 400,
+      propertyPrice: 300,
+      markupPercent: 10,
+      date: '2026-08-11',
+      propertyDiscount: { type: 'percent', value: 5 },
+      ranges,
+    }), 352);
+    assert.equal(guestNightlyPriceForDate({
+      customPrice: null,
+      propertyPrice: 400,
+      markupPercent: 10,
+      date: '2026-08-01',
+      propertyDiscount: { type: 'percent', value: 5 },
+      ranges,
+    }), 418);
+  });
+
   it('parses v2 and legacy calendar webhook payloads', () => {
     const v2 = parseCalendarWebhook({
       listingId: 'list_1',
