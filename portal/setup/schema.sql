@@ -9,6 +9,7 @@
 -- supabase/migrations/20261229010000_members_messages_purchases_lockdown.sql
 -- supabase/migrations/20261229220000_guesty_reservation_sync.sql
 -- supabase/migrations/20261231010000_guesty_calendar_price_sync.sql
+-- supabase/migrations/20261231053000_properties_archived_at.sql
 -- so public reads, admin RLS, and portal-uploads writes are locked down.
 -- ============================================================
 
@@ -31,6 +32,7 @@ create table properties (
   house_rules           text,
   thumbnail_url         text,
   active                boolean default true,
+  archived_at           timestamptz,
   created_at            timestamptz default now()
 );
 
