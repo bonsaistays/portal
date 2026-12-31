@@ -569,6 +569,12 @@ img { max-width: 100%; display: block; }
 .contact-method-icon:empty,
 .partner-type-icon:empty,
 .biz-empty-icon:empty,
-.amenity-item span:first-child:empty {
+.amenity-item span:first-child:empty,
+.standard-pillar-icon:empty,
+.btn-app-icon:empty,
+.app-feature-icon:empty,
+.m-icon:empty,
+.perk-check:empty,
+.benefit-check:empty {
   display: none;
 }

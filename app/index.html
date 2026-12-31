@@ -503,7 +503,9 @@
     .loyalty-card {
       width: 100%; max-width: 380px;
       aspect-ratio: 1.586;
-      background: #0A0A0A;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 38%),
+        linear-gradient(145deg, #111111 0%, #1a1a1a 100%);
       border-radius: 18px;
       padding: 22px 24px;
       position: relative; overflow: hidden;
@@ -553,9 +555,30 @@
       font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
       padding: 3px 9px; border-radius: 20px;
     }
-    .card-tier-Classic { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
-    .card-tier-Silver  { background: rgba(192,192,192,0.2); color: #E0E0E0; }
-    .card-tier-Gold    { background: rgba(201,168,108,0.2); color: var(--gold); }
+    .card-tier-Classic,
+    .card-tier-Black { background: rgba(255,255,255,0.12); color: #F6F0E6; }
+    .card-tier-Silver,
+    .card-tier-Platinum { background: rgba(26,26,26,0.12); color: #1a1a1a; }
+    .card-tier-Gold { background: rgba(90,62,0,0.14); color: #3F2E22; }
+    .loyalty-card.loyalty-card-Gold {
+      background: linear-gradient(145deg, #F6E7B8 0%, #E4C98A 48%, #C4A05A 100%);
+      box-shadow: 0 20px 60px rgba(63,46,34,0.28);
+    }
+    .loyalty-card.loyalty-card-Gold .card-logo { filter: none; }
+    .loyalty-card.loyalty-card-Gold .card-program-name,
+    .loyalty-card.loyalty-card-Gold .card-member-name { color: #3F2E22; }
+    .loyalty-card.loyalty-card-Gold .card-since { color: #5A3E00; }
+    .loyalty-card.loyalty-card-Platinum {
+      background: linear-gradient(145deg, #e5e4e2 0%, #cfcfcd 46%, #b8b8b8 100%);
+      box-shadow: 0 20px 60px rgba(40,40,40,0.28);
+    }
+    .loyalty-card.loyalty-card-Platinum .card-logo { filter: none; }
+    .loyalty-card.loyalty-card-Platinum .card-program-name,
+    .loyalty-card.loyalty-card-Platinum .card-member-name { color: #1a1a1a; }
+    .loyalty-card.loyalty-card-Platinum .card-since { color: #2a2a2a; }
+    .loyalty-card.loyalty-card-Black .card-member-name,
+    .loyalty-card.loyalty-card-Black .card-program-name { color: #F6F0E6; }
+    .loyalty-card.loyalty-card-Black .card-since { color: rgba(246,240,230,0.78); }
 
     /* Member ID under card */
     .card-id-row { text-align: center; }
@@ -1862,6 +1885,8 @@ function populateApp() {
   const cardTier = document.getElementById('card-tier-pill');
   cardTier.textContent = tier.emoji + ' ' + tier.name;
   cardTier.className = 'card-tier-pill card-tier-' + tier.name;
+  const loyaltyCard = document.getElementById('loyalty-card');
+  if (loyaltyCard) loyaltyCard.className = 'loyalty-card loyalty-card-' + tier.name;
   document.getElementById('card-member-id').textContent = m.member_number || 'BV-000000';
   document.getElementById('card-points').textContent = pts.toLocaleString();
   document.getElementById('card-stays').textContent = m.total_stays || 0;
@@ -2428,6 +2453,17 @@ async function sendStayMessage() {
 // ── Services booking ──────────────────────────────────────────────────────
 
 let _services       = [];   // all available experiences
+
+function serviceImage(s) {
+  if (s.image_url) return s.image_url;
+  const name = (s.name || '').toLowerCase();
+  if (name.includes('early')) return '/assets/photos/experiences/early-check-in.webp';
+  if (name.includes('birthday') || name.includes('anniversary')) return '/assets/photos/experiences/happy-birthday.webp';
+  if (name.includes('late')) return '/assets/photos/experiences/late-check-out.webp';
+  if (name.includes('clean')) return '/assets/photos/experiences/mid-stay-clean.webp';
+  if (name.includes('chef')) return '/assets/photos/experiences/private-chef.webp';
+  return '';
+}
 let _activeSvc      = null; // currently open experience
 let _selectedDate   = null;
 let _selectedSlot   = null;
@@ -2448,9 +2484,9 @@ async function loadServices() {
   list.innerHTML = _services.map(s => `
     <div class="svc-card" onclick="openSvcSheet('${s.id}')">
       <div class="svc-card-img">
-        ${s.image_url
-          ? `<img src="${escApp(s.image_url)}" alt="${escApp(s.name)}" />`
-          : escApp(s.icon || '🎭')}
+        ${serviceImage(s)
+          ? `<img src="${escApp(serviceImage(s))}" alt="${escApp(s.name)}" />`
+          : escApp(s.icon || '')}
       </div>
       <div style="flex:1;min-width:0;">
         <div class="svc-card-name">${escApp(s.name)}</div>
@@ -2491,9 +2527,9 @@ function renderSvcSheet() {
   const hasDate  = !!_selectedDate;
   const hasSlot  = !!_selectedSlot;
 
-  const iconHtml = s.image_url
-    ? `<img src="${escApp(s.image_url)}" alt="" />`
-    : escApp(s.icon || '🎭');
+  const iconHtml = serviceImage(s)
+    ? `<img src="${escApp(serviceImage(s))}" alt="" />`
+    : escApp(s.icon || '');
 
   const slotsHtml = hasDate ? renderSlotsHtml() : '';
 
@@ -2653,7 +2689,7 @@ function openSvcRequest() {
   document.getElementById('svc-sheet-content').innerHTML = `
     <div style="padding:0 20px 24px;">
       <div class="svc-header" style="margin-bottom:16px;">
-        <div class="svc-header-icon">${s.image_url ? `<img src="${escApp(s.image_url)}" alt="" />` : escApp(s.icon || '🎭')}</div>
+        <div class="svc-header-icon">${serviceImage(s) ? `<img src="${escApp(serviceImage(s))}" alt="" />` : escApp(s.icon || '')}</div>
         <div>
           <div class="svc-header-name">Request: ${escApp(s.name)}</div>
           <div class="svc-header-price" style="color:var(--muted);">Tell us your preferred time</div>

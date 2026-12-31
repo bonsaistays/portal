@@ -56,11 +56,11 @@
 
     /* Card mock */
     .loyalty-card-mock {
-      background: linear-gradient(135deg, #1C3A12 0%, #0B2218 50%, #0B1F14 100%);
+      background: linear-gradient(145deg, #F6E7B8 0%, #E4C98A 48%, #C4A05A 100%);
       border-radius: 24px;
       padding: 36px;
-      border: 1px solid rgba(201,164,90,0.3);
-      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+      border: 1px solid rgba(139,105,20,0.35);
+      box-shadow: 0 24px 80px rgba(63,46,34,0.18), 0 0 0 1px rgba(255,255,255,0.35);
       position: relative; overflow: hidden;
     }
     .loyalty-card-mock::before {
@@ -70,12 +70,12 @@
       background: radial-gradient(circle, rgba(201,164,90,0.15) 0%, transparent 70%);
     }
     .card-mock-logo { height: 64px; margin-bottom: 32px; display: block; }
-    .card-mock-name { font-size: 1.1rem; font-weight: 700; color: var(--white); letter-spacing: 0.08em; margin-bottom: 6px; }
-    .card-mock-program { font-size: 0.7rem; color: rgba(201,164,90,0.7); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 32px; }
+    .card-mock-name { font-size: 1.1rem; font-weight: 700; color: #3F2E22; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .card-mock-program { font-size: 0.7rem; color: #5A3E00; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 32px; }
     .card-mock-points { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
-    .card-mock-pts-num { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 600; color: var(--gold-light); line-height: 1; }
-    .card-mock-pts-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
-    .card-mock-tier { display: inline-flex; align-items: center; gap: 6px; background: rgba(201,164,90,0.15); color: var(--gold-light); border: 1px solid rgba(201,164,90,0.3); padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; margin-top: 16px; }
+    .card-mock-pts-num { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 600; color: #3F2E22; line-height: 1; }
+    .card-mock-pts-label { font-size: 0.8rem; color: #5A3E00; }
+    .card-mock-tier { display: inline-flex; align-items: center; gap: 6px; background: rgba(63,46,34,0.1); color: #3F2E22; border: 1px solid rgba(63,46,34,0.28); padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; margin-top: 16px; }
 
     /* ── Access Banner ── */
     .access-banner {
@@ -132,42 +132,44 @@
 
     /* Black tier */
     .tier-card.black {
-      background: linear-gradient(145deg, #111111 0%, #1E1E1E 100%);
-      border-color: rgba(255,255,255,0.12);
+      background:
+        linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 38%),
+        linear-gradient(145deg, #111111 0%, #1a1a1a 100%);
+      border-color: rgba(255,255,255,0.16);
     }
     .tier-card.black .tier-badge-pill {
-      background: rgba(255,255,255,0.1);
-      color: rgba(255,255,255,0.9);
-      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #F6F0E6;
+      border: 1px solid rgba(255,255,255,0.28);
     }
-    .tier-card.black h3 { color: var(--white); }
-    .tier-card.black .tier-pts { color: rgba(255,255,255,0.45); }
-    .tier-card.black .tier-perks li { color: rgba(255,255,255,0.8); }
-    .tier-card.black .perk-check { color: #90C878; }
+    .tier-card.black h3 { color: #F6F0E6; }
+    .tier-card.black .tier-pts { color: rgba(246,240,230,0.82); }
+    .tier-card.black .tier-perks li { color: #F6F0E6; }
+    .tier-card.black .perk-check { color: #E4C98A; }
 
     /* Gold tier */
     .tier-card.gold { background: linear-gradient(145deg, #FFF9EE 0%, #FFF3D4 100%); border-color: rgba(201,164,90,0.4); }
     .tier-card.gold .tier-badge-pill { background: rgba(201,164,90,0.2); color: #8B6914; }
     .tier-card.gold h3 { color: #8B6914; }
-    .tier-card.gold .tier-pts { color: #A07820; }
+    .tier-card.gold .tier-pts { color: #7A5A12; }
     .tier-card.gold .tier-perks li { color: #5A3E00; }
     .tier-card.gold .perk-check { color: var(--green-sage); }
 
     /* Platinum tier — silver metallic */
     .tier-card.platinum {
-      background: linear-gradient(145deg, #D8D8E8 0%, #C0C0D4 40%, #D0D0E4 100%);
-      border-color: rgba(140,140,180,0.55);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 12px rgba(100,100,140,0.15);
+      background: linear-gradient(145deg, #e5e4e2 0%, #cfcfcd 46%, #b8b8b8 100%);
+      border-color: rgba(90,90,90,0.35);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), 0 2px 12px rgba(40,40,40,0.12);
     }
     .tier-card.platinum .tier-badge-pill {
-      background: linear-gradient(135deg, #8888AA, #6666AA);
-      color: #fff;
-      border: none;
+      background: linear-gradient(135deg, #f4f4f2, #b8b8b8);
+      color: #1a1a1a;
+      border: 1px solid rgba(26,26,26,0.18);
     }
-    .tier-card.platinum h3 { color: #1E1E30; }
-    .tier-card.platinum .tier-pts { color: #4A4A6A; }
-    .tier-card.platinum .tier-perks li { color: #2E2E48; }
-    .tier-card.platinum .perk-check { color: #5555AA; }
+    .tier-card.platinum h3 { color: #1a1a1a; }
+    .tier-card.platinum .tier-pts { color: #2a2a2a; }
+    .tier-card.platinum .tier-perks li { color: #1a1a1a; }
+    .tier-card.platinum .perk-check { color: #1a1a1a; }
     .tier-card.platinum::before {
       content: '';
       position: absolute; top: -40px; right: -40px;
@@ -276,7 +278,7 @@
         <div>
           <span class="eyebrow" style="color:var(--gold-light);">Bon Voyage · Member Program</span>
           <h1>Stay more.<br /><em>Earn more.</em><br />Live better.</h1>
-          <p>Bon Voyage is the Bonsai Stays loyalty program — designed to reward guests who know the difference between a property and an experience. Every night earns points. Every milestone brings better stays.</p>
+          <p>Bon Voyage is the Bonsai Stays loyalty program — designed to reward guests who know the difference between a property and an experience. Every dollar spent on a stay earns points. Every milestone brings better stays.</p>
           <div class="hero-app-btns" style="margin-bottom:32px;">
             <a href="/app/" class="btn-app">
               <span class="btn-app-icon"></span>
@@ -298,7 +300,7 @@
         </div>
         <!-- Member card mock -->
         <div class="loyalty-card-mock">
-          <img class="card-mock-logo" src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" />
+          <img class="card-mock-logo" src="../PhotosLogos/Logo Black.png" alt="Bonsai Stays" />
           <div class="card-mock-name">SOPHIE TREMBLAY</div>
           <div class="card-mock-program">BON VOYAGE · BONSAI STAYS</div>
           <div class="card-mock-points">
@@ -330,7 +332,7 @@
           <div class="step-num">2</div>
           <div class="step-icon"></div>
           <h3>Join the App & Start Earning</h3>
-          <p>Use your code to create your account in the Bon Voyage app. Every night at a Bonsai Stays property earns you points — more points for booking direct, leaving reviews, and inviting friends.</p>
+          <p>Use your code to create your account in the Bon Voyage app. Every dollar spent on a Bonsai Stays stay earns you points — more points for booking direct, leaving reviews, and inviting friends.</p>
         </div>
         <div class="step-card">
           <div class="step-num">3</div>
@@ -353,8 +355,8 @@
       <div class="earn-grid">
         <div class="earn-item">
           <div class="earn-icon"></div>
-          <div class="earn-pts">100 pts</div>
-          <div class="earn-label">Per night stayed<br /><em style="color:var(--green-sage);font-style:normal;font-size:0.75rem;">More at Gold & Platinum</em></div>
+          <div class="earn-pts">1 pt</div>
+          <div class="earn-label">Per $1 spent on a stay<br /><em style="color:var(--green-sage);font-style:normal;font-size:0.75rem;">1.25 at Gold, 1.5 at Platinum</em></div>
         </div>
         <div class="earn-item">
           <div class="earn-icon"></div>
@@ -391,12 +393,12 @@
           <h3>Black</h3>
           <p class="tier-pts">0 – 1,999 points · getting started</p>
           <ul class="tier-perks">
-            <li><span class="perk-check"></span> Digital member card in-app</li>
-            <li><span class="perk-check"></span> 100 points per night</li>
-            <li><span class="perk-check"></span> 1.5× bonus when booking direct</li>
-            <li><span class="perk-check"></span> Access to member-only rates</li>
-            <li><span class="perk-check"></span> Invite friends & earn 200 pts each</li>
-            <li><span class="perk-check"></span> In-app door code &amp; check-in info</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Digital member card in-app</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> 1 point per $1 spent</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> 1.5× bonus when booking direct</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Access to member-only rates</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Invite friends & earn 200 pts each</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> In-app door code &amp; check-in info</li>
           </ul>
         </div>
 
@@ -406,13 +408,13 @@
           <h3>Gold</h3>
           <p class="tier-pts">2,000 – 9,999 points · ~20 nights</p>
           <ul class="tier-perks">
-            <li><span class="perk-check"></span> Everything in Black</li>
-            <li><span class="perk-check"></span> 125 points per night (1.25× rate)</li>
-            <li><span class="perk-check"></span> 1.5× direct booking still applies</li>
-            <li><span class="perk-check"></span> Early access to new properties</li>
-            <li><span class="perk-check"></span> Complimentary welcome gift on arrival</li>
-            <li><span class="perk-check"></span> Priority guest support line</li>
-            <li><span class="perk-check"></span> Partner experience discounts</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Everything in Black</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> 1.25 points per $1 spent</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> 1.5× direct booking still applies</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Early access to new properties</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Complimentary welcome gift on arrival</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Priority guest support line</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Partner experience discounts</li>
           </ul>
         </div>
 
@@ -422,13 +424,12 @@
           <h3>Platinum</h3>
           <p class="tier-pts">10,000+ points · ~100 nights</p>
           <ul class="tier-perks">
-            <li><span class="perk-check"></span> Everything in Gold</li>
-            <li><span class="perk-check"></span> 150 points per night (1.5× rate)</li>
-            <li><span class="perk-check"></span> 1.5× direct booking still applies</li>
-            <li><span class="perk-check"></span> Complimentary experience credit each stay</li>
-            <li><span class="perk-check"></span> Annual free night at any property</li>
-            <li><span class="perk-check"></span> Dedicated concierge line</li>
-            <li><span class="perk-check"></span> Exclusive Platinum-only properties</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Everything in Gold</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> 1.5 points per $1 spent</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> 1.5× direct booking still applies</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Complimentary experience credit each stay</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Annual free night at any property</li>
+            <li><span class="perk-check" aria-hidden="true">✓</span> Dedicated concierge line</li>
           </ul>
         </div>
 

@@ -287,7 +287,7 @@
         <span style="font-size:0.8rem;font-weight:600;color:var(--gray-mid);white-space:nowrap;">Check availability:</span>
         <input type="date" id="dateCheckin" class="filter-select" style="font-size:0.85rem;cursor:pointer;"
           placeholder="Check-in" onchange="document.getElementById('dateCheckout').min=this.value;" />
-        <span style="color:var(--gray-light);font-size:0.85rem;"></span>
+        <span style="color:var(--gray-light);font-size:0.85rem;" aria-hidden="true">→</span>
         <input type="date" id="dateCheckout" class="filter-select" style="font-size:0.85rem;cursor:pointer;"
           placeholder="Check-out" />
         <button onclick="checkAvailability()"

@@ -474,27 +474,25 @@
     .trust-pill { display: flex; align-items: center; gap: 7px; font-size: 0.74rem; font-weight: 500; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; white-space: nowrap; }
     .trust-pill strong { color: rgba(255,255,255,0.95); }
 
-    /* ── Manager banner ── */
+    /* ── Bon Voyage banner ── */
     .mgr-banner {
-      background: linear-gradient(120deg, #1A1A0F 0%, #1C3A1A 60%, #2A1A08 100%);
+      background: var(--green-deep);
       padding: 20px 24px; position: relative; overflow: hidden;
     }
     .mgr-banner::before {
       content: ''; position: absolute; inset: 0;
-      background: radial-gradient(ellipse 55% 120% at 90% 50%, rgba(201,164,90,0.18) 0%, transparent 60%);
+      background: radial-gradient(ellipse 55% 120% at 90% 50%, rgba(196,160,90,0.22) 0%, transparent 60%);
       pointer-events: none;
     }
     .mgr-banner-inner {
       max-width: 1200px; margin: 0 auto; position: relative; z-index: 1;
       display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
     }
-    .mgr-banner-eyebrow { font-size: 0.63rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
-    .mgr-banner-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 500; color: rgba(255,255,255,0.95); line-height: 1.3; }
-    .mgr-banner-title strong { color: #E8C98A; }
-    .mgr-banner-sub { font-size: 0.76rem; color: rgba(255,255,255,0.55); margin-top: 4px; }
+    .mgr-banner-eyebrow { font-size: 0.63rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 5px; }
+    .mgr-banner-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 500; color: var(--cream); line-height: 1.3; }
     .mgr-banner-cta {
       display: inline-flex; align-items: center; gap: 7px;
-      background: var(--gold); color: #1A1A1A;
+      background: var(--gold); color: var(--charcoal);
       font-family: inherit; font-size: 0.82rem; font-weight: 800;
       padding: 12px 24px; border-radius: 999px; text-decoration: none;
       white-space: nowrap; transition: opacity 0.18s; letter-spacing: 0.02em;
@@ -590,7 +588,6 @@
       .shop-hero-pills { display: none; }
       .mgr-banner-inner { flex-direction: column; align-items: flex-start; }
       .trust-bar-inner { gap: 16px; justify-content: flex-start; }
-      .kit-inputs { flex-direction: column; }
       .cat-row { grid-template-columns: repeat(2, 1fr); gap: 14px; }
     }
     @media (max-width: 600px) {
@@ -669,73 +666,14 @@
   </div>
 </div>
 
-<!-- MANAGER BANNER -->
+<!-- BON VOYAGE BANNER -->
 <div class="mgr-banner">
   <div class="mgr-banner-inner">
     <div class="mgr-banner-text">
-      <div class="mgr-banner-eyebrow"> Property Managers &amp; Multi-Unit Owners</div>
-      <div class="mgr-banner-title">Get <strong>40%+ off retail pricing</strong> when you join our Partner Program</div>
-      <div class="mgr-banner-sub">Exclusive wholesale pricing on linens, towels, toiletries and more — for portfolios of 2+ properties.</div>
+      <div class="mgr-banner-eyebrow">Bon Voyage</div>
+      <div class="mgr-banner-title" id="bvCouponTitle"></div>
     </div>
-    <a href="../partners/index.html" class="mgr-banner-cta">Learn More </a>
-  </div>
-</div>
-
-<!-- KIT CALCULATOR -->
-<div class="kit-section" id="kitSection">
-  <div class="kit-toggle-bar" onclick="toggleKit()">
-    <div class="kit-toggle-left">
-      <div class="kit-toggle-icon"></div>
-      <div>
-        <div class="kit-toggle-label">Build Your Property Linen Kit</div>
-        <div class="kit-toggle-sub">Enter your bedroom &amp; bathroom count — we'll show you exactly what you need</div>
-      </div>
-    </div>
-    <div class="kit-arrow" id="kitArrow">▼</div>
-  </div>
-  <div class="kit-body" id="kitBody">
-    <!-- LEFT: inputs -->
-    <div class="kit-col-left">
-      <div class="kit-inputs">
-        <div class="kit-input-group">
-          <label class="kit-input-label">Bedrooms</label>
-          <div class="kit-stepper-row">
-            <button class="kit-stepper" onclick="kitStep('beds',-1)">−</button>
-            <span class="kit-val" id="kitBeds">2</span>
-            <button class="kit-stepper" onclick="kitStep('beds',1)">+</button>
-          </div>
-        </div>
-        <div class="kit-input-group">
-          <label class="kit-input-label">Bathrooms</label>
-          <div class="kit-stepper-row">
-            <button class="kit-stepper" onclick="kitStep('baths',-1)">−</button>
-            <span class="kit-val" id="kitBaths">1</span>
-            <button class="kit-stepper" onclick="kitStep('baths',1)">+</button>
-          </div>
-        </div>
-      </div>
-      <!-- Bed size rows rendered by JS -->
-      <label class="kit-input-label">Bed Sizes</label>
-      <div class="kit-bed-rows" id="kitBedRows"></div>
-      <label class="kit-input-label">Rounds per Bed</label>
-      <div class="kit-rounds">
-        <button class="kit-round-btn selected" id="kitRound2" onclick="setKitRounds(2,this)">
-          <span class="kit-round-num">2 Rounds</span>
-          <span class="kit-round-lbl">Standard</span>
-          <span class="kit-round-sub">One on the bed, one clean spare in the closet</span>
-        </button>
-        <button class="kit-round-btn" id="kitRound3" onclick="setKitRounds(3,this)">
-          <span class="kit-round-num">3 Rounds</span>
-          <span class="kit-round-lbl">Well Prepared</span>
-          <span class="kit-round-sub">On the bed, one spare, one in the wash — never scrambling</span>
-        </button>
-      </div>
-    </div>
-    <!-- RIGHT: results -->
-    <div class="kit-col-right">
-      <span class="kit-results-label">Your Kit for This Property</span>
-      <div class="kit-result-groups" id="kitItemsList"></div>
-    </div>
+    <a href="loyalty.html" class="mgr-banner-cta">Learn more</a>
   </div>
 </div>
 
@@ -823,7 +761,7 @@
 <!-- PRODUCT DETAIL DRAWER -->
 <div class="pd-overlay" id="pdOverlay" onclick="closePD()"></div>
 <div class="pd-drawer" id="pdDrawer">
-  <button class="pd-close" onclick="closePD()"></button>
+  <button class="pd-close" onclick="closePD()" aria-label="Close">✕</button>
   <div id="pdImgWrap"></div>
   <div class="pd-body">
     <div class="pd-cat" id="pdCat"></div>
@@ -853,7 +791,7 @@
       <span class="cart-header-eyebrow">Bonsai Shop</span>
       <h3>Your Cart</h3>
     </div>
-    <button class="cart-close" onclick="closeCart()"></button>
+    <button class="cart-close" onclick="closeCart()" aria-label="Close">✕</button>
   </div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer" id="cartFooter" style="display:none;">
@@ -877,6 +815,13 @@
   );
 
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  // Single place to change the guest-shop Bon Voyage coupon percentage.
+  const BON_VOYAGE_COUPON_PERCENT = 15;
+  const bvCouponTitle = document.getElementById('bvCouponTitle');
+  if (bvCouponTitle) {
+    bvCouponTitle.textContent = 'Get a ' + BON_VOYAGE_COUPON_PERCENT + '% off coupon when you join Bon Voyage, our loyalty program.';
+  }
 
   // ── State ─────────────────────────────────────────────────
   let _allProducts = [], _displayGroups = [], _pdGroup = null;
@@ -1021,159 +966,6 @@
         </div>
         <div class="cat-row">${gs.slice(0, 6).map((g, i) => groupCardHTML(g, i)).join('')}</div>
       </div>`).join('');
-  }
-
-  // ── Kit calculator ───────────────────────────────────────
-  let _kitBeds = 2, _kitBaths = 1, _kitOpen = false, _kitRounds = 2;
-  let _kitBedrooms = [{ size: 'Queen' }, { size: 'Queen' }];
-
-  function toggleKit() {
-    _kitOpen = !_kitOpen;
-    document.getElementById('kitBody').classList.toggle('open', _kitOpen);
-    document.getElementById('kitArrow').classList.toggle('open', _kitOpen);
-    if (_kitOpen) { renderKitBedRows(); renderKitItems(); }
-  }
-
-  function kitStep(type, delta) {
-    if (type === 'beds') {
-      const next = Math.max(1, Math.min(10, _kitBeds + delta));
-      while (_kitBedrooms.length < next) _kitBedrooms.push({ size: 'Queen' });
-      while (_kitBedrooms.length > next) _kitBedrooms.pop();
-      _kitBeds = next;
-      document.getElementById('kitBeds').textContent = _kitBeds;
-      renderKitBedRows();
-    }
-    if (type === 'baths') {
-      _kitBaths = Math.max(1, Math.min(8, _kitBaths + delta));
-      document.getElementById('kitBaths').textContent = _kitBaths;
-    }
-    renderKitItems();
-  }
-
-  function kitBedChange(i, size) {
-    _kitBedrooms[i].size = size;
-    renderKitItems();
-  }
-
-  function setKitRounds(n, btn) {
-    _kitRounds = n;
-    document.querySelectorAll('.kit-round-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-    renderKitItems();
-  }
-
-  function renderKitBedRows() {
-    const el = document.getElementById('kitBedRows');
-    if (!el) return;
-    el.innerHTML = _kitBedrooms.map((bed, i) => `
-      <div class="kit-bed-row">
-        <span class="kit-bed-label">Bedroom ${i + 1}</span>
-        <select class="kit-bed-select" onchange="kitBedChange(${i}, this.value)">
-          <option value="King"   ${bed.size === 'King'   ? 'selected' : ''}>King</option>
-          <option value="Queen"  ${bed.size === 'Queen'  ? 'selected' : ''}>Queen</option>
-          <option value="Double" ${bed.size === 'Double' ? 'selected' : ''}>Double / Full</option>
-          <option value="Twin"   ${bed.size === 'Twin'   ? 'selected' : ''}>Twin / Single</option>
-        </select>
-      </div>`).join('');
-  }
-
-  function findProduct(category, keywords) {
-    return _allProducts.find(p =>
-      p.category === category &&
-      keywords.every(kw => p.name.toLowerCase().includes(kw.toLowerCase()))
-    ) || null;
-  }
-
-  function buildKitLines() {
-    const byCounts = {};
-    _kitBedrooms.forEach(b => { byCounts[b.size] = (byCounts[b.size] || 0) + 1; });
-    return [
-      ...Object.entries(byCounts).map(([size, n]) => ({
-        name: `${size} Sheet Sets`, qty: n * _kitRounds,
-        product: findProduct('Linens & Towels', [size, 'Sheet']),
-        cat: 'Linens & Towels', group: ' Linens & Towels'
-      })),
-      ...Object.entries(byCounts).map(([size, n]) => ({
-        name: `${size} Duvet Covers`, qty: n * _kitRounds,
-        product: findProduct('Pillows & Bedding', [size, 'Duvet']),
-        cat: 'Pillows & Bedding', group: ' Pillows & Bedding'
-      })),
-      {
-        name: 'Bath Towel Sets', qty: _kitBaths * _kitRounds,
-        product: findProduct('Linens & Towels', ['Towel']) || findProduct('Toiletries & Wellness', ['Towel']),
-        cat: 'Toiletries & Wellness', group: ' Toiletries & Wellness'
-      },
-      {
-        name: 'Bathroom Amenity Kits', qty: _kitBaths * _kitRounds,
-        product: findProduct('Toiletries & Wellness', ['Amenity']) || findProduct('Toiletries & Wellness', ['Kit']),
-        cat: 'Toiletries & Wellness', group: ' Toiletries & Wellness'
-      },
-    ];
-  }
-
-  function renderKitItems() {
-    const el = document.getElementById('kitItemsList');
-    if (!el) return;
-    const lines = buildKitLines();
-
-    // Group by category group label
-    const grouped = {};
-    lines.forEach(line => {
-      (grouped[line.group] = grouped[line.group] || { cat: line.cat, items: [] }).items.push(line);
-    });
-
-    let total = 0, hasUnknown = false;
-    lines.forEach(l => {
-      if (l.product) total += l.qty * Number(l.product.price);
-      else hasUnknown = true;
-    });
-    const addable = lines.filter(l => l.product && l.product.in_stock);
-
-    el.innerHTML = Object.entries(grouped).map(([groupTitle, { cat, items }]) => `
-      <div>
-        <div class="kit-result-group-title">${groupTitle}</div>
-        <div class="kit-result-items">
-          ${items.map(item => `
-            <div class="kit-result-item">
-              <span class="kit-result-name">${item.name}</span>
-              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-                ${item.product
-                  ? `<span style="font-size:0.8rem;color:var(--gray-mid);font-variant-numeric:tabular-nums">$${(item.qty * Number(item.product.price)).toFixed(2)}</span>`
-                  : `<span style="font-size:0.75rem;color:var(--gray-light)">—</span>`}
-                <span class="kit-result-qty">× ${item.qty}</span>
-              </div>
-            </div>`).join('')}
-        </div>
-        <button class="kit-row-btn" onclick="setCatFromKit('${cat}')">Browse ${groupTitle.replace(/^.\s/,'')} </button>
-      </div>`).join('') + `
-    <div class="kit-total-row">
-      <span class="kit-total-label">Estimated Total</span>
-      <span class="kit-total-price">$${total.toFixed(2)}${hasUnknown ? '+' : ''}</span>
-    </div>
-    ${addable.length > 0 ? `<button class="kit-add-all-btn" onclick="addKitToCart()">Add Kit to Cart — ${addable.length} item${addable.length !== 1 ? 's' : ''}</button>` : ''}`;
-  }
-
-  function addKitToCart() {
-    const lines = buildKitLines();
-    let added = 0;
-    lines.forEach(({ product, qty }) => {
-      if (!product || !product.in_stock) return;
-      const existing = _cart.find(i => i.id === product.id);
-      if (existing) existing.qty += qty;
-      else _cart.push({ id: product.id, name: product.name, price: product.price, image_url: product.image_url, qty, stripe_price_id: product.stripe_price_id || null });
-      added++;
-    });
-    if (added > 0) {
-      saveCart();
-      showCartToast(` ${added} item${added !== 1 ? 's' : ''} added to cart`);
-      setTimeout(openCart, 400);
-    }
-  }
-
-  function setCatFromKit(cat) {
-    const btn = [...document.querySelectorAll('[data-cat]')].find(b => b.dataset.cat === cat) || null;
-    setCat(cat, btn);
-    document.querySelector('.shop-filter-bar').scrollIntoView({ behavior: 'smooth' });
   }
 
   // ── Product detail drawer ─────────────────────────────────

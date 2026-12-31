@@ -315,6 +315,27 @@
     .trust-pill { display: flex; align-items: center; gap: 7px; font-size: 0.74rem; font-weight: 500; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; white-space: nowrap; }
     .trust-pill strong { color: rgba(255,255,255,0.95); }
 
+    /* ── Partner pricing banner ── */
+    .mgr-banner {
+      background: var(--green-deep);
+      padding: 20px 24px; position: relative; overflow: hidden;
+    }
+    .mgr-banner-inner {
+      max-width: 1160px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .mgr-banner-eyebrow { font-size: 0.63rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 5px; }
+    .mgr-banner-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 500; color: var(--cream); line-height: 1.3; }
+    .mgr-banner-title strong { color: var(--gold-light); }
+    .mgr-banner-sub { font-size: 0.76rem; color: rgba(246,240,230,0.72); margin-top: 4px; }
+    .mgr-banner-cta {
+      display: inline-flex; align-items: center;
+      background: var(--gold); color: var(--charcoal);
+      font-family: inherit; font-size: 0.82rem; font-weight: 800;
+      padding: 12px 24px; border-radius: 999px; text-decoration: none;
+      white-space: nowrap;
+    }
+
     /* ── Kit calculator ── */
     .kit-section { background: var(--cream); border-top: 1px solid var(--gray-pale); border-bottom: 1px solid var(--gray-pale); }
     .kit-toggle-bar { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 12px; user-select: none; }
@@ -463,6 +484,18 @@
   </div>
 </div>
 
+<!-- PARTNER PRICING BANNER -->
+<div class="mgr-banner">
+  <div class="mgr-banner-inner">
+    <div class="mgr-banner-text">
+      <div class="mgr-banner-eyebrow">Property Managers &amp; Multi-Unit Owners</div>
+      <div class="mgr-banner-title">Get <strong>40%+ off retail pricing</strong> when you join our Partner Program</div>
+      <div class="mgr-banner-sub">Exclusive wholesale pricing on linens, towels, toiletries and more — for portfolios of 2+ properties.</div>
+    </div>
+    <a href="index.html" class="mgr-banner-cta">Learn More</a>
+  </div>
+</div>
+
 <!-- DISCOUNT CODE BANNER -->
 <div class="discount-banner">
   <div class="discount-inner">
@@ -587,7 +620,7 @@
 <!-- PRODUCT DETAIL DRAWER -->
 <div class="pd-overlay" id="pdOverlay" onclick="closePD()"></div>
 <div class="pd-drawer" id="pdDrawer">
-  <button class="pd-close" onclick="closePD()"></button>
+  <button class="pd-close" onclick="closePD()" aria-label="Close">✕</button>
   <div id="pdImgWrap"></div>
   <div class="pd-body">
     <div class="pd-cat" id="pdCat"></div>
@@ -618,7 +651,7 @@
       <div class="cart-header-eyebrow">Bonsai Shop</div>
       <h3>Your Cart</h3>
     </div>
-    <button class="cart-close" onclick="closeCart()"></button>
+    <button class="cart-close" onclick="closeCart()" aria-label="Close">✕</button>
   </div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer" id="cartFooter" style="display:none;">
@@ -689,7 +722,7 @@
     document.getElementById('discount-active-pill').innerHTML = `
       <div class="discount-pill">
          ${_discountPct}% off — code <strong>${_discountCode}</strong>
-        <button onclick="removeCode()" title="Remove code"></button>
+        <button onclick="removeCode()" title="Remove code" aria-label="Remove code">✕</button>
       </div>`;
 
     renderProducts();
