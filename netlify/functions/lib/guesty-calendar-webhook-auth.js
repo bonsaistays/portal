@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const { verifySvixSignature, header } = require('./svix-verify');
 const { loadGuestyWebhookSecret } = require('./guesty-webhook-secret');
+const { readCalendarWebhookSecretFromDb } = require('./guesty-calendar-webhook-setup');
 
 function timingSafeEqualStr(a, b) {
   const left = Buffer.from(String(a), 'utf8');
@@ -48,6 +49,8 @@ function hasSvixHeaders(headers) {
 async function loadCalendarWebhookSecret() {
   const dedicated = calendarWebhookSecretFromEnv();
   if (dedicated) return dedicated;
+  const stored = await readCalendarWebhookSecretFromDb();
+  if (stored) return stored;
   return loadGuestyWebhookSecret();
 }
 

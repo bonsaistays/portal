@@ -1,39 +1,18 @@
 /**
  * Daily Guesty -> portal nightly price safety re-sync.
- * Scheduled in netlify.toml. Also accepts an admin/service POST for a manual run.
- *
- * Reuses GUESTY_OPENAPI_CLIENT_ID / GUESTY_OPENAPI_CLIENT_SECRET via the
- * shared Open API client. Never logs secrets.
+ * Scheduled in netlify.toml. Also ensures the calendar webhook registration
+ * so go-live can self-heal. Never logs secrets.
  */
 
-const { requireAdminOrService } = require('./lib/admin-auth');
 const { runGuestyPriceSync } = require('./lib/guesty-price-sync');
+const { ensureGuestyCalendarWebhook } = require('./lib/guesty-calendar-webhook-setup');
 
-function isScheduled(event) {
-  if (!event) return true;
-  if (event.httpMethod === 'POST' || event.httpMethod === 'GET') {
-    const headers = event.headers || {};
-    const scheduled = headers['x-netlify-scheduled']
-      || headers['X-Netlify-Scheduled']
-      || event.body?.includes?.('next_run');
-    if (scheduled) return true;
-  }
-  // Netlify scheduled invocations may omit a normal HTTP method.
-  if (!event.httpMethod) return true;
-  return false;
-}
-
-exports.handler = async (event) => {
-  const headers = { 'Content-Type': 'application/json' };
-  const scheduled = isScheduled(event || {});
-
-  if (!scheduled) {
-    if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
-    if (event.httpMethod !== 'POST') {
-      return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
-    }
-    const auth = await requireAdminOrService(event);
-    if (!auth.ok) return { ...auth.response, headers: { ...headers, ...(auth.response.headers || {}) } };
+exports.handler = async () => {
+  let webhook;
+  try {
+    webhook = await ensureGuestyCalendarWebhook();
+  } catch (e) {
+    webhook = { error: 'webhook_ensure_failed', status: e.status || null };
   }
 
   try {
@@ -47,10 +26,14 @@ exports.handler = async (event) => {
       upserted: result.upserted,
       unmatched: result.unmatched.length,
       auto_matched: result.auto_matched.length,
+      webhook_created: Boolean(webhook.created),
+      webhook_existed: Boolean(webhook.existed),
+      webhook_updated: Boolean(webhook.updated),
+      webhook_skipped: Boolean(webhook.skipped),
+      webhook_error: webhook.error || null,
     });
     return {
       statusCode: 200,
-      headers,
       body: JSON.stringify({
         ok: true,
         linked: result.linked,
@@ -61,6 +44,6 @@ exports.handler = async (event) => {
     };
   } catch (e) {
     console.error('Guesty price sync failed:', e.status || '');
-    return { statusCode: 500, headers, body: JSON.stringify({ error: 'Guesty price sync failed' }) };
+    return { statusCode: 500, body: JSON.stringify({ error: 'Guesty price sync failed' }) };
   }
 };
