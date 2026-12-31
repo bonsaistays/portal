@@ -74,6 +74,7 @@
     .photo-tile {
       position: relative;
       display: block;
+      height: 100%;
       border-radius: var(--radius-md);
       overflow: hidden;
       min-height: 280px;
@@ -82,10 +83,15 @@
     }
     .photo-tile img {
       width: 100%;
-      height: 100%;
-      min-height: 280px;
+      height: 280px;
       object-fit: cover;
       display: block;
+    }
+    .photo-tile-link {
+      display: block;
+      height: 100%;
+      color: inherit;
+      text-decoration: none;
     }
     .photo-tile figcaption {
       position: absolute;
@@ -97,6 +103,18 @@
       font-size: 1.08rem;
       line-height: 1.3;
       background: linear-gradient(to top, rgba(44,33,24,0.9) 0%, rgba(44,33,24,0.42) 58%, rgba(44,33,24,0) 100%);
+    }
+    .photo-tile figcaption span {
+      display: block;
+      margin-top: 4px;
+      font-family: Inter, sans-serif;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: rgba(246,240,230,0.88);
+    }
+    .photo-tile-link:hover .photo-tile,
+    .photo-tile-link:focus-visible .photo-tile {
+      box-shadow: 0 14px 32px rgba(44,33,24,0.18);
     }
 
     /* Services */
@@ -466,7 +484,8 @@
       .form-row { grid-template-columns: 1fr; }
       .process-grid { grid-template-columns: 1fr; }
       .photo-strip-grid { grid-template-columns: 1fr; }
-      .photo-tile, .photo-tile img { min-height: 220px; }
+      .photo-tile { min-height: 220px; }
+      .photo-tile img { height: 220px; }
     }
   </style>
 </head>
@@ -527,22 +546,30 @@
   <section class="photo-strip" aria-label="What owners get from Bonsai Stays">
     <div class="container">
       <div class="photo-strip-grid">
-        <figure class="photo-tile">
-          <img src="../PhotosLogos/guest-ready-bed.jpg" alt="Guest-ready bed with fresh white linens" />
-          <figcaption>Hotel-grade linens &amp; housekeeping</figcaption>
-        </figure>
-        <figure class="photo-tile">
-          <img src="../assets/photos/goldenwood-kitchen.jpg" alt="Staged Goldenwood kitchen" />
-          <figcaption>Guest-ready turnovers, photo-reported</figcaption>
-        </figure>
-        <figure class="photo-tile">
-          <img src="../assets/photos/goldenwood-dock.jpg" alt="Lakeside dock at a Muskoka property" />
-          <figcaption>Local Muskoka service team</figcaption>
-        </figure>
-        <figure class="photo-tile">
-          <img src="../assets/photos/experiences/early-check-in.webp" alt="Keys ready for guest arrival" />
-          <figcaption>Check-in and check-out coordination</figcaption>
-        </figure>
+        <a class="photo-tile-link" href="services.html#linen">
+          <figure class="photo-tile">
+            <img src="../PhotosLogos/guest-ready-bed.jpg" alt="Guest-ready bed with fresh white linens" />
+            <figcaption>Hotel-grade linens</figcaption>
+          </figure>
+        </a>
+        <a class="photo-tile-link" href="services.html#housekeeping">
+          <figure class="photo-tile">
+            <img src="../assets/photos/goldenwood-kitchen.jpg" alt="Staged Goldenwood kitchen" />
+            <figcaption>Guest-ready turnovers, photo-reported</figcaption>
+          </figure>
+        </a>
+        <a class="photo-tile-link" href="about.html">
+          <figure class="photo-tile">
+            <img src="../assets/photos/goldenwood-dock.jpg" alt="Lakeside dock at a Muskoka property" />
+            <figcaption>Local Muskoka service team</figcaption>
+          </figure>
+        </a>
+        <a class="photo-tile-link" href="services.html#housekeeping">
+          <figure class="photo-tile">
+            <img src="../assets/photos/amelia-interior.jpg" alt="Bright staged living room after a guest-ready clean" />
+            <figcaption>Housekeeping<span>Guest-ready cleaning by our own team, photo-verified</span></figcaption>
+          </figure>
+        </a>
       </div>
     </div>
   </section>
