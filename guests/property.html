@@ -444,7 +444,7 @@
     .book-link-direct:hover { background: var(--green-mid); }
     .book-link-contact {
       background: var(--green-tint); color: var(--green-deep);
-      border: 1.5px solid rgba(44,74,30,0.2);
+      border: 1.5px solid rgba(63,46,34,0.2);
     }
     .book-link-contact:hover { background: #DCE9D4; }
 
@@ -525,7 +525,7 @@
         <span class="nav-badge guest">Guests</span>
       </a>
       <ul class="nav-links">
-        <li><a href="properties.html" style="color:var(--green-deep);font-weight:600;">Properties</a></li>
+        <li><a href="properties.html">Properties</a></li>
             <li><a href="experiences.html">Experiences</a></li>
             <li><a href="shop.html">Shop</a></li>
             <li><a href="loyalty.html">Bon Voyage</a></li><li><a href="referral.html">Refer a Friend</a></li>
@@ -659,9 +659,9 @@
                   <div class="avail-summary-total" id="summary-total">—</div>
                 </div>
                 <div class="avail-summary-cta">
-                  <a id="summary-direct-btn" href="book.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 20px;">Book directly with Bonsai 🌿</a>
-                  <a id="summary-airbnb-btn" href="#" target="_blank" class="btn btn-outline" style="font-size:0.85rem;padding:11px 20px;display:none;">Airbnb →</a>
-                  <a id="summary-vrbo-btn" href="#" target="_blank" class="btn btn-outline" style="font-size:0.85rem;padding:11px 20px;display:none;">VRBO →</a>
+                  <a id="summary-direct-btn" href="book.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 20px;">Book directly with Bonsai </a>
+                  <a id="summary-airbnb-btn" href="#" target="_blank" class="btn btn-outline" style="font-size:0.85rem;padding:11px 20px;display:none;">Airbnb </a>
+                  <a id="summary-vrbo-btn" href="#" target="_blank" class="btn btn-outline" style="font-size:0.85rem;padding:11px 20px;display:none;">VRBO </a>
                   <button onclick="clearDateSelection()" style="background:none;border:none;font-size:0.8rem;color:var(--gray-mid);cursor:pointer;text-decoration:underline;padding:0;">Clear</button>
                 </div>
               </div>
@@ -712,7 +712,7 @@
   <div class="lightbox" id="lightbox" onclick="lbClose(event)">
     <button class="lb-prev" onclick="lbAdj(-1,event)">&#8249;</button>
     <div class="lb-inner">
-      <button class="lb-close" onclick="closeLightbox()">✕</button>
+      <button class="lb-close" onclick="closeLightbox()"></button>
       <img id="lb-img" src="" alt="" />
     </div>
     <button class="lb-next" onclick="lbAdj(1,event)">&#8250;</button>
@@ -729,8 +729,8 @@
           <div class="footer-social"><a href="#">in</a><a href="#">f</a><a href="#">P</a></div>
         </div>
         <div class="footer-col"><h5>Explore</h5><ul><li><a href="properties.html">All Properties</a></li><li><a href="experiences.html">Experiences</a></li><li><a href="shop.html">Shop</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="../partners/index.html">For Partners</a></li><li><a href="../careers.html">Careers</a></li><li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="../partners/index.html">For Partners</a></li><li><a href="../careers.html">Careers</a></li><li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li></ul></div>
         <div class="footer-col"><h5>Legal</h5><ul><li><a href="referral.html">Referral Program</a></li>
             <li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li></ul></div>
@@ -792,7 +792,7 @@
     document.getElementById('prop-loading').innerHTML =
       `<div style="text-align:center;padding:40px;color:var(--gray-mid);">
         <p style="font-size:1.1rem;margin-bottom:12px;">${msg}</p>
-        <a href="properties.html" class="btn btn-primary">← Back to Properties</a>
+        <a href="properties.html" class="btn btn-primary"> Back to Properties</a>
        </div>`;
   }
 
@@ -837,7 +837,7 @@
       const el = document.getElementById('prop-desc-text');
       if (desc.length > 350) {
         el.innerHTML = `<span id="desc-short">${esc(desc.slice(0,350))}…</span><span id="desc-full" style="display:none;">${esc(desc)}</span>
-          <br><button class="prop-desc-more" onclick="toggleDesc()">Read more ↓</button>`;
+          <br><button class="prop-desc-more" onclick="toggleDesc()">Read more </button>`;
       } else {
         el.textContent = desc;
       }
@@ -934,9 +934,9 @@
     if (_allAmenities.length > 8) {
       moreBtn.style.display = '';
       if (showAll) {
-        moreBtn.textContent = 'Show fewer amenities ↑';
+        moreBtn.textContent = 'Show fewer amenities ';
       } else {
-        moreBtn.textContent = `Show all ${_allAmenities.length} amenities →`;
+        moreBtn.textContent = `Show all ${_allAmenities.length} amenities `;
       }
     } else {
       moreBtn.style.display = 'none';
@@ -978,7 +978,7 @@
         <div class="local-card-body">
           ${b.category ? `<div class="local-card-cat">${esc(b.category)}</div>` : ''}
           <div class="local-card-name">${esc(b.name)}</div>
-          ${b.address ? `<div class="local-card-addr">📍 ${esc(b.address)}</div>` : ''}
+          ${b.address ? `<div class="local-card-addr"> ${esc(b.address)}</div>` : ''}
         </div>
       </div>
     `).join('');
@@ -989,7 +989,7 @@
     let html = '';
     // Direct booking — always shown first
     html += `<a href="book.html?property=${p.id}" class="book-link book-link-direct">
-      🌿 Book directly with Bonsai</a>`;
+       Book directly with Bonsai</a>`;
     if (p.airbnb_url) {
       html += `<a href="${p.airbnb_url}" target="_blank" rel="noopener" class="book-link book-link-airbnb">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/></svg>
@@ -1075,9 +1075,9 @@
     const f = document.getElementById('desc-full');
     const btn = document.querySelector('.prop-desc-more');
     if (f.style.display === 'none') {
-      s.style.display = 'none'; f.style.display = ''; btn.textContent = 'Show less ↑';
+      s.style.display = 'none'; f.style.display = ''; btn.textContent = 'Show less ';
     } else {
-      s.style.display = ''; f.style.display = 'none'; btn.textContent = 'Read more ↓';
+      s.style.display = ''; f.style.display = 'none'; btn.textContent = 'Read more ';
     }
   }
 
@@ -1104,7 +1104,7 @@
   let _propId       = null;      // property UUID (for direct booking link)
   let _airbnbUrl    = null;      // booking URLs
   let _vrboUrl      = null;
-  let _guestyPrices = {};        // date → nightly price from Guesty calendar
+  let _guestyPrices = {};        // date  nightly price from Guesty calendar
 
   async function loadAvailabilityCalendar(icalUrls, guestyListingId, propertyId) {
     const section = document.getElementById('section-availability');
