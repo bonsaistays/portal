@@ -196,7 +196,6 @@
     <div class="container">
       <div class="market-stats-inner">
         <div class="market-stat"><span class="market-stat-num" id="propCount">—</span><span class="market-stat-label">Properties</span></div>
-        <div class="market-stat"><span class="market-stat-num">4.96</span><span class="market-stat-label">Avg. Rating</span></div>
         <div class="market-stat"><span class="market-stat-num">4</span><span class="market-stat-label">Distinct Seasons</span></div>
         <div class="market-stat"><span class="market-stat-num">90min</span><span class="market-stat-label">Drive from Toronto</span></div>
       </div>
@@ -408,7 +407,7 @@
     }
 
     function propCard(p) {
-      const rating = p.rating || 4.9;
+      const rating = p.rating || null;
       const reviews = p.review_count || 0;
       const img = p.thumbnail_url || '/assets/photos/goldenwood-exterior.jpg';
       return `
@@ -426,7 +425,7 @@
               </div>
               <div class="prop-card-footer">
                 <div class="prop-card-price">$${p.price || '—'}<small>/night</small></div>
-                <div style="display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--gray-mid);">${STAR} ${rating}${reviews ? ` <span style="color:var(--gray-light)">(${reviews})</span>` : ''}</div>
+                ${rating ? `<div style="display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--gray-mid);">${STAR} ${rating}${reviews ? ` <span style="color:var(--gray-light)">(${reviews})</span>` : ''}</div>` : ''}
               </div>
             </div>
           </div>

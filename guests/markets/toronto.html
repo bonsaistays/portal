@@ -253,9 +253,7 @@
     <div class="container">
       <div class="market-stats-inner">
         <div class="market-stat"><span class="market-stat-num" id="propCount">—</span><span class="market-stat-label">Properties</span></div>
-        <div class="market-stat"><span class="market-stat-num">4.95</span><span class="market-stat-label">Avg. Rating</span></div>
-        <div class="market-stat"><span class="market-stat-num">48h</span><span class="market-stat-label">Avg. Response Time</span></div>
-        <div class="market-stat"><span class="market-stat-num">100%</span><span class="market-stat-label">Professionally Managed</span></div>
+        <div class="market-stat"><span class="market-stat-label">Professionally managed</span></div>
       </div>
     </div>
   </div>
@@ -445,7 +443,7 @@
 
     function propCard(p) {
       const badge = p.badge ? `<span class="prop-card-badge${p.badge_type === 'new' ? ' new' : ''}">${p.badge}</span>` : '';
-      const rating = p.rating || 4.9;
+      const rating = p.rating || null;
       const reviews = p.review_count || 0;
       const img = p.thumbnail_url || '/assets/photos/amelia-interior.jpg';
       return `
@@ -463,7 +461,7 @@
               </div>
               <div class="prop-card-footer">
                 <div class="prop-card-price">$${p.price || '—'}<small>/night</small></div>
-                <div style="display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--gray-mid);">${STAR} ${rating}${reviews ? ` <span style="color:var(--gray-light)">(${reviews})</span>` : ''}</div>
+                ${rating ? `<div style="display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--gray-mid);">${STAR} ${rating}${reviews ? ` <span style="color:var(--gray-light)">(${reviews})</span>` : ''}</div>` : ''}
               </div>
             </div>
           </div>

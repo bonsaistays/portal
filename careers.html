@@ -117,6 +117,13 @@
       padding: 4px 11px; border-radius: 20px;
     }
 
+    .job-posting { max-width: 760px; margin: 0 auto; }
+    .job-posting h3 { font-size: 1.45rem; margin-bottom: 14px; }
+    .job-meta { font-size: 0.92rem; color: var(--charcoal); margin-bottom: 8px; }
+    .job-reqs { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .job-reqs li { font-size: 0.9rem; color: var(--gray-mid); line-height: 1.5; padding-left: 16px; position: relative; }
+    .job-reqs li::before { content: '–'; position: absolute; left: 0; color: var(--green-sage); font-weight: 700; }
+
     /* ── Values ── */
     .values-row {
       display: grid;
@@ -347,6 +354,27 @@
     </div>
   </section>
 
+  <!-- Open role -->
+  <section class="section" id="guest-experience-housekeeper" style="background:var(--cream);">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="eyebrow">We're Hiring</span>
+        <h2>Open <em>role.</em></h2>
+      </div>
+      <article class="role-card job-posting">
+        <h3>Guest Experience Housekeeper</h3>
+        <p class="job-meta">Huntsville, Gravenhurst and Port Carling (Muskoka, Ontario)</p>
+        <p class="job-meta">Starting at $22/hour. Travel time is paid at the same rate.</p>
+        <p>Turnover cleaning and guest-ready preparation of Bonsai Stays vacation homes, with an eye for detail and care for guests.</p>
+        <ul class="job-reqs">
+          <li>A valid driver's licence and a vehicle</li>
+          <li>Weekend availability</li>
+        </ul>
+        <a href="careers.html?role=Guest%20Experience%20Housekeeper#apply" class="btn btn-primary">Apply</a>
+      </article>
+    </div>
+  </section>
+
   <!-- Roles -->
   <section class="section" style="background:var(--white);">
     <div class="container">
@@ -503,6 +531,7 @@
                 <option value="">Select a department…</option>
                 <option value="Property Operations">Property Operations</option>
                 <option value="Guest Experience">Guest Experience</option>
+                <option value="Guest Experience Housekeeper">Guest Experience Housekeeper</option>
                 <option value="Marketing & Brand">Marketing &amp; Brand</option>
                 <option value="Owner Relations & Growth">Owner Relations &amp; Growth</option>
                 <option value="Other">Other / Open to Anything</option>
@@ -665,6 +694,15 @@
       el.textContent = msg; el.style.display = 'block';
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+
+    (function preselectRole() {
+      const role = new URLSearchParams(window.location.search).get('role');
+      const select = document.getElementById('ca-role');
+      if (!role || !select) return;
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === role) select.value = role;
+      }
+    })();
   </script>
 
   <!--Start of Tawk.to Script-->
