@@ -203,6 +203,7 @@ async function syncListingPrices(sb, property, opts) {
       guestyPrice: day.price,
       existing: existingMap[day.date] || null,
       nowIso,
+      day,
     });
     if (plan.action === 'upsert') planned.push(plan.row);
     else if (plan.reason === 'manual_override') skippedManual += 1;

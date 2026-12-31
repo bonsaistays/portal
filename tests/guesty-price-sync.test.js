@@ -44,13 +44,14 @@ function fakeSupabase(initialRows) {
 }
 
 describe('guesty price sync upsert', () => {
-  it('plans an idempotent Guesty upsert and preserves blocks and notes', () => {
+  it('plans an idempotent Guesty upsert and preserves manual blocks and notes', () => {
     const first = planPriceUpsert({
       propertyId: 'p1',
       date: '2026-08-01',
       guestyPrice: 400,
       existing: { is_blocked: true, note: 'Owner stay', custom_price: null, source: null },
       nowIso: '2026-12-31T00:00:00.000Z',
+      day: { date: '2026-08-01', price: 400, status: 'available' },
     });
     assert.equal(first.action, 'upsert');
     assert.equal(first.row.custom_price, 400);
@@ -63,9 +64,47 @@ describe('guesty price sync upsert', () => {
       date: '2026-08-01',
       guestyPrice: 400,
       existing: first.row,
+      day: { date: '2026-08-01', price: 400, status: 'available' },
     });
     assert.equal(again.action, 'skip');
     assert.equal(again.reason, 'unchanged');
+  });
+
+  it('blocks a Guesty unavailable night and unblocks only Guesty-originated blocks', () => {
+    const blocked = planPriceUpsert({
+      propertyId: 'p1',
+      date: '2027-01-15',
+      guestyPrice: 585,
+      existing: { is_blocked: false, note: null, custom_price: 500, source: 'guesty' },
+      day: { date: '2027-01-15', price: 585, status: 'unavailable', blocks: { o: true } },
+    });
+    assert.equal(blocked.action, 'upsert');
+    assert.equal(blocked.row.is_blocked, true);
+    assert.equal(blocked.row.source, 'guesty');
+    assert.equal(blocked.row.note, 'Guesty: owner block');
+    assert.equal(blocked.row.custom_price, 585);
+
+    const opened = planPriceUpsert({
+      propertyId: 'p1',
+      date: '2027-01-15',
+      guestyPrice: 585,
+      existing: blocked.row,
+      day: { date: '2027-01-15', price: 585, status: 'available' },
+    });
+    assert.equal(opened.action, 'upsert');
+    assert.equal(opened.row.is_blocked, false);
+    assert.equal(opened.row.note, null);
+    assert.equal(opened.row.custom_price, 585);
+
+    const manualKept = planPriceUpsert({
+      propertyId: 'p1',
+      date: '2027-04-02',
+      guestyPrice: 410,
+      existing: { is_blocked: true, note: 'Owner stay', custom_price: 410, source: 'guesty' },
+      day: { date: '2027-04-02', price: 410, status: 'available' },
+    });
+    assert.equal(manualKept.action, 'skip');
+    assert.equal(manualKept.reason, 'unchanged');
   });
 
   it('does not overwrite a manual custom price', () => {
@@ -93,8 +132,8 @@ describe('guesty price sync upsert', () => {
       fetchCalendar: async () => ({
         data: {
           days: [
-            { date: '2026-08-01', price: 400, airbnbPrice: 460 },
-            { date: '2026-08-02', price: 420 },
+            { date: '2026-08-01', price: 400, airbnbPrice: 460, status: 'available' },
+            { date: '2026-08-02', price: 420, status: 'unavailable', blocks: { m: true } },
           ],
         },
       }),
@@ -109,6 +148,8 @@ describe('guesty price sync upsert', () => {
     assert.equal(day1.note, 'Hold');
     assert.equal(day2.custom_price, 420);
     assert.equal(day2.source, 'guesty');
+    assert.equal(day2.is_blocked, true);
+    assert.equal(day2.note, 'Guesty: maintenance');
 
     const again = await syncListingPrices(sb, {
       id: 'p1',
@@ -118,7 +159,10 @@ describe('guesty price sync upsert', () => {
       endDate: '2026-08-02',
       now: new Date('2026-08-01T12:00:00.000Z'),
       fetchCalendar: async () => ({
-        data: { days: [{ date: '2026-08-01', price: 400 }, { date: '2026-08-02', price: 420 }] },
+        data: { days: [
+          { date: '2026-08-01', price: 400, status: 'available' },
+          { date: '2026-08-02', price: 420, status: 'unavailable', blocks: { m: true } },
+        ] },
       }),
     });
     assert.equal(again.upserted, 0);

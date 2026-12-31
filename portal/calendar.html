@@ -461,7 +461,10 @@ function renderCalendar() {
     const guestPrice = guestNightlyPrice(ov);
 
     let tags = '';
-    if (ov?.is_blocked)                tags += '<div class="cal-tag tag-blocked">Blocked</div>';
+    if (ov?.is_blocked) {
+      const blockLabel = (ov.note && String(ov.note).startsWith('Guesty:')) ? ov.note : 'Blocked';
+      tags += `<div class="cal-tag tag-blocked">${String(blockLabel).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))}</div>`;
+    }
     else if (bk)                       tags += `<div class="cal-tag tag-booked">${sourceLabel(bk.source, bk.guest_name)}</div>`;
     if (guestyPrice && !ov?.is_blocked && !bk) tags += '<div class="cal-tag tag-guesty">Guesty</div>';
     if (ov?.note && !ov?.is_blocked)   tags += '<div class="cal-tag tag-note">📝</div>';
