@@ -48,6 +48,9 @@
 [functions."guesty-price-sync"]
   schedule = "0 7 * * *"
 
+[functions."guesty-push-retry"]
+  schedule = "*/5 * * * *"
+
 [functions."unanswered-messages"]
   schedule = "*/10 * * * *"
 
