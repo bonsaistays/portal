@@ -70,27 +70,45 @@ async function loadFolio(request, reservationId) {
   return results[0] || { invoiceItems: [], currency: 'CAD' };
 }
 
+function sourceRejected(err) {
+  const text = `${err?.message || ''} ${err?.detail || ''}`.toLowerCase();
+  if (/source/.test(text)) return true;
+  return err?.status === 400 || err?.status === 422;
+}
+
+async function postQuote(request, booking, listingId, source) {
+  const { data } = await request('/quotes', {
+    method: 'POST',
+    body: quoteBody({
+      listingId,
+      checkIn: booking.check_in,
+      checkOut: booking.check_out,
+      guestsCount: booking.num_guests || booking.guests,
+      source,
+    }),
+  });
+  return { quote: data, source };
+}
+
 async function createQuote(request, booking, listingId) {
-  const sources = [SOURCE_PRIMARY, SOURCE_FALLBACK].filter((v, i, arr) => arr.indexOf(v) === i);
-  let lastErr = null;
-  for (const source of sources) {
-    try {
-      const { data } = await request('/quotes', {
-        method: 'POST',
-        body: quoteBody({
-          listingId,
-          checkIn: booking.check_in,
-          checkOut: booking.check_out,
-          guestsCount: booking.num_guests || booking.guests,
-          source,
-        }),
-      });
-      return { quote: data, source };
-    } catch (err) {
-      lastErr = err;
+  try {
+    return await postQuote(request, booking, listingId, SOURCE_PRIMARY);
+  } catch (err) {
+    if (SOURCE_PRIMARY !== SOURCE_FALLBACK && sourceRejected(err)) {
+      return postQuote(request, booking, listingId, SOURCE_FALLBACK);
     }
+    throw err;
   }
-  throw lastErr || new Error('Guesty quote failed');
+}
+
+function formatPushError(err) {
+  const detail = err?.detail ? String(err.detail) : '';
+  const base = String(err?.message || 'Guesty push failed');
+  const combined = detail && !base.includes(detail) ? `${base}: ${detail}` : base;
+  return combined
+    .replace(/Bearer\s+[A-Za-z0-9._\-]+/gi, '[redacted]')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]')
+    .slice(0, 400);
 }
 
 function quoteIdOf(quote) {
@@ -341,7 +359,7 @@ async function pushPaidBookingToGuesty(opts) {
 
     return { ok: true, reservationId, confirmationCode };
   } catch (err) {
-    const message = String(err.message || 'Guesty push failed').slice(0, 400);
+    const message = formatPushError(err);
     const nextRetry = new Date(now + backoffMs(attempts)).toISOString();
     const shouldAlert = attempts >= MAX_ATTEMPTS_BEFORE_ALERT && !booking.guesty_push_alerted_at;
     await markPush(sb, bookingId, {
@@ -409,6 +427,9 @@ module.exports = {
   folioTotal,
   accommodationTotal,
   recordedPaymentExists,
+  sourceRejected,
+  formatPushError,
+  createQuote,
   claimable,
   pushPaidBookingToGuesty,
   enqueueGuestyPush,

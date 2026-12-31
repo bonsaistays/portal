@@ -11,8 +11,13 @@ const CHECK_FAILED_MESSAGE = 'We could not confirm those dates are still availab
 
 function dateOnly(value) {
   if (!value) return null;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
   const s = String(value);
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
   return null;
 }
 
@@ -65,10 +70,17 @@ function guestsCountOf(value) {
 
 function quoteBody({ listingId, checkIn, checkOut, guestsCount, source }) {
   const count = guestsCountOf(guestsCount);
+  const checkInDateLocalized = dateOnly(checkIn);
+  const checkOutDateLocalized = dateOnly(checkOut);
+  if (!listingId || !checkInDateLocalized || !checkOutDateLocalized) {
+    const err = new Error('Guesty quote is missing listingId or YYYY-MM-DD stay dates');
+    err.status = 400;
+    throw err;
+  }
   return {
     listingId,
-    checkInDateLocalized: dateOnly(checkIn),
-    checkOutDateLocalized: dateOnly(checkOut),
+    checkInDateLocalized,
+    checkOutDateLocalized,
     guestsCount: count,
     numberOfGuests: {
       numberOfAdults: count,
