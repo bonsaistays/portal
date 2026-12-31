@@ -212,10 +212,10 @@
         <span class="nav-badge guest">Guests</span>
       </a>
       <ul class="nav-links">
-        <li><a href="../properties.html">Properties</a></li>
-            <li><a href="../experiences.html">Experiences</a></li>
-            <li><a href="../about.html">About</a></li>
-            <li><a href="../loyalty.html">Bon Voyage</a></li>
+        <li><a href="../properties.html" style="color:rgba(255,255,255,0.9);" class="nav-link-light">Properties</a></li>
+            <li><a href="../experiences.html" style="color:rgba(255,255,255,0.9);" class="nav-link-light">Experiences</a></li>
+            <li><a href="../about.html" style="color:rgba(255,255,255,0.9);" class="nav-link-light">About</a></li>
+            <li><a href="../loyalty.html" style="color:rgba(255,255,255,0.9);" class="nav-link-light">Bon Voyage</a></li>
       </ul>
       <div class="nav-cta">
         <a href="/app/" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem;">Member Login</a>
@@ -232,16 +232,16 @@
     <div class="container">
       <div class="market-hero-content">
         <span class="eyebrow">Toronto / GTA</span>
-        <h1>The city,<br /><em>well kept.</em></h1>
+        <h1>The city,<br /><em>elevated.</em></h1>
         <p>Canada's most dynamic city — from King West lofts to Beaches bungalows. Every Bonsai Stays property is professionally managed, hotel-quality stocked, and ready the moment you arrive.</p>
         <div class="market-hero-chips">
-          <span class="market-chip"> Downtown Condos</span>
-          <span class="market-chip"> Design Lofts</span>
-          <span class="market-chip"> Townhomes</span>
-          <span class="market-chip"> Luxury Suites</span>
+          <span class="market-chip">🏙️ Downtown Condos</span>
+          <span class="market-chip">🛋️ Design Lofts</span>
+          <span class="market-chip">🏡 Townhomes</span>
+          <span class="market-chip">✨ Luxury Suites</span>
         </div>
         <div class="market-hero-btns">
-          <a href="#properties" class="btn btn-primary btn-lg">Browse Stays </a>
+          <a href="#properties" class="btn btn-primary btn-lg">Browse Stays →</a>
           <a href="../experiences.html" class="btn btn-lg" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);color:#fff;">Explore Experiences</a>
         </div>
       </div>
@@ -253,7 +253,7 @@
     <div class="container">
       <div class="market-stats-inner">
         <div class="market-stat"><span class="market-stat-num" id="propCount">—</span><span class="market-stat-label">Properties</span></div>
-        <div class="market-stat"><span class="market-stat-num">4.95</span><span class="market-stat-label">Avg. Rating</span></div>
+        <div class="market-stat"><span class="market-stat-num">4.95★</span><span class="market-stat-label">Avg. Rating</span></div>
         <div class="market-stat"><span class="market-stat-num">48h</span><span class="market-stat-label">Avg. Response Time</span></div>
         <div class="market-stat"><span class="market-stat-num">100%</span><span class="market-stat-label">Professionally Managed</span></div>
       </div>
@@ -268,7 +268,7 @@
           <span class="eyebrow">Available Properties</span>
           <h2>Toronto &amp; GTA <em>stays.</em></h2>
         </div>
-        <a href="../properties.html?region=Toronto" class="btn btn-outline" style="flex-shrink:0;">View All </a>
+        <a href="../properties.html?region=Toronto" class="btn btn-outline" style="flex-shrink:0;">View All →</a>
       </div>
       <div class="properties-grid" id="propertiesGrid">
         <div class="loading-state">Loading properties…</div>
@@ -314,19 +314,19 @@
           <h2>The best of <em>Toronto.</em></h2>
           <p>Hand-picked local businesses Bonsai Stays guests love. Bon Voyage members get exclusive deals.</p>
         </div>
-        <a href="../../app/" class="btn btn-outline" style="flex-shrink:0;align-self:flex-start;">Get Member Deals </a>
+        <a href="../../app/" class="btn btn-outline" style="flex-shrink:0;align-self:flex-start;">Get Member Deals →</a>
       </div>
       <div class="local-cats">
         <button class="local-cat-chip active" onclick="filterPartners('all',this)">All</button>
-        <button class="local-cat-chip" onclick="filterPartners('Restaurant',this)"> Eat</button>
-        <button class="local-cat-chip" onclick="filterPartners('Cafe',this)"> Café</button>
-        <button class="local-cat-chip" onclick="filterPartners('Bar',this)"> Drink</button>
-        <button class="local-cat-chip" onclick="filterPartners('Spa',this)"> Spa</button>
-        <button class="local-cat-chip" onclick="filterPartners('Activity',this)"> Do</button>
-        <button class="local-cat-chip" onclick="filterPartners('Shop',this)"> Shop</button>
+        <button class="local-cat-chip" onclick="filterPartners('Restaurant',this)">🍽️ Eat</button>
+        <button class="local-cat-chip" onclick="filterPartners('Cafe',this)">☕ Café</button>
+        <button class="local-cat-chip" onclick="filterPartners('Bar',this)">🍷 Drink</button>
+        <button class="local-cat-chip" onclick="filterPartners('Spa',this)">💆 Spa</button>
+        <button class="local-cat-chip" onclick="filterPartners('Activity',this)">🎯 Do</button>
+        <button class="local-cat-chip" onclick="filterPartners('Shop',this)">🛍️ Shop</button>
       </div>
       <div class="biz-grid-web" id="bizGridWeb">
-        <div class="biz-empty-state"><div class="biz-empty-icon"></div><h4>Loading local partners…</h4></div>
+        <div class="biz-empty-state"><div class="biz-empty-icon">⏳</div><h4>Loading local partners…</h4></div>
       </div>
     </div>
   </section>
@@ -340,12 +340,12 @@
           <h2 style="color:var(--white);margin-bottom:20px;">Hotel quality.<br /><em>Home feeling.</em></h2>
           <p style="color:rgba(255,255,255,0.8);font-size:1.05rem;line-height:1.8;margin-bottom:24px;">Every Toronto property in our collection is held to the same standard as our cottage escapes. That means hotel-grade linens, a spotlessly prepared space, and a local team available when you need them — not just an app.</p>
           <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:36px;">
-            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;"></span> Same-day response to every guest message</li>
-            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;"></span> Premium linen, toiletries &amp; amenity packs</li>
-            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;"></span> Verified, professionally photographed listings</li>
-            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;"></span> Earn Bon Voyage loyalty points every night</li>
+            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;">✓</span> Same-day response to every guest message</li>
+            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;">✓</span> Premium linen, toiletries &amp; amenity packs</li>
+            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;">✓</span> Verified, professionally photographed listings</li>
+            <li style="color:rgba(255,255,255,0.85);font-size:0.9rem;display:flex;align-items:center;gap:10px;"><span style="color:var(--gold);font-size:1rem;">✓</span> Earn Bon Voyage loyalty points every night</li>
           </ul>
-          <a href="../properties.html?region=Toronto" class="btn btn-primary btn-lg">See All Toronto Properties </a>
+          <a href="../properties.html?region=Toronto" class="btn btn-primary btn-lg">See All Toronto Properties →</a>
         </div>
         <div style="border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:4/5;box-shadow:var(--shadow-hover);">
           <img src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80&auto=format&fit=crop" alt="Beautifully prepared Toronto property interior" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
@@ -362,7 +362,7 @@
         <h2>Your Toronto stay <em>awaits.</em></h2>
         <p>Browse our full collection of Toronto properties or start earning Bon Voyage points on your first stay.</p>
         <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-          <a href="../properties.html?region=Toronto" class="btn btn-primary btn-lg">Browse Properties </a>
+          <a href="../properties.html?region=Toronto" class="btn btn-primary btn-lg">Browse Properties →</a>
           <a href="../loyalty.html" class="btn btn-outline btn-lg">Join Bon Voyage</a>
         </div>
       </div>
@@ -455,11 +455,11 @@
             <div class="prop-card-body">
               <div class="prop-card-region">Toronto / GTA</div>
               <div class="prop-card-title">${p.name}</div>
-              <div class="prop-card-loc"> ${p.city || 'Toronto, ON'}</div>
+              <div class="prop-card-loc">📍 ${p.city || 'Toronto, ON'}</div>
               <div class="prop-card-meta">
-                <span> ${p.bedrooms || '—'} bed</span>
-                <span> ${p.bathrooms || '—'} bath</span>
-                <span> Up to ${p.guests || '—'} guests</span>
+                <span>🛏️ ${p.bedrooms || '—'} bed</span>
+                <span>🚿 ${p.bathrooms || '—'} bath</span>
+                <span>👥 Up to ${p.guests || '—'} guests</span>
               </div>
               <div class="prop-card-footer">
                 <div class="prop-card-price">$${p.price || '—'}<small>/night</small></div>
@@ -493,20 +493,20 @@
 
     function renderPartners() {
       const grid = document.getElementById('bizGridWeb');
-      const emo = { Restaurant:'', Activity:'', Shop:'', Spa:'', Cafe:'', Bar:'' };
+      const emo = { Restaurant:'🍽️', Activity:'🎯', Shop:'🛍️', Spa:'💆', Cafe:'☕', Bar:'🍷' };
       const list = _activeCat === 'all' ? _allPartners : _allPartners.filter(b => b.category === _activeCat);
       if (!list.length) {
-        grid.innerHTML = `<div class="biz-empty-state"><div class="biz-empty-icon">${_allPartners.length ? '' : ''}</div><h4>${_allPartners.length ? 'No partners in this category yet.' : 'Local partners coming soon!'}</h4><p style="font-size:0.85rem;color:var(--gray-mid);margin-top:8px;">${_allPartners.length ? 'Try a different category above.' : 'We\'re growing our Toronto network. Check back soon or add your business in the portal.'}</p></div>`;
+        grid.innerHTML = `<div class="biz-empty-state"><div class="biz-empty-icon">${_allPartners.length ? '🔍' : '🤝'}</div><h4>${_allPartners.length ? 'No partners in this category yet.' : 'Local partners coming soon!'}</h4><p style="font-size:0.85rem;color:var(--gray-mid);margin-top:8px;">${_allPartners.length ? 'Try a different category above.' : 'We\'re growing our Toronto network. Check back soon or add your business in the portal.'}</p></div>`;
         return;
       }
       grid.innerHTML = list.map(b => `
         <div class="biz-card-web">
-          <div class="biz-card-photo">${b.photo_url ? `<img src="${b.photo_url}" alt="${b.name}" loading="lazy" />` : `<div class="biz-card-photo-placeholder">${emo[b.category]||''}</div>`}</div>
+          <div class="biz-card-photo">${b.photo_url ? `<img src="${b.photo_url}" alt="${b.name}" loading="lazy" />` : `<div class="biz-card-photo-placeholder">${emo[b.category]||'🏪'}</div>`}</div>
           <div class="biz-card-body">
             <div class="biz-card-tag">${b.category||''} · ${b.region||''}</div>
             <div class="biz-card-name">${b.name}</div>
             <div class="biz-card-desc">${b.description||''}</div>
-            ${b.deal_description ? `<div class="biz-deal-badge"> Bon Voyage Deal</div>` : ''}
+            ${b.deal_description ? `<div class="biz-deal-badge">🏷️ Bon Voyage Deal</div>` : ''}
           </div>
         </div>`).join('');
     }

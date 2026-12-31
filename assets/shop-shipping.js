@@ -28,7 +28,7 @@
       '.ship-pick select{font:inherit;padding:7px 10px;border:1.5px solid #D9D3C7;border-radius:8px;background:#fff;color:#1C1C1A;cursor:pointer}' +
       '.ship-row{display:flex;justify-content:space-between;margin-bottom:6px}' +
       '.ship-row .ship-free{color:#16A34A;font-weight:700}' +
-      '.ship-hint{font-size:.74rem;color:#3F2E22;background:#EBF5EE;border-radius:8px;padding:7px 10px;margin-top:6px;text-align:center;line-height:1.45}' +
+      '.ship-hint{font-size:.74rem;color:#2C4A1E;background:#EBF5EE;border-radius:8px;padding:7px 10px;margin-top:6px;text-align:center;line-height:1.45}' +
       '.ship-notice{font-size:.74rem;line-height:1.5;color:#8A5C0E;background:#FEF3E2;border:1px solid #E8CC8A;border-radius:8px;padding:9px 11px;margin-top:8px}';
     document.head.appendChild(style);
 
@@ -90,9 +90,9 @@
           setTotal(q.merchandise_cents + q.shipping_cents, true);
           var where = q.country === 'US' ? 'the USA' : 'Canada';
           if (q.free && q.merchandise_cents >= q.free_over_cents) {
-            hint.textContent = ' You qualify for free shipping to ' + where + '!';
+            hint.textContent = '🎉 You qualify for free shipping to ' + where + '!';
           } else if (!q.free) {
-            hint.textContent = ' Add ' + money(q.remaining_to_free_cents) + ' more for free shipping to ' + where + ' (orders over ' + money(q.free_over_cents) + ')';
+            hint.textContent = '🚚 Add ' + money(q.remaining_to_free_cents) + ' more for free shipping to ' + where + ' (orders over ' + money(q.free_over_cents) + ')';
           } else { hint.textContent = ''; }
           hint.hidden = !hint.textContent;
           if (q.notice) { $('shipNotice').textContent = q.notice; $('shipNotice').hidden = false; }

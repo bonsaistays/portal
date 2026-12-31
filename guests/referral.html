@@ -143,7 +143,7 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto 20px;
-      box-shadow: 0 4px 20px rgba(63,46,34,0.3);
+      box-shadow: 0 4px 20px rgba(44,74,30,0.3);
     }
     .step-card h4 { margin-bottom: 10px; font-size: 1.05rem; }
     .step-card p { font-size: 0.9rem; max-width: 220px; margin: 0 auto; }
@@ -199,7 +199,7 @@
     .reward-tier.featured .reward-tier-sub { color: rgba(255,255,255,0.6); }
     .reward-tier ul { list-style: none; text-align: left; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
     .reward-tier li { font-size: 0.88rem; display: flex; align-items: flex-start; gap: 10px; }
-    .reward-tier li::before { content: '–'; color: var(--green-sage); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .reward-tier li::before { content: '✓'; color: var(--green-sage); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
     .reward-tier.featured li { color: rgba(255,255,255,0.85); }
     .reward-tier.featured li::before { color: var(--gold-light); }
 
@@ -312,7 +312,7 @@
       position: relative;
     }
     .owner-card::after {
-      content: '';
+      content: '🏡';
       position: absolute;
       right: 60px; bottom: -20px;
       font-size: 8rem;
@@ -430,13 +430,13 @@
       </div>
       <div class="ref-hero-visual">
         <div class="ref-reward-card give">
-          <div class="reward-icon"></div>
+          <div class="reward-icon">🎁</div>
           <div class="reward-amount">$50</div>
           <div class="reward-label">Your friend gets off their first stay</div>
         </div>
         <div class="ref-reward-divider">and</div>
         <div class="ref-reward-card get">
-          <div class="reward-icon"></div>
+          <div class="reward-icon">✨</div>
           <div class="reward-amount">$50</div>
           <div class="reward-label">You earn toward your next stay</div>
         </div>
@@ -519,7 +519,7 @@
           <p class="link-prompt">Your unique referral link — share it anywhere:</p>
           <div class="link-display">
             <input type="text" id="ref-link-input" readonly value="" />
-            <button onclick="copyRefLink()"> Copy</button>
+            <button onclick="copyRefLink()">📋 Copy</button>
           </div>
           <div class="share-btns">
             <a class="share-btn" id="share-whatsapp" href="#" target="_blank">
@@ -552,7 +552,7 @@
       </div>
       <div class="rewards-grid">
         <div class="reward-tier">
-          <div class="reward-tier-icon"></div>
+          <div class="reward-tier-icon">🌱</div>
           <h3>First Referral</h3>
           <div class="reward-tier-amount">$50</div>
           <div class="reward-tier-sub">per successful booking</div>
@@ -565,7 +565,7 @@
           <a href="#get-link" class="btn btn-primary" style="width:100%;justify-content:center;">Get Started</a>
         </div>
         <div class="reward-tier featured">
-          <div class="reward-tier-icon"></div>
+          <div class="reward-tier-icon">🌿</div>
           <h3>5+ Referrals</h3>
           <div class="reward-tier-amount">$75</div>
           <div class="reward-tier-sub">per successful booking</div>
@@ -578,7 +578,7 @@
           <a href="#get-link" class="btn" style="width:100%;justify-content:center;background:var(--gold);color:var(--green-deep);border:none;">Start Referring</a>
         </div>
         <div class="reward-tier">
-          <div class="reward-tier-icon"></div>
+          <div class="reward-tier-icon">🏡</div>
           <h3>Refer an Owner</h3>
           <div class="reward-tier-amount">$250</div>
           <div class="reward-tier-sub">when their property goes live</div>
@@ -605,19 +605,19 @@
           <p>If you know someone with a cottage, chalet, or luxury property that would be perfect for Bonsai Stays — send them our way. When their property goes live and receives its first booking, you pocket $250 in stay credit.</p>
           <div class="owner-perks">
             <div class="owner-perk">
-              <div class="owner-perk-icon"></div>
+              <div class="owner-perk-icon">💰</div>
               $250 credit for you — no limits on how many owners you refer
             </div>
             <div class="owner-perk">
-              <div class="owner-perk-icon"></div>
+              <div class="owner-perk-icon">🤝</div>
               Your referred owners get white-glove onboarding by our team
             </div>
             <div class="owner-perk">
-              <div class="owner-perk-icon"></div>
+              <div class="owner-perk-icon">📊</div>
               Track your owner referrals in your account dashboard
             </div>
           </div>
-          <a href="../partners/list-your-property.html" class="btn" style="background:var(--gold);color:var(--green-deep);border:none;">Refer a Property Owner </a>
+          <a href="../partners/list-your-property.html" class="btn" style="background:var(--gold);color:var(--green-deep);border:none;">Refer a Property Owner →</a>
         </div>
         <div class="owner-amount">
           <div class="big-num">$250</div>
@@ -750,8 +750,8 @@
             <li><a href="about.html">About Us</a></li>
             <li><a href="../partners/index.html">For Partners</a></li>
             <li><a href="../careers.html">Careers</a></li>
-            <li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
+            <li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li>
             <li><a href="#">Privacy Policy</a></li>
             <li><a href="#">Terms of Service</a></li>
@@ -825,8 +825,8 @@
       const input = document.getElementById('ref-link-input');
       navigator.clipboard.writeText(input.value).then(() => {
         const btn = document.querySelector('.link-display button');
-        btn.textContent = ' Copied!';
-        setTimeout(() => { btn.textContent = ' Copy'; }, 2500);
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = '📋 Copy'; }, 2500);
       });
     }
 
