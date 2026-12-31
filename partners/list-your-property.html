@@ -41,7 +41,7 @@
     .list-hero::before {
       content: '';
       position: absolute; inset: 0;
-      background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1800&q=60&auto=format&fit=crop');
+      background-image: url('../assets/photos/goldenwood-exterior.jpg');
       background-size: cover; background-position: center 30%;
       opacity: 0.18;
     }
@@ -187,6 +187,90 @@
 
     @media (max-width: 1024px) { .form-layout { grid-template-columns: 1fr; } .sidebar-sticky { position: static; } }
     @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } .benefits-grid { grid-template-columns: repeat(2, 1fr); } .platform-grid { grid-template-columns: 1fr 1fr; } }
+
+    /* Wizard */
+    .wizard-shell {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 88px 0 112px;
+      background: #2C2118;
+    }
+    .wizard-bg {
+      position: absolute;
+      inset: -28px;
+      width: calc(100% + 56px);
+      height: calc(100% + 56px);
+      object-fit: cover;
+      object-position: center 60%;
+      filter: blur(16px);
+      transform: scale(1.04);
+      z-index: 0;
+    }
+    .wizard-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(180deg, rgba(44, 33, 24, 0.72) 0%, rgba(63, 46, 34, 0.62) 48%, rgba(44, 33, 24, 0.78) 100%);
+    }
+    .wizard-shell .container { position: relative; z-index: 2; }
+    .wizard-card {
+      background: rgba(251, 247, 241, 0.97);
+      border: 1px solid rgba(231, 220, 203, 0.95);
+      border-radius: 24px;
+      padding: 40px 36px;
+      max-width: 760px;
+      margin: 0 auto;
+      box-shadow: 0 22px 60px rgba(28, 20, 14, 0.38), 0 2px 0 rgba(255,255,255,0.45) inset;
+    }
+    .wizard-shell .success-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(251, 247, 241, 0.97);
+      border-color: rgba(231, 220, 203, 0.95);
+      box-shadow: 0 22px 60px rgba(28, 20, 14, 0.38);
+      max-width: 760px;
+      margin: 28px auto 0;
+    }
+    .wizard-progress { margin-bottom: 28px; }
+    .wizard-progress-label {
+      display: flex; justify-content: space-between; gap: 12px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--green-deep); margin-bottom: 10px;
+    }
+    .wizard-bar { height: 6px; background: var(--cream-dark); border-radius: 99px; overflow: hidden; }
+    .wizard-bar > span { display: block; height: 100%; background: var(--green-deep); width: 0; transition: width 0.25s ease; }
+    .wizard-steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .wizard-steps span {
+      font-size: 0.72rem; color: var(--gray-mid); padding: 4px 8px;
+      border: 1px solid var(--gray-pale); border-radius: 8px;
+    }
+    .wizard-steps span.current { color: var(--green-deep); border-color: var(--green-deep); font-weight: 600; }
+    .wizard-steps span.done { color: var(--green-mid); }
+    .wizard-pane { display: none; }
+    .wizard-pane.active { display: block; }
+    .wizard-pane h2 { margin-bottom: 8px; }
+    .wizard-pane > p { margin-bottom: 24px; }
+    .wizard-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .wizard-actions [hidden], .wizard-progress[hidden] { display: none !important; }
+    .wizard-actions .btn { min-width: 120px; justify-content: center; }
+    .wizard-error { color: #8A2B2B; font-size: 0.88rem; margin-top: 12px; display: none; }
+    .review-list { display: grid; gap: 10px; }
+    .review-row { display: grid; grid-template-columns: 180px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gray-pale); }
+    .review-row dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-deep); }
+    .review-row dd { color: var(--charcoal); font-size: 0.92rem; }
+    .intro-points { display: grid; gap: 12px; margin: 20px 0 8px; }
+    .intro-points li { color: var(--gray-mid); }
+    @media (max-width: 640px) {
+      .wizard-shell { padding: 40px 0 64px; }
+      .wizard-shell .container { padding-left: 16px; padding-right: 16px; }
+      .wizard-bg { filter: blur(10px); inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); }
+      .wizard-card, .success-card { padding: 24px 18px; border-radius: 18px; }
+      .review-row { grid-template-columns: 1fr; gap: 4px; }
+      .wizard-actions { flex-direction: column-reverse; }
+      .wizard-actions .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -200,7 +284,7 @@
       <ul class="nav-links">
         <li><a href="index.html">Overview</a></li>
             <li><a href="services.html">Services</a></li>
-            <li><a href="list-your-property.html" style="color:var(--green-deep);font-weight:600;">List Your Property</a></li>
+            <li><a href="list-your-property.html">List Your Property</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="shop.html">Shop</a></li>
             <li><a href="referral.html">Refer &amp; Earn</a></li>
@@ -235,22 +319,22 @@
     <div class="container">
       <div class="benefits-grid">
         <a class="benefit-item" href="/app/">
-          <div class="benefit-icon">🎯</div>
+          <div class="benefit-icon"></div>
           <div class="benefit-title">Quality Guest Audience</div>
           <div class="benefit-desc">Our Bon Voyage members are vetted, repeat travellers with above-average spend and care for the properties they stay in.</div>
         </a>
         <a class="benefit-item" href="/guests/properties.html">
-          <div class="benefit-icon">📅</div>
+          <div class="benefit-icon"></div>
           <div class="benefit-title">Live Calendar Sync</div>
           <div class="benefit-desc">Your availability syncs automatically from Airbnb, VRBO, and any other platform so you never get double-booked.</div>
         </a>
         <a class="benefit-item" href="/guests/properties.html">
-          <div class="benefit-icon">✨</div>
+          <div class="benefit-icon"></div>
           <div class="benefit-title">Premium Positioning</div>
           <div class="benefit-desc">Properties are showcased with professional copywriting and appear alongside our most highly-rated managed stays.</div>
         </a>
         <a class="benefit-item" href="/partners/services.html">
-          <div class="benefit-icon">🤝</div>
+          <div class="benefit-icon"></div>
           <div class="benefit-title">Lower Commission Than the Rest</div>
           <div class="benefit-desc">Our commission is significantly lower than Airbnb, VRBO, and Booking.com — so you keep more of what your property earns on every booking.</div>
         </a>
@@ -258,237 +342,224 @@
     </div>
   </div>
 
-  <div class="container">
-    <div class="form-layout">
-
-      <!-- Application Form -->
-      <div>
-        <div id="form-wrap">
-          <h2 style="margin-bottom:8px;">Apply to list your property</h2>
-          <p style="color:var(--gray-mid);margin-bottom:40px;font-size:0.95rem;line-height:1.65;">Tell us about your property and we'll be in touch within 2 business days. All listings are reviewed by our team before going live.</p>
-
-          <form class="application-form" id="application-form" onsubmit="submitApplication(event)">
-
-            <!-- Owner Info -->
-            <div class="form-section">
-              <div class="form-section-title">👤 Your Details</div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>First & Last Name *</label>
-                  <input type="text" id="owner-name" placeholder="Jane Smith" required />
-                </div>
-                <div class="form-group">
-                  <label>Email Address *</label>
-                  <input type="email" id="owner-email" placeholder="jane@example.com" required />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Phone Number</label>
-                  <input type="tel" id="owner-phone" placeholder="+1 (416) 555-0100" />
-                </div>
-                <div class="form-group">
-                  <label>How did you hear about us?</label>
-                  <select id="owner-source">
-                    <option value="">Select…</option>
-                    <option>Google / Search</option>
-                    <option>Instagram / Social Media</option>
-                    <option>Referral from another owner</option>
-                    <option>Airbnb / VRBO</option>
-                    <option>Word of mouth</option>
-                    <option>Other</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Property Info -->
-            <div class="form-section">
-              <div class="form-section-title">🏠 Property Details</div>
-              <div class="form-group">
-                <label>Property Name / Nickname *</label>
-                <input type="text" id="prop-name" placeholder="The Birchwood Cottage" required />
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>City / Area *</label>
-                  <input type="text" id="prop-city" placeholder="Muskoka, ON" required />
-                </div>
-                <div class="form-group">
-                  <label>Region</label>
-                  <select id="prop-region">
-                    <option value="">Select region…</option>
-                    <option>Cottage Country / Muskoka</option>
-                    <option>Prince Edward County</option>
-                    <option>Blue Mountain / Collingwood</option>
-                    <option>Niagara Region</option>
-                    <option>Wasaga Beach / Georgian Bay</option>
-                    <option>Toronto / GTA</option>
-                    <option>Ottawa</option>
-                    <option>Other Ontario</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Property Type</label>
-                  <select id="prop-type">
-                    <option value="">Select…</option>
-                    <option>Cottage / Cabin</option>
-                    <option>Chalet / Ski property</option>
-                    <option>Lakehouse</option>
-                    <option>House / Bungalow</option>
-                    <option>Condo / Apartment</option>
-                    <option>Farmhouse / Estate</option>
-                    <option>Luxury Villa</option>
-                    <option>Other</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Price Per Night ($)</label>
-                  <input type="number" id="prop-price" placeholder="290" min="0" />
-                  <span class="form-hint">Approximate average nightly rate</span>
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Bedrooms</label>
-                  <input type="number" id="prop-bedrooms" placeholder="3" min="1" max="20" />
-                </div>
-                <div class="form-group">
-                  <label>Bathrooms</label>
-                  <input type="number" id="prop-bathrooms" placeholder="2" min="1" max="20" />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Max Guests</label>
-                  <input type="number" id="prop-guests" placeholder="6" min="1" max="30" />
-                </div>
-                <div class="form-group">
-                  <label>Current Average Rating</label>
-                  <select id="prop-rating">
-                    <option value="">Select…</option>
-                    <option>5.0 ★★★★★</option>
-                    <option>4.9 ★★★★★</option>
-                    <option>4.8 ★★★★★</option>
-                    <option>4.7 ★★★★½</option>
-                    <option>4.5 – 4.6</option>
-                    <option>Below 4.5</option>
-                    <option>Not yet listed</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Current Platforms -->
-            <div class="form-section">
-              <div class="form-section-title">🌐 Where Are You Currently Listed?</div>
-              <p style="font-size:0.85rem;color:var(--gray-mid);margin-bottom:4px;">Select all that apply</p>
-              <div class="platform-grid">
-                <label class="platform-chip"><input type="checkbox" name="platform" value="Airbnb" /> Airbnb</label>
-                <label class="platform-chip"><input type="checkbox" name="platform" value="VRBO" /> VRBO</label>
-                <label class="platform-chip"><input type="checkbox" name="platform" value="Booking.com" /> Booking.com</label>
-                <label class="platform-chip"><input type="checkbox" name="platform" value="Expedia" /> Expedia</label>
-                <label class="platform-chip"><input type="checkbox" name="platform" value="Direct website" /> Own website</label>
-                <label class="platform-chip"><input type="checkbox" name="platform" value="Not listed yet" /> Not listed yet</label>
-              </div>
-            </div>
-
-            <!-- About the Property -->
-            <div class="form-section">
-              <div class="form-section-title">✍️ Tell Us About Your Property</div>
-              <div class="form-group">
-                <label>What makes your property special?</label>
-                <textarea id="prop-description" placeholder="e.g. Lakefront cottage with private dock, stunning sunset views, recently renovated kitchen, hot tub on the deck…"></textarea>
-              </div>
-              <div class="form-group">
-                <label>Cover Photo URL <span style="font-weight:400;text-transform:none;font-size:0.78rem;color:var(--gray-light);">(optional)</span></label>
-                <input type="url" id="prop-photo" placeholder="https://..." />
-                <span class="form-hint">Link to your best photo — we can source professional shots later.</span>
-              </div>
-              <div class="form-group">
-                <label>Airbnb or VRBO Listing Link <span style="font-weight:400;text-transform:none;font-size:0.78rem;color:var(--gray-light);">(optional)</span></label>
-                <input type="url" id="prop-listing-url" placeholder="https://www.airbnb.ca/rooms/..." />
-                <span class="form-hint">Helps us understand your current positioning.</span>
-              </div>
-              <div class="form-group">
-                <label>Anything else you'd like us to know?</label>
-                <textarea id="prop-notes" placeholder="Seasonal availability, unique features, management history, questions for us…" style="min-height:80px;"></textarea>
-              </div>
-            </div>
-
-            <div id="form-error" class="error-msg" style="display:none;"></div>
-
-            <div>
-              <button type="submit" class="submit-btn" id="submit-btn">
-                Submit Application
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </button>
-              <p style="font-size:0.78rem;color:var(--gray-light);margin-top:12px;">We review every application personally. You'll hear from us within 2 business days.</p>
-            </div>
-
-          </form>
+  <section class="wizard-shell" aria-label="Property application">
+    <img
+      class="wizard-bg"
+      src="../assets/photos/goldenwood-dock-blur-800.jpg"
+      srcset="../assets/photos/goldenwood-dock-blur-800.jpg 800w, ../assets/photos/goldenwood-dock-blur.jpg 1350w"
+      sizes="100vw"
+      alt=""
+      decoding="async"
+    />
+    <div class="wizard-overlay" aria-hidden="true"></div>
+    <div class="container">
+    <div id="form-wrap">
+      <div class="wizard-card">
+        <div class="wizard-progress" id="wizard-progress" hidden>
+          <div class="wizard-progress-label">
+            <span id="wizard-step-label">Step 1 of 6</span>
+            <span id="wizard-step-name">Property basics</span>
+          </div>
+          <div class="wizard-bar" aria-hidden="true"><span id="wizard-bar-fill"></span></div>
+          <div class="wizard-steps" id="wizard-step-pills"></div>
         </div>
+
+        <form class="application-form" id="application-form" novalidate onsubmit="submitApplication(event)">
+          <div class="wizard-pane active" data-step="0" id="pane-intro">
+            <h2>Apply to list your property</h2>
+            <p>Tell us about your property in a few short steps. We review every application and reply within 2 business days.</p>
+            <ol class="intro-points">
+              <li>Share the basics: name, type, size, and nightly rate.</li>
+              <li>Add the location and how the home is listed today.</li>
+              <li>Include photos or listing links if you have them.</li>
+              <li>Leave your contact details, review, and submit.</li>
+            </ol>
+            <p>Listing with us does not require our cleaning or management services. It is a standalone channel to reach more guests.</p>
+          </div>
+
+          <div class="wizard-pane" data-step="1" id="pane-basics">
+            <h2>Property basics</h2>
+            <p>Start with the name guests will recognise and the size of the home.</p>
+            <div class="form-group">
+              <label for="prop-name">Property Name / Nickname *</label>
+              <input type="text" id="prop-name" placeholder="The Birchwood Cottage" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prop-type">Property Type</label>
+                <select id="prop-type">
+                  <option value="">Select…</option>
+                  <option>Cottage / Cabin</option>
+                  <option>Chalet / Ski property</option>
+                  <option>Lakehouse</option>
+                  <option>House / Bungalow</option>
+                  <option>Condo / Apartment</option>
+                  <option>Farmhouse / Estate</option>
+                  <option>Luxury Villa</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="prop-price">Price Per Night ($)</label>
+                <input type="number" id="prop-price" placeholder="290" min="0" />
+                <span class="form-hint">Approximate average nightly rate</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prop-bedrooms">Bedrooms</label>
+                <input type="number" id="prop-bedrooms" placeholder="3" min="1" max="20" />
+              </div>
+              <div class="form-group">
+                <label for="prop-bathrooms">Bathrooms</label>
+                <input type="number" id="prop-bathrooms" placeholder="2" min="1" max="20" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prop-guests">Max Guests</label>
+                <input type="number" id="prop-guests" placeholder="6" min="1" max="30" />
+              </div>
+              <div class="form-group">
+                <label for="prop-rating">Current Average Rating</label>
+                <select id="prop-rating">
+                  <option value="">Select…</option>
+                  <option>5.0</option>
+                  <option>4.9</option>
+                  <option>4.8</option>
+                  <option>4.7</option>
+                  <option>4.5 – 4.6</option>
+                  <option>Below 4.5</option>
+                  <option>Not yet listed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-pane" data-step="2" id="pane-location">
+            <h2>Location</h2>
+            <p>Where is the property, and which market does it sit in?</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prop-city">City / Area *</label>
+                <input type="text" id="prop-city" placeholder="Muskoka, ON" required />
+              </div>
+              <div class="form-group">
+                <label for="prop-region">Region</label>
+                <select id="prop-region">
+                  <option value="">Select region…</option>
+                  <option>Cottage Country / Muskoka</option>
+                  <option>Prince Edward County</option>
+                  <option>Blue Mountain / Collingwood</option>
+                  <option>Niagara Region</option>
+                  <option>Wasaga Beach / Georgian Bay</option>
+                  <option>Toronto / GTA</option>
+                  <option>Ottawa</option>
+                  <option>Other Ontario</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-pane" data-step="3" id="pane-details">
+            <h2>Details and amenities</h2>
+            <p>Tell us where the home is listed today and what makes it special.</p>
+            <p style="font-size:0.85rem;color:var(--gray-mid);margin-bottom:4px;">Select all that apply</p>
+            <div class="platform-grid">
+              <label class="platform-chip"><input type="checkbox" name="platform" value="Airbnb" /> Airbnb</label>
+              <label class="platform-chip"><input type="checkbox" name="platform" value="VRBO" /> VRBO</label>
+              <label class="platform-chip"><input type="checkbox" name="platform" value="Booking.com" /> Booking.com</label>
+              <label class="platform-chip"><input type="checkbox" name="platform" value="Expedia" /> Expedia</label>
+              <label class="platform-chip"><input type="checkbox" name="platform" value="Direct website" /> Own website</label>
+              <label class="platform-chip"><input type="checkbox" name="platform" value="Not listed yet" /> Not listed yet</label>
+            </div>
+            <div class="form-group" style="margin-top:20px;">
+              <label for="prop-description">What makes your property special?</label>
+              <textarea id="prop-description" placeholder="e.g. Lakefront cottage with private dock, stunning sunset views, recently renovated kitchen, hot tub on the deck…"></textarea>
+            </div>
+          </div>
+
+          <div class="wizard-pane" data-step="4" id="pane-photos">
+            <h2>Photos and notes</h2>
+            <p>Links are optional. We can arrange photography later if needed.</p>
+            <div class="form-group">
+              <label for="prop-photo">Cover Photo URL <span style="font-weight:400;text-transform:none;font-size:0.78rem;color:var(--gray-light);">(optional)</span></label>
+              <input type="url" id="prop-photo" placeholder="https://..." />
+              <span class="form-hint">Link to your best photo — we can source professional shots later.</span>
+            </div>
+            <div class="form-group">
+              <label for="prop-listing-url">Airbnb or VRBO Listing Link <span style="font-weight:400;text-transform:none;font-size:0.78rem;color:var(--gray-light);">(optional)</span></label>
+              <input type="url" id="prop-listing-url" placeholder="https://www.airbnb.ca/rooms/..." />
+              <span class="form-hint">Helps us understand your current positioning.</span>
+            </div>
+            <div class="form-group">
+              <label for="prop-notes">Anything else you'd like us to know?</label>
+              <textarea id="prop-notes" placeholder="Seasonal availability, unique features, management history, questions for us…" style="min-height:80px;"></textarea>
+            </div>
+          </div>
+
+          <div class="wizard-pane" data-step="5" id="pane-contact">
+            <h2>Your contact details</h2>
+            <p>We will use these to follow up on the application.</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="owner-name">First & Last Name *</label>
+                <input type="text" id="owner-name" placeholder="Jane Smith" required />
+              </div>
+              <div class="form-group">
+                <label for="owner-email">Email Address *</label>
+                <input type="email" id="owner-email" placeholder="jane@example.com" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="owner-phone">Phone Number</label>
+                <input type="tel" id="owner-phone" placeholder="+1 (416) 555-0100" />
+              </div>
+              <div class="form-group">
+                <label for="owner-source">How did you hear about us?</label>
+                <select id="owner-source">
+                  <option value="">Select…</option>
+                  <option>Google / Search</option>
+                  <option>Instagram / Social Media</option>
+                  <option>Referral from another owner</option>
+                  <option>Airbnb / VRBO</option>
+                  <option>Word of mouth</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-pane" data-step="6" id="pane-review">
+            <h2>Review and submit</h2>
+            <p>Check the details below. You can go back to change anything before sending.</p>
+            <dl class="review-list" id="review-list"></dl>
+            <div id="form-error" class="error-msg" style="display:none;"></div>
+          </div>
+
+          <div class="wizard-error" id="wizard-error" role="alert"></div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn btn-outline" id="wizard-back" hidden>Back</button>
+            <button type="button" class="btn btn-primary" id="wizard-next">Start application</button>
+            <button type="submit" class="submit-btn" id="submit-btn" hidden>Submit Application</button>
+          </div>
+          <p style="font-size:0.78rem;color:var(--gray-light);margin-top:12px;">We review every application personally. You'll hear from us within 2 business days.</p>
+        </form>
+      </div>
+    </div>
 
         <!-- Success state -->
         <div class="success-card" id="success-card">
-          <div class="success-icon">🌿</div>
+          <div class="success-icon"></div>
           <h2>Application received!</h2>
           <p>Thank you for applying to list your property with Bonsai Stays. Our team will review your application and be in touch within 2 business days.</p>
-          <p style="margin-top:16px;">In the meantime, feel free to explore our <a href="services.html" style="color:var(--green-deep);font-weight:600;">full range of services</a> or <a href="index.html" style="color:var(--green-deep);font-weight:600;">learn more about our management program</a>.</p>
+          <p style="margin-top:16px;">In the meantime, feel free to explore our <a href="services.html">full range of services</a> or <a href="index.html">learn more about our management program</a>.</p>
         </div>
-      </div>
-
-      <!-- Sidebar -->
-      <div>
-        <div class="sidebar-sticky">
-
-          <div class="sidebar-card featured">
-            <h4>🏅 What We Look For</h4>
-            <p>Bonsai Stays is a curated platform — we personally review every listing to ensure it meets our guest experience standards.</p>
-            <ul class="criteria-list">
-              <li><span>⭐</span><span>Properties with a 4.7+ average rating (or new builds with strong potential)</span></li>
-            <li><span>📍</span><span>Located in Ontario markets we cover — Muskoka, PEC, Blue Mountain, Niagara, Toronto and more</span></li>
-            <li><span>🛏</span><span>Well-furnished, professionally presented, and properly equipped for guests</span></li>
-            <li><span>🤝</span><span>Owners who care about guest experience and are open to feedback</span></li>
-            </ul>
-          </div>
-
-          <div class="sidebar-card">
-            <h4>How it works</h4>
-            <div class="process-steps">
-              <div class="process-step">
-                <div class="step-num">1</div>
-                <div class="step-text"><strong>Submit your application</strong>Tell us about your property using this form.</div>
-              </div>
-              <div class="process-step">
-                <div class="step-num">2</div>
-                <div class="step-text"><strong>We review & reach out</strong>Our team reviews every application within 2 business days and contacts you to discuss fit.</div>
-              </div>
-              <div class="process-step">
-                <div class="step-num">3</div>
-                <div class="step-text"><strong>Onboarding & photography</strong>We create your listing, sync your calendars, and coordinate photography if needed.</div>
-              </div>
-              <div class="process-step">
-                <div class="step-num">4</div>
-                <div class="step-text"><strong>Go live</strong>Your property appears on our site and is promoted to our Bon Voyage member audience.</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="sidebar-card" style="background:var(--cream);border-color:var(--cream-dark);">
-            <h4>Already manage your own operations?</h4>
-            <p>Listing with us doesn't require using our cleaning or management services. It's a standalone channel to reach more guests.</p>
-            <p style="margin-top:10px;">Of course, many owners choose to combine both — and those properties consistently rank highest on our platform.</p>
-            <a href="services.html" style="display:inline-block;margin-top:14px;font-size:0.85rem;font-weight:600;color:var(--green-deep);text-decoration:underline;text-underline-offset:3px;">Explore our services →</a>
-          </div>
-
-        </div>
-      </div>
-
     </div>
-  </div>
+  </section>
+
 
   <footer class="footer">
     <div class="container">
@@ -498,8 +569,8 @@
           <p class="footer-desc">Premium short-term rental management and curated guest experiences across Ontario.</p>
         </div>
         <div class="footer-col"><h5>Partners</h5><ul><li><a href="index.html">Overview</a></li><li><a href="services.html">Our Services</a></li><li><a href="list-your-property.html">List Your Property</a></li><li><a href="quote.html">Get a Quote</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="shop.html">Shop</a></li><li><a href="../guests/index.html">For Guests</a></li><li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="shop.html">Shop</a></li><li><a href="../guests/index.html">For Guests</a></li><li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li></ul></div>
         <div class="footer-col"><h5>Legal</h5><ul><li><a href="referral.html">Refer a Property / Business</a></li>
             <li><a href="../guests/referral.html">Guest Referral Program</a></li>
@@ -515,6 +586,128 @@
     'https://zmbhpebiiyqdfqznruwz.supabase.co',
     'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
   );
+
+  const WIZARD_STEPS = [
+    { name: 'Introduction' },
+    { name: 'Property basics', required: ['prop-name'] },
+    { name: 'Location', required: ['prop-city'] },
+    { name: 'Details and amenities' },
+    { name: 'Photos and notes' },
+    { name: 'Contact', required: ['owner-name', 'owner-email'] },
+    { name: 'Review and submit' }
+  ];
+  let wizardStep = 0;
+  let wizardHasRendered = false;
+
+  function fieldValue(id) {
+    const el = document.getElementById(id);
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function showWizardError(msg) {
+    const err = document.getElementById('wizard-error');
+    err.textContent = msg || '';
+    err.style.display = msg ? 'block' : 'none';
+  }
+
+  function validateStep(step) {
+    const conf = WIZARD_STEPS[step] || {};
+    const required = conf.required || [];
+    for (const id of required) {
+      const el = document.getElementById(id);
+      const val = fieldValue(id);
+      if (!val) {
+        showWizardError('Please complete the required fields on this step.');
+        if (el) el.focus();
+        return false;
+      }
+      if (id === 'owner-email' && val.indexOf('@') < 1) {
+        showWizardError('Please enter a valid email address.');
+        el.focus();
+        return false;
+      }
+    }
+    showWizardError('');
+    return true;
+  }
+
+  function fillReview() {
+    const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(el => el.value);
+    const rows = [
+      ['Property', fieldValue('prop-name')],
+      ['Type', fieldValue('prop-type')],
+      ['Nightly rate', fieldValue('prop-price')],
+      ['Bedrooms', fieldValue('prop-bedrooms')],
+      ['Bathrooms', fieldValue('prop-bathrooms')],
+      ['Max guests', fieldValue('prop-guests')],
+      ['Rating', fieldValue('prop-rating')],
+      ['City / area', fieldValue('prop-city')],
+      ['Region', fieldValue('prop-region')],
+      ['Listed on', platforms.join(', ')],
+      ['Description', fieldValue('prop-description')],
+      ['Photo URL', fieldValue('prop-photo')],
+      ['Listing link', fieldValue('prop-listing-url')],
+      ['Notes', fieldValue('prop-notes')],
+      ['Name', fieldValue('owner-name')],
+      ['Email', fieldValue('owner-email')],
+      ['Phone', fieldValue('owner-phone')],
+      ['Heard about us', fieldValue('owner-source')]
+    ];
+    document.getElementById('review-list').innerHTML = rows.map(([k,v]) =>
+      '<div class="review-row"><dt>' + k + '</dt><dd>' + (v || '—') + '</dd></div>'
+    ).join('');
+  }
+
+  function renderWizard() {
+    document.querySelectorAll('.wizard-pane').forEach(pane => {
+      pane.classList.toggle('active', Number(pane.dataset.step) === wizardStep);
+    });
+    const progress = document.getElementById('wizard-progress');
+    const back = document.getElementById('wizard-back');
+    const next = document.getElementById('wizard-next');
+    const submit = document.getElementById('submit-btn');
+    const onIntro = wizardStep === 0;
+    const onReview = wizardStep === WIZARD_STEPS.length - 1;
+    progress.hidden = onIntro;
+    back.hidden = onIntro;
+    next.hidden = onReview;
+    submit.hidden = !onReview;
+    next.textContent = onIntro ? 'Start application' : 'Next';
+    if (!onIntro) {
+      const shown = wizardStep;
+      document.getElementById('wizard-step-label').textContent = 'Step ' + shown + ' of 6';
+      document.getElementById('wizard-step-name').textContent = WIZARD_STEPS[wizardStep].name;
+      document.getElementById('wizard-bar-fill').style.width = ((shown / 6) * 100) + '%';
+      document.getElementById('wizard-step-pills').innerHTML = WIZARD_STEPS.slice(1).map((s, i) => {
+        const n = i + 1;
+        const cls = n === wizardStep ? 'current' : (n < wizardStep ? 'done' : '');
+        return '<span class="' + cls + '">' + n + '. ' + s.name + '</span>';
+      }).join('');
+    }
+    if (onReview) fillReview();
+    const heading = document.querySelector('.wizard-pane.active h2');
+    if (heading) heading.setAttribute('tabindex', '-1');
+    if (heading && wizardHasRendered) heading.focus();
+    wizardHasRendered = true;
+  }
+
+  document.getElementById('wizard-next').addEventListener('click', function () {
+    if (wizardStep > 0 && !validateStep(wizardStep)) return;
+    wizardStep = Math.min(wizardStep + 1, WIZARD_STEPS.length - 1);
+    renderWizard();
+  });
+  document.getElementById('wizard-back').addEventListener('click', function () {
+    wizardStep = Math.max(wizardStep - 1, 0);
+    showWizardError('');
+    renderWizard();
+  });
+  document.getElementById('application-form').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.tagName !== 'TEXTAREA' && wizardStep < WIZARD_STEPS.length - 1) {
+      e.preventDefault();
+      document.getElementById('wizard-next').click();
+    }
+  });
+  renderWizard();
 
   async function submitApplication(e) {
     e.preventDefault();

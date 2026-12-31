@@ -1,3 +1,159 @@
+/* Shared public-site header. Guest pages and partner pages each keep their own tab set. */
+(function () {
+  var GUEST_TABS = [
+    { href: '/guests/properties.html', label: 'Properties', match: [/^\/guests\/properties/, /^\/guests\/property/, /^\/guests\/markets\//, /^\/guests\/book/] },
+    { href: '/guests/experiences.html', label: 'Experiences', match: [/^\/guests\/experiences/] },
+    { href: '/guests/collections.html', label: 'Collections', match: [/^\/guests\/collections/] },
+    { href: '/guests/shop.html', label: 'Shop', match: [/^\/guests\/shop/, /^\/guests\/order/] },
+    { href: '/guests/loyalty.html', label: 'Bon Voyage', match: [/^\/guests\/loyalty/] },
+    { href: '/guests/referral.html', label: 'Refer a Friend', match: [/^\/guests\/referral/] },
+    { href: '/guests/about.html', label: 'About', match: [/^\/guests\/about/] }
+  ];
+
+  var PARTNER_TABS = [
+    { href: '/partners/index.html', label: 'Overview', match: [/^\/partners\/?$/, /^\/partners\/index/] },
+    { href: '/partners/services.html', label: 'Services', match: [/^\/partners\/services/, /^\/partners\/for-businesses/] },
+    { href: '/partners/list-your-property.html', label: 'List Your Property', match: [/^\/partners\/list-your-property/] },
+    { href: '/partners/about.html', label: 'About', match: [/^\/partners\/about/] },
+    { href: '/partners/shop.html', label: 'Shop', match: [/^\/partners\/shop/] },
+    { href: '/partners/quote.html', label: 'Get a Quote', match: [/^\/partners\/quote/] },
+    { href: '/contact.html', label: 'Contact', match: [/^\/contact/] },
+    { href: '/partners/referral.html', label: 'Refer & Earn', match: [/^\/partners\/referral/] }
+  ];
+
+  var COMPANY_TABS = [
+    { href: '/guests/index.html', label: 'For Guests', match: [/^\/guests(\/|$)/] },
+    { href: '/partners/index.html', label: 'For Partners', match: [/^\/partners(\/|$)/] },
+    { href: '/guests/about.html', label: 'About', match: [/^\/guests\/about/, /^\/careers/] },
+    { href: '/contact.html', label: 'Contact', match: [/^\/contact/, /^\/book-a-call/] }
+  ];
+
+  function pathNow() {
+    var p = location.pathname || '/';
+    if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+    return p;
+  }
+
+  function isCurrent(tab) {
+    var p = pathNow();
+    return tab.match.some(function (re) { return re.test(p); });
+  }
+
+  function isShopPage() {
+    return /\/(guests|partners)\/shop(\.html)?$/.test(pathNow());
+  }
+
+  function sectionNow() {
+    var p = pathNow();
+    if (p === '/' || p === '/index.html' || p === '/index') return 'home';
+    if (/^\/partners(\/|$)/.test(p)) return 'partner';
+    if (/^\/guests(\/|$)/.test(p)) return 'guest';
+    return 'company';
+  }
+
+  function tabsFor(section) {
+    if (section === 'partner') return PARTNER_TABS;
+    if (section === 'guest') return GUEST_TABS;
+    return COMPANY_TABS;
+  }
+
+  function ctaHTML(section) {
+    var cart = isShopPage()
+      ? '<button class="cart-btn" type="button" onclick="openCart()">Cart <span class="cart-count hidden" id="navCartCount">0</span></button>'
+      : '';
+
+    if (section === 'partner') {
+      return (
+        '<div class="nav-cta">' +
+          cart +
+          '<div class="nav-login">' +
+            '<button type="button" class="btn btn-outline nav-login-toggle" aria-expanded="false" aria-haspopup="true">Log In</button>' +
+            '<div class="nav-login-menu" aria-label="Log in options">' +
+              '<a href="https://housekeeping-hub.vercel.app/login" target="_blank" rel="noopener noreferrer">Housekeeping &amp; Ops Portal<span>Cleaning schedules, turnover photos &amp; tasks</span></a>' +
+              '<a href="/owner/login.html">Owner Portal<span>Property details, calendar &amp; stays</span></a>' +
+            '</div>' +
+          '</div>' +
+          '<a href="/guests/index.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">For Guests</a>' +
+          '<a href="/partners/quote.html" class="btn btn-gold" style="padding:10px 18px;font-size:0.82rem;">Get Started</a>' +
+        '</div>'
+      );
+    }
+
+    if (section === 'guest') {
+      return (
+        '<div class="nav-cta">' +
+          cart +
+          '<a href="/app/" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem;">Member Login</a>' +
+          '<a href="/partners/index.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">For Partners</a>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<div class="nav-cta">' +
+        '<a href="/guests/properties.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">Browse Stays</a>' +
+        '<a href="/partners/index.html" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem;">Partner with Us</a>' +
+      '</div>'
+    );
+  }
+
+  function headerHTML() {
+    var section = sectionNow();
+    var links = tabsFor(section).map(function (tab) {
+      var current = isCurrent(tab) ? ' aria-current="page"' : '';
+      return '<li><a href="' + tab.href + '"' + current + '>' + tab.label + '</a></li>';
+    }).join('');
+
+    var badge = section === 'partner'
+      ? '<span class="nav-badge partner">Partners</span>'
+      : section === 'guest'
+        ? '<span class="nav-badge guest">Guests</span>'
+        : '';
+
+    return (
+      '<div class="nav-inner">' +
+        '<a href="/" class="nav-logo">' +
+          '<img src="/PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:52px;width:auto;display:block;" />' +
+          badge +
+        '</a>' +
+        '<ul class="nav-links">' + links + '</ul>' +
+        ctaHTML(section) +
+        '<button class="nav-hamburger" type="button" aria-label="Open menu" aria-expanded="false">' +
+          '<span></span><span></span><span></span>' +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function ensureHeader() {
+    var path = pathNow();
+    if (/^\/portal(\/|$)/.test(path) || /^\/admin(\/|$)/.test(path) || /^\/owner(\/|$)/.test(path) || /^\/app(\/|$)/.test(path)) {
+      return;
+    }
+    if (sectionNow() === 'home') {
+      var existing = document.querySelector('nav.nav');
+      if (existing) existing.remove();
+      return;
+    }
+
+    var nav = document.querySelector('nav.nav');
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.className = 'nav';
+      nav.id = 'mainNav';
+      var bookNav = document.querySelector('nav.book-nav');
+      if (bookNav) bookNav.replaceWith(nav);
+      else document.body.insertBefore(nav, document.body.firstChild);
+    }
+    nav.id = nav.id || 'mainNav';
+    nav.setAttribute('aria-label', 'Primary');
+    nav.innerHTML = headerHTML();
+  }
+
+  if (document.body) ensureHeader();
+  else document.addEventListener('DOMContentLoaded', ensureHeader);
+})();
+
 (function () {
   var nav       = document.querySelector('.nav');
   var hamburger = document.querySelector('.nav-hamburger');
