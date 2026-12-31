@@ -127,4 +127,5 @@ module.exports = {
   ensureGuestyWebhook,
   extractSecret,
   webhookList,
+  webhookIdOf,
 };
