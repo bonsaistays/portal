@@ -92,7 +92,7 @@ function ok(data) {
 async function getProperties(sb, id) {
   if (id) {
     const { data, error } = await sb
-      .from('properties')
+      .from('public_properties')
       .select(PROPERTY_PUBLIC_FIELDS)
       .eq('id', id)
       .eq('active', true)
@@ -103,7 +103,7 @@ async function getProperties(sb, id) {
   }
 
   const { data, error } = await sb
-    .from('properties')
+    .from('public_properties')
     .select(PROPERTY_PUBLIC_FIELDS)
     .eq('active', true)
     .order('name');
@@ -151,7 +151,7 @@ async function getAvailability(sb, params) {
 
   // Look up property name
   const { data: prop, error: propErr } = await sb
-    .from('properties')
+    .from('public_properties')
     .select('id, name, city')
     .eq('id', property_id)
     .eq('active', true)
@@ -187,7 +187,7 @@ async function getAll(sb, params) {
   if (from > to) return err(400, 'from must be before to');
 
   const { data: properties, error: propErr } = await sb
-    .from('properties')
+    .from('public_properties')
     .select(PROPERTY_PUBLIC_FIELDS)
     .eq('active', true)
     .order('name');
