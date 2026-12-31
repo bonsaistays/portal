@@ -10,6 +10,8 @@
 -- supabase/migrations/20261229220000_guesty_reservation_sync.sql
 -- supabase/migrations/20261231010000_guesty_calendar_price_sync.sql
 -- supabase/migrations/20261231053000_properties_archived_at.sql
+-- supabase/migrations/20261231060000_property_discounts.sql
+-- supabase/migrations/20261231120000_guesty_booking_push.sql
 -- so public reads, admin RLS, and portal-uploads writes are locked down.
 -- ============================================================
 

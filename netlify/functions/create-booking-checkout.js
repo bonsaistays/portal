@@ -12,10 +12,14 @@
  *   SUPABASE_SERVICE_KEY  — Supabase service role key (bypasses RLS)
  */
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const guestyAvailability = require('./lib/guesty-availability');
 const { guestNightlyPriceForDate } = require('./lib/guesty-price');
 
 const REDEEM_RATE = { Classic: 100, Black: 100, Gold: 90, Platinum: 75 };
+
+function getStripe() {
+  return require('stripe')(process.env.STRIPE_SECRET_KEY);
+}
 
 exports.handler = async (event) => {
   const headers = {
@@ -59,13 +63,13 @@ exports.handler = async (event) => {
   try {
     // 1. Look up property
     const propRes = await fetch(
-      `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(property_id)}&select=id,name,price,markup_percent,discount_type,discount_value&limit=1`,
+      `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(property_id)}&select=id,name,price,markup_percent,discount_type,discount_value,guesty_listing_id&limit=1`,
       { headers: sbHeaders }
     );
     let props = await propRes.json();
     if (!Array.isArray(props) || props.length === 0) {
       const fallbackRes = await fetch(
-        `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(property_id)}&select=id,name,price,markup_percent&limit=1`,
+        `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(property_id)}&select=id,name,price,markup_percent,guesty_listing_id&limit=1`,
         { headers: sbHeaders }
       );
       props = await fallbackRes.json();
@@ -100,7 +104,7 @@ exports.handler = async (event) => {
     const overrideMap = {};
     (Array.isArray(overrideRows) ? overrideRows : []).forEach(o => { overrideMap[o.date] = o; });
 
-    // 4. Calculate nightly total with markup and per-date custom prices
+    // 4. Calculate nightly total with markup, discounts, and per-date custom prices
     const startDate  = new Date(check_in + 'T12:00:00');
     let nightlyTotal = 0;
 
@@ -153,6 +157,23 @@ exports.handler = async (event) => {
 
     const finalCents = Math.max(totalCents - pointsDiscount, 100); // Stripe min $1.00
 
+    // Guesty-linked homes: re-check live availability before taking payment.
+    if (property.guesty_listing_id) {
+      const availability = await guestyAvailability.assertGuestyDatesAvailable({
+        listingId: property.guesty_listing_id,
+        checkIn: check_in,
+        checkOut: check_out,
+        guestsCount: num_guests,
+      });
+      if (!availability.ok) {
+        return {
+          statusCode: availability.unavailable ? 409 : 503,
+          headers,
+          body: JSON.stringify({ error: availability.error }),
+        };
+      }
+    }
+
     // 4. Insert booking as pending_payment (service key bypasses RLS)
     const bookingPayload = {
       guest_name,
@@ -167,15 +188,30 @@ exports.handler = async (event) => {
       status:           'pending_payment',
       member_id:        member_id || null,
       points_redeemed:  ptsToRedeem,
+      amount_paid_cents: finalCents,
+      currency:         'CAD',
+      source:           'portal',
     };
 
-    const insertRes = await fetch(`${SB_URL}/rest/v1/bookings`, {
+    let insertRes = await fetch(`${SB_URL}/rest/v1/bookings`, {
       method:  'POST',
       headers: { ...sbHeaders, Prefer: 'return=representation' },
       body:    JSON.stringify(bookingPayload),
     });
 
-    const insertText = await insertRes.text();
+    let insertText = await insertRes.text();
+    if (!insertRes.ok && /amount_paid_cents|stripe_checkout_session_id|source/i.test(insertText)) {
+      const fallbackPayload = { ...bookingPayload };
+      delete fallbackPayload.amount_paid_cents;
+      delete fallbackPayload.currency;
+      delete fallbackPayload.source;
+      insertRes = await fetch(`${SB_URL}/rest/v1/bookings`, {
+        method:  'POST',
+        headers: { ...sbHeaders, Prefer: 'return=representation' },
+        body:    JSON.stringify(fallbackPayload),
+      });
+      insertText = await insertRes.text();
+    }
     if (!insertRes.ok) throw new Error('Booking save failed: ' + insertText.slice(0, 300));
 
     let inserted;
@@ -192,7 +228,7 @@ exports.handler = async (event) => {
     const feesNote    = feesDetail.length ? ` · Fees: ${feesDetail.join(', ')}` : '';
     const pointsNote  = ptsToRedeem > 0 ? ` · ${ptsToRedeem.toLocaleString()} Bon Voyage points applied` : '';
 
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       mode:                 'payment',
       payment_method_types: ['card'],
       customer_email:       guest_email,
@@ -211,6 +247,20 @@ exports.handler = async (event) => {
       cancel_url:  `${baseUrl}?cancelled=1&booking_id=${bookingId}`,
       metadata:    { booking_id: bookingId, source: 'bonsai_booking' },
     });
+
+    const chargedCents = Number(session.amount_total);
+    const paidPatch = { stripe_checkout_session_id: session.id };
+    if (Number.isFinite(chargedCents) && chargedCents > 0) {
+      paidPatch.amount_paid_cents = chargedCents;
+    } else {
+      paidPatch.amount_paid_cents = finalCents;
+    }
+
+    await fetch(`${SB_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(bookingId)}`, {
+      method:  'PATCH',
+      headers: { ...sbHeaders, Prefer: 'return=minimal' },
+      body:    JSON.stringify(paidPatch),
+    }).catch(() => {});
 
     return {
       statusCode: 200,

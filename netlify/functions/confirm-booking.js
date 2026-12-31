@@ -4,6 +4,7 @@
  *
  * Verifies the Stripe Checkout Session was paid, marks the booking as confirmed,
  * deducts any redeemed loyalty points, and sends the host an SMS notification.
+ * Guesty reservation push is queued and never blocks this response.
  *
  * Required env vars:
  *   STRIPE_SECRET_KEY     — Stripe secret key
@@ -15,7 +16,17 @@
  *   NOTIFY_PHONE_TO       — (optional) host's phone number
  */
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { confirmPaidBooking } = require('./lib/booking-confirm');
+const { enqueueGuestyPush, triggerGuestyPushBackground } = require('./lib/guesty-push');
+const { createClient } = require('@supabase/supabase-js');
+
+function getStripe() {
+  return require('stripe')(process.env.STRIPE_SECRET_KEY);
+}
+
+function adminClient(sbUrl, sbKey) {
+  return createClient(sbUrl, sbKey, { auth: { persistSession: false } });
+}
 
 exports.handler = async (event) => {
   const headers = {
@@ -49,8 +60,7 @@ exports.handler = async (event) => {
   };
 
   try {
-    // 1. Verify payment with Stripe
-    const session = await stripe.checkout.sessions.retrieve(session_id);
+    const session = await getStripe().checkout.sessions.retrieve(session_id);
 
     if (session.payment_status !== 'paid') {
       return {
@@ -60,86 +70,43 @@ exports.handler = async (event) => {
       };
     }
 
-    // Verify the session belongs to this booking (prevents spoofing)
     if (session.metadata?.booking_id !== booking_id) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Session does not match booking' }) };
     }
 
-    // 2. Fetch booking record
-    const bookingRes = await fetch(
-      `${SB_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(booking_id)}&select=*&limit=1`,
+    const { booking, alreadyConfirmed } = await confirmPaidBooking({
+      sbUrl: SB_URL,
+      sbHeaders,
+      bookingId: booking_id,
+      session,
+    });
+
+    const propRes = await fetch(
+      `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(booking.property_id)}&select=name,guesty_listing_id&limit=1`,
       { headers: sbHeaders }
     );
-    const bookings = await bookingRes.json();
+    const props    = await propRes.json();
+    const property = props[0] || {};
+    const propName = property.name || booking.property_id;
 
-    if (!Array.isArray(bookings) || bookings.length === 0)
-      return { statusCode: 404, headers, body: JSON.stringify({ error: 'Booking not found' }) };
+    try {
+      const sb = adminClient(SB_URL, SB_KEY);
+      await enqueueGuestyPush(sb, booking, property);
+      await triggerGuestyPushBackground(booking_id);
+    } catch (pushErr) {
+      console.warn('Guesty push queue skipped:', pushErr.message);
+    }
 
-    const booking = bookings[0];
-
-    // Idempotency — already confirmed (e.g. page refreshed)
-    if (booking.status === 'confirmed') {
+    if (alreadyConfirmed) {
       return { statusCode: 200, headers, body: JSON.stringify({ confirmed: true, already_confirmed: true }) };
     }
 
-    // 3. Mark booking confirmed
-    const updateRes = await fetch(
-      `${SB_URL}/rest/v1/bookings?id=eq.${encodeURIComponent(booking_id)}`,
-      {
-        method:  'PATCH',
-        headers: { ...sbHeaders, Prefer: 'return=minimal' },
-        body:    JSON.stringify({ status: 'confirmed' }),
-      }
-    );
-    if (!updateRes.ok) {
-      const t = await updateRes.text();
-      throw new Error('Failed to confirm booking: ' + t.slice(0, 200));
-    }
-
-    // 4. Deduct redeemed loyalty points
-    if (booking.member_id && booking.points_redeemed > 0) {
-      const memRes = await fetch(
-        `${SB_URL}/rest/v1/members?id=eq.${encodeURIComponent(booking.member_id)}&select=points&limit=1`,
-        { headers: sbHeaders }
-      );
-      const members = await memRes.json();
-
-      if (Array.isArray(members) && members.length > 0) {
-        const newPoints = Math.max(0, (members[0].points || 0) - booking.points_redeemed);
-
-        await fetch(
-          `${SB_URL}/rest/v1/members?id=eq.${encodeURIComponent(booking.member_id)}`,
-          { method: 'PATCH', headers: sbHeaders, body: JSON.stringify({ points: newPoints }) }
-        );
-
-        await fetch(`${SB_URL}/rest/v1/points_history`, {
-          method:  'POST',
-          headers: sbHeaders,
-          body:    JSON.stringify({
-            member_id:   booking.member_id,
-            points:      -booking.points_redeemed,
-            description: `Redeemed on booking (check-in ${booking.check_in?.split('T')[0]})`,
-            booking_id,
-          }),
-        });
-      }
-    }
-
-    // 5. Notify host via SMS
     const TWILIO_SID   = process.env.TWILIO_ACCOUNT_SID;
     const TWILIO_TOKEN = process.env.TWILIO_AUTH_TOKEN;
     const TWILIO_FROM  = process.env.TWILIO_FROM_NUMBER;
     const NOTIFY_TO    = process.env.NOTIFY_PHONE_TO;
 
     if (TWILIO_SID && TWILIO_TOKEN && TWILIO_FROM && NOTIFY_TO && TWILIO_FROM !== 'PENDING') {
-      // Look up property name
-      const propRes = await fetch(
-        `${SB_URL}/rest/v1/properties?id=eq.${encodeURIComponent(booking.property_id)}&select=name&limit=1`,
-        { headers: sbHeaders }
-      );
-      const props    = await propRes.json();
-      const propName = props[0]?.name || booking.property_id;
-
       const msgLines = [
         `✅ NEW CONFIRMED BOOKING — ${propName}`,
         `Guest: ${booking.guest_name}`,
@@ -167,6 +134,7 @@ exports.handler = async (event) => {
 
   } catch (e) {
     console.error('confirm-booking error:', e.message);
-    return { statusCode: 500, headers, body: JSON.stringify({ error: e.message }) };
+    const status = e.status === 404 ? 404 : 500;
+    return { statusCode: status, headers, body: JSON.stringify({ error: e.message }) };
   }
 };
