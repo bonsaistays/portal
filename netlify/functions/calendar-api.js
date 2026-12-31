@@ -85,10 +85,15 @@ exports.handler = async (event) => {
       const start = `${yr}-${String(mo).padStart(2, '0')}-01`;
       const end   = new Date(yr, mo, 0).toISOString().split('T')[0];
 
-      const [{ data: overrides }, { data: prop }] = await Promise.all([
+      const [{ data: overrides }, propRes] = await Promise.all([
         adminSb.from('property_calendar_overrides').select('*').eq('property_id', property_id).gte('date', start).lte('date', end),
-        adminSb.from('properties').select('price, markup_percent, name, guesty_listing_id').eq('id', property_id).single(),
+        adminSb.from('properties').select('price, markup_percent, name, guesty_listing_id, discount_type, discount_value').eq('id', property_id).single(),
       ]);
+      let prop = propRes.data;
+      if (!prop) {
+        const fallback = await adminSb.from('properties').select('price, markup_percent, name, guesty_listing_id').eq('id', property_id).single();
+        prop = fallback.data;
+      }
 
       // Bookings — wrapped separately so a missing table doesn't break the whole call
       let bookingsData = [];
@@ -107,6 +112,16 @@ exports.handler = async (event) => {
         check_in: b.check_in, check_out: b.check_out, source: b.source, status: b.status,
       });
 
+      let discountRanges = [];
+      if (isAdmin) {
+        const { data: rangeRows } = await adminSb
+          .from('property_discount_ranges')
+          .select('*')
+          .eq('property_id', property_id)
+          .order('start_date');
+        discountRanges = rangeRows || [];
+      }
+
       return {
         statusCode: 200, headers: h,
         body: JSON.stringify({
@@ -114,6 +129,9 @@ exports.handler = async (event) => {
           bookings,
           base_price:     prop?.price || 0,
           markup_percent: isAdmin ? (prop?.markup_percent || 0) : null,
+          discount_type: isAdmin ? (prop?.discount_type || null) : null,
+          discount_value: isAdmin ? (prop?.discount_value ?? null) : null,
+          discount_ranges: isAdmin ? discountRanges : [],
           property_name:  prop?.name || '',
           guesty_listing_id: prop?.guesty_listing_id || null,
           prices_from_guesty: Boolean(prop?.guesty_listing_id),
@@ -249,6 +267,63 @@ exports.handler = async (event) => {
       if (!isAdmin) return { statusCode: 403, headers: h, body: JSON.stringify({ error: 'Admin only' }) };
       const { id } = params;
       const { error } = await adminSb.from('property_fees').delete().eq('id', id).eq('property_id', property_id);
+      if (error) throw error;
+      return { statusCode: 200, headers: h, body: JSON.stringify({ ok: true }) };
+    }
+
+    // ── POST: save property discount (admin only) ────────────────────────
+    if (action === 'save_discount') {
+      if (!isAdmin) return { statusCode: 403, headers: h, body: JSON.stringify({ error: 'Admin only' }) };
+      const type = params.discount_type ? String(params.discount_type).toLowerCase() : null;
+      const value = params.discount_value == null || params.discount_value === '' ? null : parseFloat(params.discount_value);
+      if (type && type !== 'percent' && type !== 'flat') {
+        return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'discount_type must be percent or flat' }) };
+      }
+      const { error } = await adminSb.from('properties')
+        .update({
+          discount_type: type && value != null ? type : null,
+          discount_value: type && value != null ? value : null,
+        })
+        .eq('id', property_id);
+      if (error) throw error;
+      return { statusCode: 200, headers: h, body: JSON.stringify({ ok: true }) };
+    }
+
+    // ── POST: save date-range discount (admin only) ──────────────────────
+    if (action === 'save_discount_range') {
+      if (!isAdmin) return { statusCode: 403, headers: h, body: JSON.stringify({ error: 'Admin only' }) };
+      const { id, start_date, end_date, discount_type, discount_value, label } = params;
+      const type = String(discount_type || '').toLowerCase();
+      if (!start_date || !end_date || (type !== 'percent' && type !== 'flat') || discount_value == null) {
+        return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'start_date, end_date, discount_type and discount_value required' }) };
+      }
+      if (end_date < start_date) {
+        return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'end_date must be on or after start_date' }) };
+      }
+      const row = {
+        property_id,
+        start_date,
+        end_date,
+        discount_type: type,
+        discount_value: parseFloat(discount_value),
+        label: label || null,
+        updated_at: new Date().toISOString(),
+      };
+      let res;
+      if (id) {
+        res = await adminSb.from('property_discount_ranges').update(row).eq('id', id).eq('property_id', property_id).select().single();
+      } else {
+        res = await adminSb.from('property_discount_ranges').insert(row).select().single();
+      }
+      if (res.error) throw res.error;
+      return { statusCode: 200, headers: h, body: JSON.stringify({ ok: true, range: res.data }) };
+    }
+
+    // ── POST: delete date-range discount (admin only) ────────────────────
+    if (action === 'delete_discount_range') {
+      if (!isAdmin) return { statusCode: 403, headers: h, body: JSON.stringify({ error: 'Admin only' }) };
+      const { id } = params;
+      const { error } = await adminSb.from('property_discount_ranges').delete().eq('id', id).eq('property_id', property_id);
       if (error) throw error;
       return { statusCode: 200, headers: h, body: JSON.stringify({ ok: true }) };
     }

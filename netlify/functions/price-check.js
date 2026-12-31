@@ -12,6 +12,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { guestNightlyPriceForDate } = require('./lib/guesty-price');
 
 const SB_URL = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
 const SB_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -41,18 +42,26 @@ exports.handler = async (event) => {
     const nights = Math.round((new Date(check_out) - new Date(check_in)) / 86400000);
     if (nights < 1) return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'Check-out must be after check-in' }) };
 
-    const [{ data: prop }, { data: overrides }, { data: fees }] = await Promise.all([
-      sb.from('properties').select('price, markup_percent, extra_fees, cleaning_fee').eq('id', property_id).single(),
+    const [{ data: prop }, { data: overrides }, { data: fees }, discountRes] = await Promise.all([
+      sb.from('properties').select('price, markup_percent, extra_fees, cleaning_fee, discount_type, discount_value').eq('id', property_id).single(),
       sb.from('property_calendar_overrides').select('date, is_blocked, custom_price')
         .eq('property_id', property_id).gte('date', check_in).lt('date', check_out),
       sb.from('property_fees').select('id, name, amount, fee_type')
         .eq('property_id', property_id).eq('is_active', true),
+      sb.from('property_discount_ranges').select('start_date, end_date, discount_type, discount_value, updated_at, created_at')
+        .eq('property_id', property_id).lte('start_date', check_out).gte('end_date', check_in),
     ]);
+    let pricedProp = prop;
+    if (!pricedProp) {
+      const fallback = await sb.from('properties').select('price, markup_percent, extra_fees, cleaning_fee').eq('id', property_id).single();
+      pricedProp = fallback.data;
+    }
+    const discountRanges = discountRes?.error ? [] : (discountRes?.data || []);
 
-    if (!prop) return { statusCode: 404, headers: h, body: JSON.stringify({ error: 'Property not found' }) };
+    if (!pricedProp) return { statusCode: 404, headers: h, body: JSON.stringify({ error: 'Property not found' }) };
 
+    const prop = pricedProp;
     const basePrice  = prop.price || 0;
-    const markupMult = 1 + ((prop.markup_percent || 0) / 100);
     const overrideMap = {};
     (overrides || []).forEach(o => { overrideMap[o.date] = o; });
 
@@ -69,8 +78,14 @@ exports.handler = async (event) => {
       if (ov?.is_blocked) {
         return { statusCode: 200, headers: h, body: JSON.stringify({ available: false, blocked_date: dateStr }) };
       }
-      const rate  = (ov?.custom_price != null) ? ov.custom_price : basePrice;
-      const final = Math.round(rate * markupMult * 100) / 100;
+      const final = guestNightlyPriceForDate({
+        customPrice: ov?.custom_price,
+        propertyPrice: basePrice,
+        markupPercent: prop.markup_percent,
+        date: dateStr,
+        propertyDiscount: { type: prop.discount_type, value: prop.discount_value },
+        ranges: discountRanges,
+      });
       nightlyTotal += final;
       nightlyBreakdown.push({ date: dateStr, price: final });
     }

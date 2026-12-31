@@ -172,10 +172,64 @@ function markupMultiplier(markupPercent) {
   return 1 + pct / 100;
 }
 
-function guestNightlyPrice(baseOrCustom, markupPercent) {
+function normalizeDiscount(discount) {
+  if (!discount) return null;
+  const type = String(discount.type || discount.discount_type || '').toLowerCase();
+  const value = Number(discount.value ?? discount.discount_value);
+  if ((type !== 'percent' && type !== 'flat') || !Number.isFinite(value) || value <= 0) return null;
+  return { type, value };
+}
+
+function applyDiscount(base, discount) {
+  const rate = finitePrice(base);
+  if (rate == null) return 0;
+  const normalized = normalizeDiscount(discount);
+  if (!normalized) return rate;
+  const cut = normalized.type === 'percent'
+    ? rate * (normalized.value / 100)
+    : normalized.value;
+  return Math.max(0, Math.round((rate - cut) * 100) / 100);
+}
+
+function resolveDiscountForDate(date, propertyDiscount, ranges) {
+  const day = dateOnly(date);
+  const hits = (ranges || []).filter((row) => {
+    const start = dateOnly(row.start_date);
+    const end = dateOnly(row.end_date);
+    return Boolean(day && start && end && start <= day && day <= end);
+  });
+  if (hits.length) {
+    hits.sort((a, b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')));
+    return normalizeDiscount(hits[0]);
+  }
+  return normalizeDiscount(propertyDiscount);
+}
+
+function nightlyBasePrice(customPrice, propertyPrice) {
+  if (customPrice != null && customPrice !== '') {
+    const custom = finitePrice(customPrice);
+    if (custom != null) return custom;
+  }
+  return finitePrice(propertyPrice) ?? 0;
+}
+
+/**
+ * Guest nightly price:
+ *   base (custom/Guesty price, else property price)
+ *   -> minus discount, never below 0
+ *   -> plus markup %
+ */
+function guestNightlyPrice(baseOrCustom, markupPercent, discount) {
   const rate = finitePrice(baseOrCustom);
   if (rate == null) return 0;
-  return Math.round(rate * markupMultiplier(markupPercent) * 100) / 100;
+  const afterDiscount = applyDiscount(rate, discount);
+  return Math.round(afterDiscount * markupMultiplier(markupPercent) * 100) / 100;
+}
+
+function guestNightlyPriceForDate({ customPrice, propertyPrice, markupPercent, date, propertyDiscount, ranges }) {
+  const base = nightlyBasePrice(customPrice, propertyPrice);
+  const discount = resolveDiscountForDate(date, propertyDiscount, ranges);
+  return guestNightlyPrice(base, markupPercent, discount);
 }
 
 function isManualPriceOverride(row) {
@@ -297,7 +351,12 @@ module.exports = {
   guestyDayAvailability,
   isGuestyOriginatedBlock,
   markupMultiplier,
+  normalizeDiscount,
+  applyDiscount,
+  resolveDiscountForDate,
+  nightlyBasePrice,
   guestNightlyPrice,
+  guestNightlyPriceForDate,
   isManualPriceOverride,
   planPriceUpsert,
   parseCalendarWebhook,

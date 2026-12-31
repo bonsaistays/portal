@@ -111,11 +111,45 @@
       <input type="number" id="markup-input" min="0" max="200" step="0.5" class="admin-input" style="width:68px;padding:7px 10px;" />
       <button onclick="saveMarkup()" class="btn-primary" style="padding:8px 14px;font-size:0.78rem;">Save</button>
     </div>
+    <div id="discount-wrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:0.82rem;font-weight:600;color:var(--a-charcoal);">Discount</span>
+      <select id="discount-type" class="admin-input" style="width:92px;padding:7px 8px;">
+        <option value="">None</option>
+        <option value="percent">%</option>
+        <option value="flat">$ / night</option>
+      </select>
+      <input type="number" id="discount-value" min="0" step="0.5" class="admin-input" style="width:72px;padding:7px 10px;" />
+      <button onclick="saveDiscount()" class="btn-primary" style="padding:8px 14px;font-size:0.78rem;">Save</button>
+    </div>
     <button id="btn-guesty-sync" onclick="syncFromGuestyNow()" class="btn-primary" style="display:none;padding:8px 14px;font-size:0.78rem;">Sync from Guesty now</button>
     <div id="guesty-sync-result" style="display:none;font-size:0.78rem;color:var(--a-gray);"></div>
   </div>
 
   <div id="guesty-banner" class="guesty-banner">Nightly prices for this property are synced from Guesty. Change rates in Guesty; this calendar updates automatically. Markup still applies on top.</div>
+
+  <div id="discount-ranges-card" style="display:none;background:var(--a-white);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+      <h3 style="font-size:0.92rem;font-weight:700;color:var(--a-charcoal);margin:0;">Date-range discounts</h3>
+      <button onclick="openDiscountRangeForm(null)" class="btn-primary" style="padding:7px 12px;font-size:0.76rem;">+ Add range</button>
+    </div>
+    <div id="discount-ranges-list"></div>
+    <div id="discount-range-form" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--a-gray-pale);">
+      <input type="hidden" id="discount-range-id" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;">
+        <div><label class="admin-label">Start</label><input type="date" id="discount-range-start" class="admin-input" /></div>
+        <div><label class="admin-label">End</label><input type="date" id="discount-range-end" class="admin-input" /></div>
+        <div><label class="admin-label">Type</label>
+          <select id="discount-range-type" class="admin-input"><option value="percent">Percent</option><option value="flat">Flat $ / night</option></select>
+        </div>
+        <div><label class="admin-label">Value</label><input type="number" id="discount-range-value" min="0" step="0.5" class="admin-input" /></div>
+        <div><label class="admin-label">Label</label><input type="text" id="discount-range-label" class="admin-input" placeholder="Optional" /></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+        <button onclick="closeDiscountRangeForm()" class="btn-secondary" style="padding:8px 12px;font-size:0.78rem;">Cancel</button>
+        <button onclick="saveDiscountRange()" class="btn-primary" style="padding:8px 12px;font-size:0.78rem;">Save range</button>
+      </div>
+    </div>
+  </div>
 
   <div class="cal-layout">
 
@@ -319,6 +353,9 @@ let _month         = new Date().getMonth() + 1;
 let _overrides     = {};       // date string → override object
 let _basePrice     = 0;
 let _markup        = 0;
+let _discountType  = '';
+let _discountValue = 0;
+let _discountRanges = [];
 let _pricesFromGuesty = false;
 let _fees          = [];
 let _bookings      = [];   // [{check_in, check_out, source, guest_name, ...}]
@@ -372,6 +409,9 @@ async function loadMonth() {
     _isAdmin   = d.is_admin;
     _basePrice = d.base_price || 0;
     _markup    = d.markup_percent ?? 0;
+    _discountType = d.discount_type || '';
+    _discountValue = d.discount_value ?? 0;
+    _discountRanges = d.discount_ranges || [];
     _pricesFromGuesty = Boolean(d.prices_from_guesty || d.guesty_listing_id);
     const banner = document.getElementById('guesty-banner');
     if (banner) banner.style.display = _pricesFromGuesty ? 'block' : 'none';
@@ -389,6 +429,11 @@ async function loadMonth() {
     if (_isAdmin) {
       document.getElementById('markup-wrap').style.display = 'flex';
       document.getElementById('markup-input').value = _markup;
+      document.getElementById('discount-wrap').style.display = 'flex';
+      document.getElementById('discount-type').value = _discountType;
+      document.getElementById('discount-value').value = _discountValue || '';
+      document.getElementById('discount-ranges-card').style.display = 'block';
+      renderDiscountRanges();
       document.getElementById('btn-add-fee').style.display = 'inline-flex';
       document.getElementById('btn-guesty-sync').style.display = 'inline-flex';
     }
@@ -433,9 +478,27 @@ function changeMonth(dir) {
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const TODAY = new Date().toISOString().split('T')[0];
 
-function guestNightlyPrice(ov) {
+function discountForDate(ds) {
+  const hits = (_discountRanges || []).filter(r => r.start_date <= ds && ds <= r.end_date);
+  if (hits.length) {
+    hits.sort((a, b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')));
+    return { type: hits[0].discount_type, value: Number(hits[0].discount_value) };
+  }
+  if (_discountType && Number(_discountValue) > 0) return { type: _discountType, value: Number(_discountValue) };
+  return null;
+}
+
+function applyDiscount(base, discount) {
+  const rate = Number(base) || 0;
+  if (!discount || !(Number(discount.value) > 0)) return rate;
+  const cut = discount.type === 'percent' ? rate * (Number(discount.value) / 100) : Number(discount.value);
+  return Math.max(0, Math.round((rate - cut) * 100) / 100);
+}
+
+function guestNightlyPrice(ov, ds) {
   const nightly = (ov && ov.custom_price != null) ? Number(ov.custom_price) : Number(_basePrice || 0);
-  return Math.round(nightly * (1 + (Number(_markup) || 0) / 100));
+  const afterDiscount = applyDiscount(nightly, discountForDate(ds));
+  return Math.round(afterDiscount * (1 + (Number(_markup) || 0) / 100));
 }
 
 function renderCalendar() {
@@ -458,7 +521,7 @@ function renderCalendar() {
     else if (bk)                       cls += ' booked' + (ds === bk.check_in ? ' check-in' : '') + (ds === bk.check_out ? ' check-out' : '');
     else if (ov?.custom_price != null) cls += ' custom-price';
     const guestyPrice = ov?.source === 'guesty' || (_pricesFromGuesty && ov?.custom_price != null && ov?.source !== 'manual');
-    const guestPrice = guestNightlyPrice(ov);
+    const guestPrice = guestNightlyPrice(ov, ds);
 
     let tags = '';
     if (ov?.is_blocked) {
@@ -903,6 +966,82 @@ async function syncFromGuestyNow() {
     btn.disabled = false;
     btn.textContent = 'Sync from Guesty now';
   }
+}
+
+async function saveDiscount() {
+  const type = document.getElementById('discount-type').value;
+  const value = document.getElementById('discount-value').value;
+  try {
+    await apiPost({ action: 'save_discount', discount_type: type || null, discount_value: value === '' ? null : parseFloat(value) });
+    _discountType = type;
+    _discountValue = value === '' ? 0 : parseFloat(value);
+    renderCalendar();
+    showToast('Discount saved');
+  } catch (e) { showToast(e.message, true); }
+}
+
+function renderDiscountRanges() {
+  const el = document.getElementById('discount-ranges-list');
+  if (!_discountRanges.length) {
+    el.innerHTML = '<p style="font-size:0.8rem;color:var(--a-gray);margin:0;">No date-range discounts yet.</p>';
+    return;
+  }
+  el.innerHTML = _discountRanges.map(r => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--a-gray-pale);">
+      <div style="flex:1;font-size:0.82rem;color:var(--a-charcoal);">
+        <strong>${esc(r.label || 'Discount')}</strong>
+        · ${esc(r.start_date)} → ${esc(r.end_date)}
+        · ${r.discount_type === 'flat' ? '$' + r.discount_value + '/night' : r.discount_value + '%'}
+      </div>
+      <button onclick="openDiscountRangeForm('${r.id}')" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;">Edit</button>
+      <button onclick="deleteDiscountRange('${r.id}')" class="btn-secondary" style="padding:5px 10px;font-size:0.74rem;">Delete</button>
+    </div>`).join('');
+}
+
+function openDiscountRangeForm(id) {
+  const row = id ? _discountRanges.find(r => r.id === id) : null;
+  document.getElementById('discount-range-form').style.display = 'block';
+  document.getElementById('discount-range-id').value = row?.id || '';
+  document.getElementById('discount-range-start').value = row?.start_date || '';
+  document.getElementById('discount-range-end').value = row?.end_date || '';
+  document.getElementById('discount-range-type').value = row?.discount_type || 'percent';
+  document.getElementById('discount-range-value').value = row?.discount_value ?? '';
+  document.getElementById('discount-range-label').value = row?.label || '';
+}
+
+function closeDiscountRangeForm() {
+  document.getElementById('discount-range-form').style.display = 'none';
+}
+
+async function saveDiscountRange() {
+  try {
+    const d = await apiPost({
+      action: 'save_discount_range',
+      id: document.getElementById('discount-range-id').value || undefined,
+      start_date: document.getElementById('discount-range-start').value,
+      end_date: document.getElementById('discount-range-end').value,
+      discount_type: document.getElementById('discount-range-type').value,
+      discount_value: parseFloat(document.getElementById('discount-range-value').value),
+      label: document.getElementById('discount-range-label').value.trim() || null,
+    });
+    const i = _discountRanges.findIndex(r => r.id === d.range.id);
+    if (i >= 0) _discountRanges[i] = d.range; else _discountRanges.push(d.range);
+    renderDiscountRanges();
+    closeDiscountRangeForm();
+    renderCalendar();
+    showToast('Range discount saved');
+  } catch (e) { showToast(e.message, true); }
+}
+
+async function deleteDiscountRange(id) {
+  if (!confirm('Delete this date-range discount?')) return;
+  try {
+    await apiPost({ action: 'delete_discount_range', id });
+    _discountRanges = _discountRanges.filter(r => r.id !== id);
+    renderDiscountRanges();
+    renderCalendar();
+    showToast('Range discount deleted');
+  } catch (e) { showToast(e.message, true); }
 }
 
 async function saveMarkup() {
