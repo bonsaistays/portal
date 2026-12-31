@@ -8,6 +8,7 @@
 -- supabase/migrations/20261229000000_property_smart_devices_lockdown.sql
 -- supabase/migrations/20261229010000_members_messages_purchases_lockdown.sql
 -- supabase/migrations/20261229220000_guesty_reservation_sync.sql
+-- supabase/migrations/20261231010000_guesty_calendar_price_sync.sql
 -- so public reads, admin RLS, and portal-uploads writes are locked down.
 -- ============================================================
 

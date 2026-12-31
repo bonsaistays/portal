@@ -45,6 +45,9 @@
 [functions."guesty-ensure-webhook"]
   schedule = "*/10 * * * *"
 
+[functions."guesty-price-sync"]
+  schedule = "0 7 * * *"
+
 [functions."unanswered-messages"]
   schedule = "*/10 * * * *"
 
