@@ -808,6 +808,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../assets/nav.js"></script>
 <script src="../assets/shop-shipping.js"></script>
+<script src="../assets/shop-scent-options.js"></script>
 <script>
   const sb = supabase.createClient(
     'https://zmbhpebiiyqdfqznruwz.supabase.co',
@@ -842,7 +843,7 @@
       grid.innerHTML = `<div class="shop-empty"><div class="shop-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2L21 8H7"/></svg></div><p>Unable to load products. Please try again.</p></div>`;
       return;
     }
-    _allProducts = data || [];
+    _allProducts = (window.ShopScentOptions ? ShopScentOptions.applyPreviewFallback(data || [], location.hostname) : (data || []));
     buildDisplayGroups();
     renderProducts();
   }
@@ -881,7 +882,12 @@
     });
     _displayGroups = Object.values(map).map(g => {
       if (g.explicitVariants) {
-        g.minPrice = Math.min(...g.explicitVariants.map(v => Number(v.price || 0)));
+        const nestedMin = window.ShopScentOptions && ShopScentOptions.hasNestedSizes(g.explicitVariants)
+          ? ShopScentOptions.minSellablePrice(g.explicitVariants)
+          : null;
+        g.minPrice = nestedMin != null
+          ? nestedMin
+          : Math.min(...g.explicitVariants.map(v => Number(v.price || 0)));
       } else {
         if (g.isVariant) g.products.sort((a, b) => SIZE_ORDER.indexOf(sizeLabel(a.name)||'') - SIZE_ORDER.indexOf(sizeLabel(b.name)||''));
         g.minPrice = Math.min(...g.products.map(p => Number(p.price || 0)));
@@ -898,7 +904,9 @@
       ? `<img src="${esc(p.image_url)}" alt="${esc(g.base)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'product-img-placeholder\\'>${icon}</div>'" />`
       : `<div class="product-img-placeholder">${icon}</div>`;
     const anyInStock = g.explicitVariants
-      ? g.explicitVariants.some(v => v.in_stock !== false)
+      ? (window.ShopScentOptions && ShopScentOptions.hasNestedSizes(g.explicitVariants)
+          ? ShopScentOptions.minSellablePrice(g.explicitVariants) != null
+          : g.explicitVariants.some(v => v.in_stock !== false))
       : g.products.some(pr => pr.in_stock);
     const compareAt = !g.isVariant && Number(g.representative.compare_at_price || 0);
     const priceHTML = g.isVariant
@@ -908,7 +916,7 @@
         : `<span class="product-price">$${g.minPrice.toFixed(2)}</span>`;
     const quickAdd = anyInStock
       ? g.isVariant
-        ? `<button class="product-quick-add" onclick="event.stopPropagation();openGroup('${esc(g.key)}')">Select Size</button>`
+        ? `<button class="product-quick-add" onclick="event.stopPropagation();openGroup('${esc(g.key)}')">${window.ShopScentOptions && ShopScentOptions.hasNestedSizes(g.explicitVariants) ? 'Select options' : 'Select Size'}</button>`
         : `<button class="product-quick-add" onclick="event.stopPropagation();addToCart('${p.id}')">Quick Add +</button>`
       : '';
     return `<div class="product-card" onclick="openGroup('${esc(g.key)}')">
@@ -1024,7 +1032,11 @@
       document.getElementById('pdPrice').textContent = `From $${g.minPrice.toFixed(2)}`;
       sizesEl.hidden = false;
       let sizeBtns;
-      if (g.explicitVariants) {
+      if (g.explicitVariants && window.ShopScentOptions && ShopScentOptions.hasNestedSizes(g.explicitVariants)) {
+        sizeBtns = g.explicitVariants.map(v =>
+          `<button class="pd-size-btn" data-label="${esc(v.label)}" onclick="selectScentProduct(this)">${esc(v.label)}</button>`
+        ).join('');
+      } else if (g.explicitVariants) {
         sizeBtns = g.explicitVariants.map(v =>
           `<button class="pd-size-btn" data-label="${esc(v.label)}" data-price="${v.price}" data-stripe="${esc(v.stripe_price_id||'')}" data-instock="${v.in_stock !== false}" onclick="selectEVVariant(this)"${v.in_stock === false ? ' disabled' : ''}>${esc(v.label)}${v.in_stock === false ? ' — Out of Stock' : ''}</button>`
         ).join('');
@@ -1033,9 +1045,10 @@
           `<button class="pd-size-btn" data-pid="${v.id}" onclick="selectPDVariant('${v.id}',this)"${!v.in_stock ? ' disabled' : ''}>${esc(sizeLabel(v.name)||v.name)}${!v.in_stock ? ' — Out of Stock' : ''}</button>`
         ).join('');
       }
-      const vType = p.variant_type || 'Size';
-      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select ${esc(vType)}</div><div class="pd-size-btns">${sizeBtns}</div>`;
-      addBtn.textContent = `Select a ${esc(vType.toLowerCase())}`;
+      const nested = g.explicitVariants && window.ShopScentOptions && ShopScentOptions.hasNestedSizes(g.explicitVariants);
+      const vType = nested ? 'Product' : (p.variant_type || 'Size');
+      sizesEl.innerHTML = `<div class="pd-sizes-lbl">Select ${esc(vType)}</div><div class="pd-size-btns" id="pdProductBtns">${sizeBtns}</div><div id="pdScentSizes" hidden></div>`;
+      addBtn.textContent = nested ? 'Select a product' : `Select a ${esc(vType.toLowerCase())}`;
       addBtn.disabled = true;
     } else {
       _pdProduct = p;
@@ -1079,6 +1092,45 @@
     const addBtn = document.getElementById('pdAddBtn');
     addBtn.textContent = p.in_stock ? 'Add to Cart' : 'Out of Stock';
     addBtn.disabled = !p.in_stock;
+  }
+
+  function selectScentProduct(btn) {
+    const label = btn.dataset.label;
+    const variant = (_pdGroup.explicitVariants || []).find(v => v.label === label);
+    document.querySelectorAll('#pdProductBtns .pd-size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    _pdProduct = null;
+    const sizes = ShopScentOptions.visibleSizes(variant);
+    const wrap = document.getElementById('pdScentSizes');
+    wrap.hidden = false;
+    wrap.innerHTML = `<div class="pd-sizes-lbl">Select Size</div><div class="pd-size-btns">${sizes.map(size =>
+      `<button class="pd-size-btn" data-product="${esc(label)}" data-label="${esc(size.label)}" data-sku="${esc(size.sku || '')}" data-price="${size.price}" onclick="selectScentSize(this)">${esc(size.label)}</button>`
+    ).join('')}</div>`;
+    document.getElementById('pdAddBtn').textContent = sizes.length ? 'Select a size' : 'Out of Stock';
+    document.getElementById('pdAddBtn').disabled = true;
+  }
+
+  function selectScentSize(btn) {
+    const basePrice = Number(btn.dataset.price || 0);
+    const product = btn.dataset.product;
+    const size = btn.dataset.label;
+    const sku = btn.dataset.sku || size;
+    document.querySelectorAll('#pdScentSizes .pd-size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const rep = _pdGroup.representative;
+    _pdProduct = {
+      id: rep.id + '::' + sku,
+      name: ShopScentOptions.cartName(_pdGroup.base, product, size),
+      price: basePrice,
+      _basePrice: basePrice,
+      image_url: rep.image_url,
+      in_stock: true,
+      stripe_price_id: null
+    };
+    document.getElementById('pdPrice').textContent = '$' + basePrice.toFixed(2);
+    const addBtn = document.getElementById('pdAddBtn');
+    addBtn.textContent = 'Add to Cart';
+    addBtn.disabled = false;
   }
 
   function selectEVVariant(btn) {

@@ -172,6 +172,32 @@
       border: 1.5px dashed var(--gray-pale);
       color: var(--gray-mid); font-size: 0.9rem; text-align: center;
     }
+    .region-map {
+      height: 420px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--gray-pale);
+      box-shadow: var(--shadow-card);
+      background: #f4efe6;
+    }
+    .region-map-fallback {
+      background: var(--white);
+      border: 1px solid var(--gray-pale);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+    .region-map-fallback li { margin: 0 0 8px; color: var(--charcoal); }
+    .region-pin {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #8A5C0E; border: 2px solid #F7F4EE;
+      box-shadow: 0 1px 4px rgba(44,33,24,0.35);
+    }
+    .region-pin-soon { background: #b7aa98; opacity: 0.85; }
+    .leaflet-popup-content { font-family: Inter, sans-serif; color: #2C2118; }
+    .map-zoom-hint { margin-top: 8px; font-size: 0.75rem; color: var(--gray-mid); }
+    @media (max-width: 640px) {
+      .region-map { height: 320px; }
+    }
     .regions-contact { display: flex; flex-direction: column; gap: 14px; }
     .region-contact-item {
       display: flex; align-items: center; gap: 14px;
@@ -425,7 +451,7 @@
   </div>
 
   <!-- Regional Coverage -->
-  <div class="map-section">
+  <div class="map-section" id="local-teams">
     <div class="container">
       <div class="map-grid">
         <div>
@@ -439,11 +465,24 @@
             <div class="region-contact-item region-soon"><span></span><div><h5>Toronto</h5><p>City-wide coverage</p><span class="region-soon-tag">Coming soon</span></div></div>
           </div>
         </div>
-        <div class="map-placeholder">
-          <span style="font-size:3rem;"></span>
-          <span style="font-weight:600;color:var(--charcoal);">Ontario Service Map</span>
-          <span style="font-size:0.82rem;">Interactive map coming soon</span>
-          <a href="#" class="btn btn-outline" style="padding:10px 20px;font-size:0.82rem;margin-top:8px;">View Regions</a>
+        <div>
+          <div id="region-map" class="region-map" hidden role="region" aria-label="Ontario service area map"></div>
+          <div id="region-map-fallback" class="region-map-fallback">
+            <strong>Ontario service area</strong>
+            <ul>
+              <li>Huntsville — Active</li>
+              <li>Bracebridge — Active</li>
+              <li>Gravenhurst — Active</li>
+              <li>Port Carling / Muskoka Lakes — Active</li>
+              <li>Collingwood — Coming soon</li>
+              <li>Wasaga Beach — Coming soon</li>
+              <li>Toronto — Coming soon</li>
+            </ul>
+          </div>
+          <p class="map-zoom-hint">Click the map, or hold Ctrl and scroll, to zoom.</p>
+          <noscript>
+            <p>Huntsville, Bracebridge, Gravenhurst, and Port Carling / Muskoka Lakes are active. Collingwood, Wasaga Beach, and Toronto are coming soon.</p>
+          </noscript>
         </div>
       </div>
     </div>
@@ -496,5 +535,6 @@
   <!--End of Tawk.to Script-->
 
 <script src="assets/nav.js"></script>
+<script src="assets/region-map.js" defer></script>
 </body>
 </html>
