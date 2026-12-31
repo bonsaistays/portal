@@ -9,12 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    :root { --green:#3F2E22; --gold:#C4A05A; --cream:#F6F0E6; --ink:#2A241C; --gray:#5C5348; --line:#E6DDD0; }
+    :root { --green:#2C4A1E; --gold:#C9A45A; --cream:#F5F3EF; --ink:#1C1C1A; --gray:#6B6B66; --line:#E6E1D6; }
     * { box-sizing: border-box; }
-    body { margin:0; background:var(--cream); color:var(--ink); font-family:'Inter',Arial,sans-serif; line-height:1.55; padding-top: 88px; }
+    body { margin:0; background:var(--cream); color:var(--ink); font-family:'Inter',Arial,sans-serif; line-height:1.55; }
     header { background:#fff; border-bottom:3px solid var(--gold); }
-    .nav { background: rgba(251,247,241,0.96); }
-    .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
     .bar { max-width:760px; margin:0 auto; padding:4px 20px; display:flex; align-items:center; justify-content:space-between; }
     .bar img { height:84px; width:auto; display:block; }
     .bar a.back { color:var(--green); font-weight:600; font-size:0.9rem; text-decoration:none; }
@@ -47,12 +45,11 @@
     #state { text-align:center; padding:60px 20px; color:var(--gray); }
     @media (max-width:520px) { .card { padding:20px; } h1 { font-size:1.55rem; } .step { font-size:0.7rem; } }
   </style>
-  <link rel="stylesheet" href="../assets/style.css" />
 </head>
 <body>
-  <nav class="nav" id="mainNav"></nav>
   <header>
     <div class="bar">
+      <a href="../index.html"><img src="../PhotosLogos/Logo Black.png" alt="Bonsai Stays" /></a>
       <a class="back" href="shop.html">Back to shop</a>
     </div>
   </header>
@@ -126,7 +123,7 @@
         steps.hidden = cancelled;
         STEPS.forEach(function (label, i) {
           var s = el('div', { 'class': 'step' + (i < level ? ' done' : '') });
-          s.appendChild(el('div', { 'class': 'dot' }, i < level ? '' : String(i + 1)));
+          s.appendChild(el('div', { 'class': 'dot' }, i < level ? '✓' : String(i + 1)));
           s.appendChild(el('div', null, label));
           steps.appendChild(s);
         });
@@ -176,6 +173,5 @@
       }
     })();
   </script>
-  <script src="../assets/nav.js"></script>
 </body>
 </html>

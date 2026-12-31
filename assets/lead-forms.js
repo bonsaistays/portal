@@ -51,7 +51,7 @@
     wrap.style.cssText = 'text-align:center;padding:48px 16px;';
     var icon = document.createElement('div');
     icon.style.cssText = 'font-size:2.4rem;margin-bottom:12px;';
-    icon.textContent = '';
+    icon.textContent = '✅';
     var h = document.createElement('h3');
     h.style.marginBottom = '8px';
     h.textContent = firstName ? 'Thank you, ' + firstName + '!' : 'Thank you!';

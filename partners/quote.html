@@ -186,7 +186,7 @@
       border-color: var(--green-deep);
     }
     .check-option.checked .check-box::after {
-      content: '';
+      content: '✓';
       color: var(--white);
       font-size: 0.75rem;
       font-weight: 700;
@@ -272,7 +272,7 @@
       background: var(--green-deep);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      box-shadow: 0 8px 40px rgba(63,46,34,0.3);
+      box-shadow: 0 8px 40px rgba(44,74,30,0.3);
     }
     .quote-panel-header {
       padding: 28px 32px 24px;
@@ -769,7 +769,7 @@
       <ul class="nav-links">
         <li><a href="index.html">Overview</a></li>
             <li><a href="services.html">Services</a></li>
-            <li><a href="quote.html">Get a Quote</a></li>
+            <li><a href="quote.html" style="color:var(--green-deep);font-weight:600;">Get a Quote</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="shop.html">Shop</a></li>
             <li><a href="referral.html">Refer &amp; Earn</a></li>
@@ -809,7 +809,7 @@
         <!-- Bedrooms -->
         <div class="form-card">
           <div class="form-card-header">
-            <div class="form-card-icon"></div>
+            <div class="form-card-icon">🛏</div>
             <div>
               <h4>Bedrooms</h4>
               <p>Enter the number of each bed type</p>
@@ -842,7 +842,7 @@
         <!-- Bathrooms -->
         <div class="form-card">
           <div class="form-card-header">
-            <div class="form-card-icon"></div>
+            <div class="form-card-icon">🚿</div>
             <div>
               <h4>Bathrooms</h4>
               <p>Full bathrooms have a shower/tub; half baths are toilet only</p>
@@ -863,7 +863,7 @@
         <!-- Interior Spaces -->
         <div class="form-card">
           <div class="form-card-header">
-            <div class="form-card-icon"></div>
+            <div class="form-card-icon">🏠</div>
             <div>
               <h4>Interior Spaces</h4>
               <p>Kitchens, dining rooms, and living areas</p>
@@ -888,7 +888,7 @@
         <!-- Outdoor Spaces -->
         <div class="form-card">
           <div class="form-card-header">
-            <div class="form-card-icon"></div>
+            <div class="form-card-icon">🌿</div>
             <div>
               <h4>Outdoor Spaces</h4>
               <p>Select all outdoor spaces that apply</p>
@@ -898,27 +898,27 @@
             <div class="check-option" onclick="toggleCheck(this, 'deck')">
               <input type="checkbox" id="deck" onchange="calculate()" />
               <div class="check-box"></div>
-              <span class="check-option-label"> Deck</span>
+              <span class="check-option-label">🪵 Deck</span>
             </div>
             <div class="check-option" onclick="toggleCheck(this, 'dock')">
               <input type="checkbox" id="dock" onchange="calculate()" />
               <div class="check-box"></div>
-              <span class="check-option-label"> Dock</span>
+              <span class="check-option-label">⛵ Dock</span>
             </div>
             <div class="check-option" onclick="toggleCheck(this, 'hottub')">
               <input type="checkbox" id="hottub" onchange="calculate()" />
               <div class="check-box"></div>
-              <span class="check-option-label"> Hot Tub</span>
+              <span class="check-option-label">♨️ Hot Tub</span>
             </div>
             <div class="check-option" onclick="toggleCheck(this, 'sauna')">
               <input type="checkbox" id="sauna" onchange="calculate()" />
               <div class="check-box"></div>
-              <span class="check-option-label"> Sauna</span>
+              <span class="check-option-label">🧖 Sauna</span>
             </div>
             <div class="check-option" onclick="toggleCheck(this, 'firepit')">
               <input type="checkbox" id="firepit" onchange="calculate()" />
               <div class="check-box"></div>
-              <span class="check-option-label"> Fire Pit</span>
+              <span class="check-option-label">🔥 Fire Pit</span>
             </div>
           </div>
         </div>
@@ -926,7 +926,7 @@
         <!-- Add-ons -->
         <div class="form-card">
           <div class="form-card-header">
-            <div class="form-card-icon"></div>
+            <div class="form-card-icon">🏖️</div>
             <div>
               <h4>Add-ons</h4>
               <p>Optional extras laundered and restocked every changeover</p>
@@ -963,7 +963,7 @@
           <div class="quote-panel-header">
             <h3>Your Personalised Quote</h3>
             <p>Updates live as you fill in your property details</p>
-            <div class="unlock-notice" id="lockNotice"> Enter your details below to reveal your pricing</div>
+            <div class="unlock-notice" id="lockNotice">🔒 Enter your details below to reveal your pricing</div>
           </div>
 
           <!-- Housekeeping -->
@@ -1053,13 +1053,13 @@
             <input class="unlock-input" type="text"  id="ul_name"  placeholder="Your name"     autocomplete="name" />
             <input class="unlock-input" type="email" id="ul_email" placeholder="Email address" autocomplete="email" />
             <input class="unlock-input" type="tel"   id="ul_phone" placeholder="Phone number"  autocomplete="tel" />
-            <button class="unlock-btn" id="unlockBtn" onclick="submitUnlock()">Reveal My Quote </button>
-            <p class="unlock-privacy"> Your details are private and never shared.</p>
+            <button class="unlock-btn" id="unlockBtn" onclick="submitUnlock()">Reveal My Quote →</button>
+            <p class="unlock-privacy">🔒 Your details are private and never shared.</p>
           </div>
 
           <!-- Post-unlock CTA (hidden until revealed) -->
           <div class="quote-cta" id="postUnlockCta" style="display:none;">
-            <a href="#" onclick="openModal('quote'); return false;">Request This Quote </a>
+            <a href="#" onclick="openModal('quote'); return false;">Request This Quote →</a>
             <p>We'll follow up within 24 hours to confirm your package</p>
           </div>
 
@@ -1068,7 +1068,7 @@
         <!-- Membership Card -->
         <div class="membership-card is-locked" id="membershipCard">
           <div class="membership-card-header">
-            <span class="m-icon"></span>
+            <span class="m-icon">⭐</span>
             <h4>Annual Membership</h4>
             <div style="text-align:right;">
               <span class="membership-price-tag" id="membershipPrice">—</span>
@@ -1078,15 +1078,15 @@
           <div class="membership-body">
             <ul class="membership-benefits-list">
               <li>
-                <span class="benefit-check"></span>
+                <span class="benefit-check">✓</span>
                 <span><strong>10% off all linen services</strong> — savings compound with every changeover</span>
               </li>
             <li>
-                <span class="benefit-check"></span>
+                <span class="benefit-check">✓</span>
                 <span><strong>10% off all linen orders</strong> — saves <strong id="linenSavingPer">$0.00</strong> per changeover based on your quote</span>
               </li>
             <li>
-                <span class="benefit-check"></span>
+                <span class="benefit-check">✓</span>
                 <span><strong>Free bathroom dispensers at sign-up</strong> — <span id="dispenserDetail">1 per bathroom, valued at $35 each</span></span>
               </li>
             </ul>
@@ -1118,7 +1118,7 @@
 
             <div class="membership-zero-state" id="membershipZeroState">Enter your property details above to see your personalised savings.</div>
 
-            <a href="#" class="membership-join-btn" id="memberJoinBtn" onclick="openModal('membership'); return false;" style="display:none;">Join as a Member </a>
+            <a href="#" class="membership-join-btn" id="memberJoinBtn" onclick="openModal('membership'); return false;" style="display:none;">Join as a Member →</a>
           </div>
         </div>
 
@@ -1168,7 +1168,7 @@
             <h3 id="modalTitle">Request Your Quote</h3>
             <p id="modalSubtitle">Fill in your details and we'll follow up within 24 hours.</p>
           </div>
-          <button class="modal-close" onclick="closeModal()" aria-label="Close"></button>
+          <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
         </div>
 
         <!-- Live quote summary strip -->
@@ -1226,7 +1226,7 @@
               <label for="f_notes">Anything else we should know?</label>
               <textarea id="f_notes" name="notes" placeholder="Questions, special requests, preferred start date…"></textarea>
             </div>
-            <button type="submit" class="modal-submit" id="modalSubmitBtn">Send Request </button>
+            <button type="submit" class="modal-submit" id="modalSubmitBtn">Send Request →</button>
             <p style="text-align:center;font-size:0.75rem;color:var(--gray-light);margin-top:10px;">We'll be in touch within 24 hours. No commitment required.</p>
           </form>
         </div>
@@ -1234,7 +1234,7 @@
 
       <!-- Success view -->
       <div class="modal-success" id="modalSuccessView">
-        <div class="success-icon"></div>
+        <div class="success-icon">🌿</div>
         <h4>Request received!</h4>
         <p>Thanks — we'll review your quote details and be in touch within 24 hours to confirm your package and answer any questions.</p>
         <button onclick="closeModal()" style="margin-top:24px;padding:12px 28px;background:var(--green-deep);color:var(--white);border:none;border-radius:var(--radius-md);font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;">Close</button>
@@ -1254,8 +1254,8 @@
         <div class="footer-col"><h5>Partners</h5><ul><li><a href="index.html">Overview</a></li><li><a href="services.html">Services</a></li><li><a href="quote.html">Get a Quote</a></li><li><a href="about.html">About</a></li>
             <li><a href="shop.html">Shop</a></li></ul></div>
         <div class="footer-col"><h5>Services</h5><ul><li><a href="services.html">Housekeeping</a></li><li><a href="services.html">Linen Rentals</a></li><li><a href="services.html">Guest Experience</a></li><li><a href="services.html">Amenity Restocking</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="shop.html">Shop</a></li><li><a href="../guests/index.html">For Guests</a></li><li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="shop.html">Shop</a></li><li><a href="../guests/index.html">For Guests</a></li><li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li></ul></div>
       </div>
       <div class="footer-bottom"><span class="footer-copy">© 2026 Bonsai Stays Inc. All rights reserved. · <a href="tel:+18669266724" style="color:inherit;text-decoration:none;white-space:nowrap;">1-866-926-6724</a> · <a href="tel:+12493710564" style="color:inherit;text-decoration:none;white-space:nowrap;">(249) 371-0564</a></span><div class="footer-bottom-links"><a href="#">Privacy</a><a href="#">Terms</a></div></div>
@@ -1336,7 +1336,7 @@
       // Bath Towels & Wash Cloths (per bed)
       // K/Q/D: 2 bath towels ($1.75) + 2 wash cloths ($0.50) = $4.50/bed
       // Twin:  1 bath towel  ($1.75) + 1 wash cloth  ($0.50) = $2.25/bed
-      // Bunk:  2 sleeping spots  same as 2 twins              = $4.50/unit
+      // Bunk:  2 sleeping spots → same as 2 twins              = $4.50/unit
       const bedTowelCost = ((king + queen + dbl) * (2*1.75 + 2*0.50)
                          + twin                  * (1*1.75 + 1*0.50)
                          + bunk                  * (2*1.75 + 2*0.50)) * 1.25;
@@ -1537,7 +1537,7 @@
       document.getElementById('modalFormView').style.display  = '';
       document.getElementById('modalSuccessView').style.display = 'none';
       document.getElementById('modalSubmitBtn').disabled = false;
-      document.getElementById('modalSubmitBtn').textContent = type === 'membership' ? 'Send Membership Request ' : 'Send Request ';
+      document.getElementById('modalSubmitBtn').textContent = type === 'membership' ? 'Send Membership Request →' : 'Send Request →';
 
       document.getElementById('requestModal').classList.add('open');
       document.body.style.overflow = 'hidden';

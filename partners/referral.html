@@ -114,7 +114,7 @@
     .payout-card.highlight .payout-sub { color: rgba(255,255,255,0.55); }
     .payout-list { list-style: none; text-align: left; display: flex; flex-direction: column; gap: 9px; margin-bottom: 28px; }
     .payout-list li { font-size: 0.87rem; display: flex; align-items: flex-start; gap: 10px; color: var(--gray-mid); }
-    .payout-list li::before { content: '–'; color: var(--green-sage); font-weight: 700; flex-shrink: 0; }
+    .payout-list li::before { content: '✓'; color: var(--green-sage); font-weight: 700; flex-shrink: 0; }
     .payout-card.highlight .payout-list li { color: rgba(255,255,255,0.8); }
     .payout-card.highlight .payout-list li::before { color: var(--gold-light); }
 
@@ -148,7 +148,7 @@
       font-weight: 700;
       display: flex; align-items: center; justify-content: center;
       margin: 0 auto 18px;
-      box-shadow: 0 4px 20px rgba(63,46,34,0.25);
+      box-shadow: 0 4px 20px rgba(44,74,30,0.25);
     }
     .how-step h4 { font-size: 0.97rem; margin-bottom: 8px; }
     .how-step p { font-size: 0.84rem; color: var(--gray-mid); max-width: 180px; margin: 0 auto; line-height: 1.6; }
@@ -334,7 +334,7 @@
         
         <li><a href="about.html">About</a></li>
             <li><a href="shop.html">Shop</a></li>
-        <li><a href="referral.html">Refer &amp; Earn</a></li>
+        <li><a href="referral.html" style="color:var(--green-deep);font-weight:600;">Refer &amp; Earn</a></li>
         <li><a href="../contact.html">Contact</a></li>
       </ul>
       <div class="nav-cta">
@@ -384,7 +384,7 @@
       <div class="payout-grid">
 
         <div class="payout-card">
-          <div class="payout-icon"></div>
+          <div class="payout-icon">🏡</div>
           <h3>Refer a Property</h3>
           <div class="payout-amount">$250</div>
           <div class="payout-sub">when they complete their first clean with us</div>
@@ -398,7 +398,7 @@
         </div>
 
         <div class="payout-card highlight">
-          <div class="payout-icon"></div>
+          <div class="payout-icon">🌐</div>
           <h3 style="color:rgba(255,255,255,0.9);">Listing Bonus</h3>
           <div class="payout-amount">+$50</div>
           <div class="payout-sub">on top of your $250 when they list on our site</div>
@@ -462,28 +462,28 @@
           <p>Every referral is logged under your name so your commission is always tracked and protected.</p>
           <div class="pitch-perks">
             <div class="pitch-perk">
-              <div class="pitch-perk-icon"></div>
+              <div class="pitch-perk-icon">📋</div>
               <div class="pitch-perk-text">
                 <h5>No selling required</h5>
                 <p>Just give us a name and a number. Our team handles all follow-up conversations.</p>
               </div>
             </div>
             <div class="pitch-perk">
-              <div class="pitch-perk-icon"></div>
+              <div class="pitch-perk-icon">🔒</div>
               <div class="pitch-perk-text">
                 <h5>Your referral is protected</h5>
                 <p>Referrals are locked to you for 12 months. If they come on board anytime within that window, you get the commission.</p>
               </div>
             </div>
             <div class="pitch-perk">
-              <div class="pitch-perk-icon"></div>
+              <div class="pitch-perk-icon">💸</div>
               <div class="pitch-perk-text">
                 <h5>Fast payouts</h5>
                 <p>Commissions are issued within 30 days of the qualifying event — no chasing, no delays.</p>
               </div>
             </div>
             <div class="pitch-perk">
-              <div class="pitch-perk-icon"></div>
+              <div class="pitch-perk-icon">📊</div>
               <div class="pitch-perk-text">
                 <h5>Track your referrals</h5>
                 <p>We'll send you a status update when your referral is contacted, when they onboard, and when your commission is issued.</p>
@@ -502,7 +502,7 @@
               <input type="hidden" id="ref-type" value="property" />
 
               <div style="background:var(--green-tint);border:1px solid var(--green-sage);border-radius:10px;padding:12px 16px;font-size:0.82rem;color:var(--green-deep);margin-bottom:22px;">
-                 <strong>Earn $250</strong> when they complete their first clean — plus <strong>+$50</strong> if they list on our platform too.
+                🎯 <strong>Earn $250</strong> when they complete their first clean — plus <strong>+$50</strong> if they list on our platform too.
               </div>
 
               <div class="form-divider">Your details</div>
@@ -547,15 +547,15 @@
               </div>
 
               <div id="ref-error" style="display:none;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;font-size:0.82rem;color:#B91C1C;margin-bottom:16px;"></div>
-              <button type="submit" class="form-submit" id="ref-submit-btn">Submit Referral </button>
+              <button type="submit" class="form-submit" id="ref-submit-btn">Submit Referral →</button>
             </form>
 
             <!-- Success state -->
             <div class="form-success" id="ref-success">
-              <div class="success-icon"></div>
+              <div class="success-icon">🎉</div>
               <h4>Referral submitted!</h4>
               <p>Thank you — we'll reach out to your referral within 1 business day. You'll get an email update at each milestone, and your commission will be issued within 30 days of their qualifying event.</p>
-              <a href="referral.html" style="display:inline-block;margin-top:20px;font-size:0.85rem;color:var(--green-deep);font-weight:600;">Submit another referral </a>
+              <a href="referral.html" style="display:inline-block;margin-top:20px;font-size:0.85rem;color:var(--green-deep);font-weight:600;">Submit another referral →</a>
             </div>
           </div>
         </div>
@@ -574,32 +574,32 @@
       </div>
       <div class="who-grid">
         <div class="who-card">
-          <div class="who-icon"></div>
+          <div class="who-icon">🏘️</div>
           <h4>Real Estate Agents</h4>
           <p>Your clients buy investment properties every day. Connect them with Bonsai Stays and earn every time one of them lists.</p>
         </div>
         <div class="who-card">
-          <div class="who-icon"></div>
+          <div class="who-icon">🔨</div>
           <h4>Contractors & Renovators</h4>
           <p>You work in properties before they hit the market. If an owner mentions Airbnb, send them our way.</p>
         </div>
         <div class="who-card">
-          <div class="who-icon"></div>
+          <div class="who-icon">💼</div>
           <h4>Property Managers</h4>
           <p>Overflow inventory you can't service? Refer it to us and earn a commission while maintaining the relationship.</p>
         </div>
         <div class="who-card">
-          <div class="who-icon"></div>
+          <div class="who-icon">🏦</div>
           <h4>Mortgage Brokers</h4>
           <p>Clients buying a cottage or investment property? Help them make it profitable from day one.</p>
         </div>
         <div class="who-card">
-          <div class="who-icon"></div>
+          <div class="who-icon">🤝</div>
           <h4>Current Bonsai Partners</h4>
           <p>Already working with us? Refer other property owners in your area and stack commissions with no cap.</p>
         </div>
         <div class="who-card">
-          <div class="who-icon"></div>
+          <div class="who-icon">🌐</div>
           <h4>Hospitality Professionals</h4>
           <p>Hoteliers, resort operators, B&B owners — if you know operators looking to professionalise, we want to talk.</p>
         </div>
@@ -689,8 +689,8 @@
           <ul>
             <li><a href="about.html">About Us</a></li><li><a href="shop.html">Shop</a></li>
             <li><a href="../guests/index.html">For Guests</a></li>
-            <li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
+            <li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li>
             <li><a href="../careers.html">Careers</a></li>
             <li><a href="../guests/referral.html">Guest Referral Program</a></li>
@@ -742,7 +742,7 @@
       const { error } = await sb.from('partner_referrals').insert(payload);
       if (error) {
         console.error('Supabase error:', error);
-        btn.textContent = 'Submit Referral ';
+        btn.textContent = 'Submit Referral →';
         btn.disabled = false;
         const errEl = document.getElementById('ref-error');
         errEl.textContent = 'Something went wrong: ' + (error.message || JSON.stringify(error));

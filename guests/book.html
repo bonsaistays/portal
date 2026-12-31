@@ -28,9 +28,7 @@
     .flatpickr-calendar { font-family: 'Inter', sans-serif; }
   </style>
   <style>
-    body { background: var(--cream); padding-top: 88px; }
-    .nav { background: rgba(251,247,241,0.96); box-shadow: 0 1px 0 var(--gray-pale); }
-    .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+    body { background: var(--cream); }
     .hidden { display: none !important; }
 
     /* ── Nav ── */
@@ -229,7 +227,7 @@
       </a>
     </div>
     <a href="index.html" class="book-nav-back">
-       Back to properties
+      ← Back to properties
     </a>
   </div>
 </nav>
@@ -250,7 +248,7 @@
 
     <!-- Section 1: Property & Dates -->
     <div class="book-section">
-      <div class="book-section-title"> Property &amp; Dates</div>
+      <div class="book-section-title">🏡 Property &amp; Dates</div>
 
       <div class="book-field">
         <label class="book-label">Property *</label>
@@ -260,7 +258,7 @@
       </div>
 
       <!-- Confirmed dates (shown when arriving from property page) -->
-      <div id="dates-confirmed" style="display:none;background:var(--green-tint);border:1.5px solid rgba(63,46,34,0.18);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+      <div id="dates-confirmed" style="display:none;background:var(--green-tint);border:1.5px solid rgba(44,74,30,0.18);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <div>
             <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gray-mid);margin-bottom:4px;">Dates</div>
@@ -313,7 +311,7 @@
 
     <!-- Section 2: Your Details -->
     <div class="book-section">
-      <div class="book-section-title"> Your Details</div>
+      <div class="book-section-title">👤 Your Details</div>
       <div class="book-row">
         <div class="book-field">
           <label class="book-label">Full name *</label>
@@ -330,26 +328,26 @@
       </div>
 
       <!-- Member loyalty banner — shown if email matches a member -->
-      <div id="member-banner" style="display:none;margin-top:4px;background:var(--green-tint);border:1.5px solid rgba(63,46,34,0.18);border-radius:10px;padding:16px;">
+      <div id="member-banner" style="display:none;margin-top:4px;background:var(--green-tint);border:1.5px solid rgba(44,74,30,0.18);border-radius:10px;padding:16px;">
 
         <!-- Step 1: Found account, prompt to verify -->
         <div id="member-step-verify">
-          <div style="font-size:0.88rem;font-weight:700;color:var(--green-deep);margin-bottom:4px;"> Bon Voyage member account found</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--green-deep);margin-bottom:4px;">🎯 Bon Voyage member account found</div>
           <div style="font-size:0.82rem;color:var(--green-deep);opacity:0.85;margin-bottom:12px;" id="member-pts-preview"></div>
           <button onclick="sendOtp()" id="member-send-btn"
             style="background:var(--green-deep);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:inherit;">
-            Send verification code to my phone 
+            Send verification code to my phone →
           </button>
           <div id="member-send-error" style="display:none;margin-top:8px;font-size:0.78rem;color:#B91C1C;"></div>
         </div>
 
         <!-- Step 2: Enter the code -->
         <div id="member-step-code" style="display:none;">
-          <div style="font-size:0.88rem;font-weight:700;color:var(--green-deep);margin-bottom:4px;"> Check your phone</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--green-deep);margin-bottom:4px;">📱 Check your phone</div>
           <div style="font-size:0.82rem;color:var(--green-deep);opacity:0.85;margin-bottom:12px;" id="member-phone-hint"></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input id="member-otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000"
-              style="width:120px;padding:10px 12px;border:1.5px solid rgba(63,46,34,0.3);border-radius:8px;font-size:1rem;font-weight:700;letter-spacing:0.2em;font-family:monospace;background:#fff;color:var(--green-deep);"
+              style="width:120px;padding:10px 12px;border:1.5px solid rgba(44,74,30,0.3);border-radius:8px;font-size:1rem;font-weight:700;letter-spacing:0.2em;font-family:monospace;background:#fff;color:var(--green-deep);"
               oninput="this.value=this.value.replace(/\D/g,'')" />
             <button onclick="verifyOtp()" id="member-verify-btn"
               style="background:var(--green-deep);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:inherit;">
@@ -365,7 +363,7 @@
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
               <div style="font-size:0.88rem;font-weight:700;color:var(--green-deep);margin-bottom:3px;">
-                 Verified — Welcome back, <span id="member-firstname"></span>!
+                ✅ Verified — Welcome back, <span id="member-firstname"></span>!
               </div>
               <div style="font-size:0.82rem;color:var(--green-deep);opacity:0.85;" id="member-pts-line"></div>
             </div>
@@ -374,7 +372,7 @@
               <span style="font-size:0.82rem;font-weight:600;color:var(--green-deep);">Apply points</span>
             </label>
           </div>
-          <div id="member-pts-detail" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(63,46,34,0.15);">
+          <div id="member-pts-detail" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(44,74,30,0.15);">
             <div style="font-size:0.8rem;color:var(--green-deep);line-height:1.7;" id="member-pts-calc"></div>
           </div>
         </div>
@@ -384,7 +382,7 @@
 
     <!-- Section 3: Add-on Extras -->
     <div class="book-section" id="extras-section">
-      <div class="book-section-title"> Personalise Your Stay <span style="font-family:'Inter',sans-serif;font-size:0.75rem;font-weight:400;color:var(--gray-mid);">(optional)</span></div>
+      <div class="book-section-title">✨ Personalise Your Stay <span style="font-family:'Inter',sans-serif;font-size:0.75rem;font-weight:400;color:var(--gray-mid);">(optional)</span></div>
       <p style="font-size:0.85rem;color:var(--gray-mid);margin-bottom:18px;">All extras are confirmed and priced by our team after booking. Select what interests you.</p>
       <div id="extras-grid-wrap">
         <div id="extras-loading" style="font-size:0.85rem;color:var(--gray-mid);display:none;">Loading add-ons…</div>
@@ -395,14 +393,14 @@
 
     <!-- Section 4: Screener Questions (Request to Book only) -->
     <div class="book-section hidden" id="screener-section">
-      <div class="book-section-title"> A Few Quick Questions</div>
+      <div class="book-section-title">🌿 A Few Quick Questions</div>
       <p style="font-size:0.85rem;color:var(--gray-mid);margin-bottom:18px;">The owner reviews all requests before confirming. These answers help them say yes faster.</p>
       <div id="screener-fields"></div>
     </div>
 
     <!-- Section 5: Special Requests -->
     <div class="book-section">
-      <div class="book-section-title"> Special Requests</div>
+      <div class="book-section-title">📝 Special Requests</div>
       <div class="book-field">
         <label class="book-label">Anything else we should know?</label>
         <textarea class="book-textarea" id="f-requests" placeholder="Dietary requirements, accessibility needs, celebrations, pet details, arrival notes…"></textarea>
@@ -442,7 +440,7 @@
           <span class="val green" id="sum-extras">—</span>
         </div>
         <div class="sidebar-row" id="sum-points-row" style="display:none;">
-          <span class="lbl"> Points applied</span>
+          <span class="lbl">🎯 Points applied</span>
           <span class="val green" id="sum-points">—</span>
         </div>
         <div class="sidebar-row" id="sum-total-row" style="display:none;border-top:2px solid var(--gray-pale);margin-top:4px;padding-top:10px;">
@@ -452,14 +450,14 @@
       </div>
 
       <div class="sidebar-perks" id="sidebar-perks-default">
-        <strong> Bon Voyage Rewards</strong>
+        <strong>🎯 Bon Voyage Rewards</strong>
         <p>Book directly and earn loyalty points on every dollar spent. Points can be redeemed for discounts on future stays.</p>
       </div>
 
       <div id="book-error-sidebar" class="book-error hidden" style="margin-top:16px;margin-bottom:0;"></div>
 
       <button class="book-submit" id="submit-btn" onclick="handleSubmit()" style="margin-top:20px;">
-        Pay &amp; Book 
+        Pay &amp; Book →
       </button>
       <p id="submit-note" style="font-size:0.73rem;color:var(--gray-light);text-align:center;margin-top:10px;">Secure payment via Stripe. Full amount charged at booking.</p>
     </div>
@@ -472,23 +470,23 @@
 <!-- Success state: instant booking confirmed -->
 <div id="state-success" class="hidden container" style="padding-top:60px;padding-bottom:80px;">
   <div id="state-success-inner">
-    <div class="success-icon"></div>
+    <div class="success-icon">🎉</div>
     <h2>Booking confirmed!</h2>
     <p id="success-detail">Your payment was successful and your stay is booked. We'll be in touch before your arrival with check-in details.</p>
-    <a href="index.html" class="btn-back-home"> Back to properties</a>
+    <a href="index.html" class="btn-back-home">← Back to properties</a>
   </div>
 </div>
 
 <!-- Success state: request submitted -->
 <div id="state-request-sent" class="hidden container" style="padding-top:60px;padding-bottom:80px;">
   <div style="text-align:center;padding:60px 24px;background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow-card);max-width:560px;margin:0 auto;">
-    <div class="success-icon"></div>
+    <div class="success-icon">🌿</div>
     <h2 style="color:var(--charcoal);margin-bottom:12px;">Request sent!</h2>
     <p style="max-width:420px;margin:0 auto 12px;color:var(--gray-mid);line-height:1.7;">
       We've received your booking request and will confirm availability within <strong>24 hours</strong>. Keep an eye on your inbox.
     </p>
     <p style="font-size:0.82rem;color:var(--gray-light);margin-bottom:28px;">No payment has been taken. You'll only be charged once we confirm your stay.</p>
-    <a href="index.html" class="btn-back-home"> Back to properties</a>
+    <a href="index.html" class="btn-back-home">← Back to properties</a>
   </div>
 </div>
 
@@ -574,7 +572,7 @@ if (_paramCheckin && _paramCheckout) {
   const fmt = v => new Date(v + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
   const nights = Math.round((new Date(_paramCheckout) - new Date(_paramCheckin)) / 86400000);
   document.getElementById('dates-confirmed-label').textContent =
-    `${fmt(_paramCheckin)}  ${fmt(_paramCheckout)} · ${nights} night${nights !== 1 ? 's' : ''}`;
+    `${fmt(_paramCheckin)} → ${fmt(_paramCheckout)} · ${nights} night${nights !== 1 ? 's' : ''}`;
   document.getElementById('dates-confirmed').style.display = '';
   document.getElementById('dates-picker').style.display    = 'none';
 }
@@ -698,7 +696,7 @@ async function loadExtrasForProperty(propertyId) {
     card.className    = 'extra-card';
     card.dataset.extra = exp.name;
     card.innerHTML    = `
-      <span class="extra-emoji">${exp.icon || exp.emoji || ''}</span>
+      <span class="extra-emoji">${exp.icon || exp.emoji || '✨'}</span>
       <div class="extra-info">
         <div class="extra-name">${exp.name}</div>
         ${price ? `<div class="extra-price">${price}</div>` : ''}
@@ -713,7 +711,7 @@ async function loadExtrasForProperty(propertyId) {
 function toggleExtra(card) {
   card.classList.toggle('selected');
   const check = card.querySelector('.extra-check');
-  check.textContent = card.classList.contains('selected') ? '' : '';
+  check.textContent = card.classList.contains('selected') ? '✓' : '';
   updateSummary();
 }
 
@@ -924,14 +922,14 @@ async function sendOtp() {
       document.getElementById('member-apply-pts').checked = false;
       document.getElementById('member-pts-detail').style.display = 'none';
       showMemberStep('confirmed');
-      btn.textContent = 'Send verification code to my phone '; btn.disabled = false;
+      btn.textContent = 'Send verification code to my phone →'; btn.disabled = false;
       return;
     }
 
     if (!data.sent) {
       errEl.textContent   = data.error || 'Could not send code. Please contact us.';
       errEl.style.display = '';
-      btn.textContent = 'Send verification code to my phone '; btn.disabled = false;
+      btn.textContent = 'Send verification code to my phone →'; btn.disabled = false;
       return;
     }
 
@@ -942,7 +940,7 @@ async function sendOtp() {
     errEl.textContent = 'Something went wrong. Please try again.';
     errEl.style.display = '';
   }
-  btn.textContent = 'Send verification code to my phone '; btn.disabled = false;
+  btn.textContent = 'Send verification code to my phone →'; btn.disabled = false;
 }
 
 async function verifyOtp() {
@@ -1017,7 +1015,7 @@ function togglePointsApply() {
   updateSummary();
 }
 
-// ── Submit  Stripe Checkout ──────────────────────────────
+// ── Submit → Stripe Checkout ──────────────────────────────
 async function submitBooking() {
   const btn  = document.getElementById('submit-btn');
   const err  = document.getElementById('book-error');
@@ -1081,7 +1079,7 @@ async function submitBooking() {
       const msg = data.error || 'Something went wrong. Please try again or contact us.';
       err.textContent = msg; err.classList.remove('hidden');
       errS.textContent = msg; errS.classList.remove('hidden');
-      btn.textContent = 'Pay & Book '; btn.disabled = false;
+      btn.textContent = 'Pay & Book →'; btn.disabled = false;
       return;
     }
 
@@ -1092,7 +1090,7 @@ async function submitBooking() {
     const msg = 'Connection error. Please try again.';
     err.textContent = msg; err.classList.remove('hidden');
     errS.textContent = msg; errS.classList.remove('hidden');
-    btn.textContent = 'Pay & Book '; btn.disabled = false;
+    btn.textContent = 'Pay & Book →'; btn.disabled = false;
   }
 }
 
@@ -1104,7 +1102,7 @@ function updateBookingMode() {
   const screenerSec = document.getElementById('screener-section');
   const totalRow   = document.getElementById('sum-total-row');
 
-  submitBtn.textContent = isRequest ? 'Send Request ' : 'Pay & Book ';
+  submitBtn.textContent = isRequest ? 'Send Request →' : 'Pay & Book →';
   submitNote.textContent = isRequest
     ? 'No payment taken now. We\'ll confirm within 24 hours.'
     : 'Secure payment via Stripe. Full amount charged at booking.';
@@ -1212,7 +1210,7 @@ async function submitRequest() {
       const msg = data.error || 'Something went wrong. Please try again.';
       err.textContent = msg; err.classList.remove('hidden');
       errS.textContent = msg; errS.classList.remove('hidden');
-      btn.textContent = 'Send Request '; btn.disabled = false;
+      btn.textContent = 'Send Request →'; btn.disabled = false;
       return;
     }
 
@@ -1225,7 +1223,7 @@ async function submitRequest() {
     const msg = 'Connection error. Please try again.';
     err.textContent = msg; err.classList.remove('hidden');
     errS.textContent = msg; errS.classList.remove('hidden');
-    btn.textContent = 'Send Request '; btn.disabled = false;
+    btn.textContent = 'Send Request →'; btn.disabled = false;
   }
 }
 
@@ -1234,6 +1232,5 @@ document.getElementById('adults-minus').disabled   = true;
 document.getElementById('children-minus').disabled = true;
 </script>
 
-  <script src="../assets/nav.js"></script>
 </body>
 </html>

@@ -660,8 +660,8 @@
     <div class="container">
       <div class="guest-hero-content">
         <span class="eyebrow">Curated Stays Across Ontario</span>
-        <h1>Your escape,<br /><em>well kept.</em></h1>
-        <p>Discover handpicked properties managed to the highest standard. Then book in-stay massages, yoga, private chefs — all arranged before you arrive.</p>
+        <h1>Your escape,<br /><em>elevated.</em></h1>
+        <p>Discover handpicked properties managed to the highest standard. Then book in-stay massages, yoga, private chefs — all seamlessly arranged before you arrive.</p>
         <div class="search-bar">
           <select class="search-field" id="hero-region" style="cursor:pointer;appearance:none;background-image:none;">
             <option value="">Any destination</option>
@@ -899,7 +899,7 @@
           </div>
           <div class="form-group full" style="margin-top:8px;">
             <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
-              Request This Experience 
+              Request This Experience →
             </button>
             <p style="text-align:center;margin-top:12px;font-size:0.8rem;color:var(--gray-light);">No charge until confirmed · 48-hour cancellation policy</p>
           </div>
@@ -977,7 +977,7 @@
       </div>
       <div class="testimonials-grid">
         <div class="testimonial-card">
-          <div class="testimonial-stars"></div>
+          <div class="testimonial-stars">★★★★★</div>
           <p class="testimonial-text">"The linens were hotel-quality and the massage therapist they booked was absolutely incredible. Everything was arranged before we even arrived. We'll never stay anywhere else."</p>
           <div class="testimonial-author">
             <div class="testimonial-avatar">S</div>
@@ -988,7 +988,7 @@
           </div>
         </div>
         <div class="testimonial-card">
-          <div class="testimonial-stars"></div>
+          <div class="testimonial-stars">★★★★★</div>
           <p class="testimonial-text">"We booked the private chef for our anniversary and it was the highlight of the entire trip. The property was spotless. Bonsai Stays has raised the bar completely."</p>
           <div class="testimonial-author">
             <div class="testimonial-avatar">J</div>
@@ -999,7 +999,7 @@
           </div>
         </div>
         <div class="testimonial-card">
-          <div class="testimonial-stars"></div>
+          <div class="testimonial-stars">★★★★★</div>
           <p class="testimonial-text">"The yoga instructor showed up right on time and the morning session overlooking the lake was something I'll never forget. The grocery pre-stocking service saved us hours."</p>
           <div class="testimonial-author">
             <div class="testimonial-avatar">R</div>
@@ -1044,7 +1044,7 @@
           <p style="color:rgba(255,255,255,0.65);max-width:460px;margin-bottom:0;">Invite a friend — when they complete their first stay, you both get $50 in credit. No limits, no expiry.</p>
         </div>
         <div style="flex-shrink:0;">
-          <a href="referral.html" class="btn" style="background:var(--gold);color:var(--green-deep);border:none;font-weight:700;padding:16px 32px;font-size:1rem;white-space:nowrap;display:inline-flex;">Get My Referral Link </a>
+          <a href="referral.html" class="btn" style="background:var(--gold);color:var(--green-deep);border:none;font-weight:700;padding:16px 32px;font-size:1rem;white-space:nowrap;display:inline-flex;">Get My Referral Link →</a>
         </div>
       </div>
     </div>
@@ -1089,8 +1089,8 @@
             <li><a href="about.html">About Us</a></li>
             <li><a href="../partners/index.html">For Partners</a></li>
             <li><a href="../careers.html">Careers</a></li>
-            <li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
+            <li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li>
             <li><a href="referral.html">Referral Program</a></li>
             <li><a href="#">Privacy Policy</a></li>
@@ -1163,8 +1163,8 @@
         grid.querySelectorAll('.property-fav').forEach(btn => {
           btn.addEventListener('click', e => {
             e.preventDefault(); e.stopPropagation();
-            btn.textContent = btn.textContent === '' ? '' : '';
-            btn.style.color = btn.textContent === '' ? '#e53e3e' : '';
+            btn.textContent = btn.textContent === '♡' ? '♥' : '♡';
+            btn.style.color = btn.textContent === '♥' ? '#e53e3e' : '';
           });
         });
       } catch(e) {
@@ -1202,7 +1202,7 @@
       el.classList.add('active');
     }
 
-    // Amenity card selection  booking panel
+    // Amenity card selection → booking panel
     function selectAmenity(card, name) {
       document.querySelectorAll('.amenity-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
