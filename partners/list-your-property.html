@@ -95,13 +95,15 @@
       padding-bottom: 12px; border-bottom: 2px solid var(--green-sage);
       display: flex; align-items: center; gap: 10px;
     }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+    .form-row .form-group { min-width: 0; }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-group label {
       font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
       text-transform: uppercase; color: var(--green-deep);
     }
     .form-group input, .form-group select, .form-group textarea {
+      box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
       padding: 13px 16px; border: 1.5px solid var(--gray-pale);
       border-radius: var(--radius-sm); font-family: 'Inter', sans-serif;
       font-size: 0.9rem; color: var(--charcoal); background: var(--white);

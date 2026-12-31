@@ -82,7 +82,8 @@
       border-bottom: 1px solid var(--gray-pale);
       display: flex; align-items: center; gap: 10px;
     }
-    .book-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .book-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+    .book-row > * { min-width: 0; }
     @media (max-width: 560px) { .book-row { grid-template-columns: 1fr; } }
 
     .book-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
@@ -93,7 +94,7 @@
       color: var(--gray-mid);
     }
     .book-input, .book-select, .book-textarea {
-      width: 100%; padding: 12px 14px;
+      box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: 12px 14px;
       border: 1.5px solid var(--gray-pale);
       border-radius: var(--radius-sm);
       font-family: 'Inter', sans-serif; font-size: 0.95rem;

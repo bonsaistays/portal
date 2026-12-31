@@ -104,7 +104,8 @@
     }
     .apply-form-card h3 { font-size: 1.5rem; color: var(--charcoal); margin-bottom: 6px; }
     .apply-form-card > p { font-size: 0.9rem; margin-bottom: 32px; color: var(--gray-mid); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: 100%; }
+    .form-row .form-group { min-width: 0; }
     .form-group { margin-bottom: 20px; }
     .form-group label {
       display: block; font-size: 0.75rem; font-weight: 700;

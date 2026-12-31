@@ -11,13 +11,11 @@
   ];
 
   var PARTNER_TABS = [
-    { href: '/partners/index.html', label: 'Overview', match: [/^\/partners\/?$/, /^\/partners\/index/] },
     { href: '/partners/services.html', label: 'Services', match: [/^\/partners\/services/, /^\/partners\/for-businesses/] },
     { href: '/partners/list-your-property.html', label: 'List Your Property', match: [/^\/partners\/list-your-property/] },
-    { href: '/partners/about.html', label: 'About', match: [/^\/partners\/about/] },
     { href: '/partners/shop.html', label: 'Shop', match: [/^\/partners\/shop/] },
-    { href: '/partners/quote.html', label: 'Get a Quote', match: [/^\/partners\/quote/] },
     { href: '/contact.html?side=partner', label: 'Contact', match: [/^\/contact/] },
+    { href: '/partners/about.html', label: 'About', match: [/^\/partners\/about/] },
     { href: '/partners/referral.html', label: 'Refer & Earn', match: [/^\/partners\/referral/] }
   ];
 
@@ -92,8 +90,7 @@
               '<a class="login-photo-card login-photo-owner" href="/owner/login.html">Owner Portal<span>Property details, calendar &amp; stays</span></a>' +
             '</div>' +
           '</div>' +
-          '<a href="/guests/index.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">For Guests</a>' +
-          '<a href="/partners/quote.html" class="btn btn-gold" style="padding:10px 18px;font-size:0.82rem;">Get Started</a>' +
+          '<a href="/guests/index.html" class="btn btn-outline" style="padding:8px 12px;font-size:0.78rem;">For Guests</a>' +
           cart +
         '</div>'
       );
@@ -101,15 +98,14 @@
 
     return (
       '<div class="nav-cta">' +
-        '<a href="/app/" class="btn btn-primary" style="padding:10px 18px;font-size:0.82rem;">Member Login</a>' +
-        '<a href="/partners/index.html" class="btn btn-outline" style="padding:10px 18px;font-size:0.82rem;">For Partners</a>' +
+        '<a href="/app/" class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;">Member Login</a>' +
+        '<a href="/partners/index.html" class="btn btn-outline" style="padding:8px 12px;font-size:0.78rem;">For Partners</a>' +
         cart +
       '</div>'
     );
   }
 
-  function headerHTML() {
-    var section = sectionNow();
+  function linkListHTML(section) {
     var moreLabels = shopMoreLabels(section);
     var primary = [];
     var more = [];
@@ -130,14 +126,21 @@
           '</div>' +
         '</li>';
     }
+    return links;
+  }
+
+  function headerHTML() {
+    var section = sectionNow();
+    var links = linkListHTML(section);
 
     var badge = section === 'partner'
       ? '<span class="nav-badge partner">Partners</span>'
       : '<span class="nav-badge guest">Guests</span>';
+    var logoHref = section === 'partner' ? '/partners/index.html' : '/';
 
     return (
       '<div class="nav-inner">' +
-        '<a href="/" class="nav-logo">' +
+        '<a href="' + logoHref + '" class="nav-logo">' +
           '<img src="/PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:52px;width:auto;display:block;" />' +
           badge +
         '</a>' +
@@ -174,6 +177,56 @@
     nav.setAttribute('aria-label', 'Primary');
     nav.innerHTML = headerHTML();
     if (isShopPage()) document.body.classList.add('shop-page');
+    fitHeader();
+    window.addEventListener('resize', fitHeader);
+  }
+
+  function headerOverflows() {
+    var inner = document.querySelector('nav.nav .nav-inner');
+    var cta = document.querySelector('nav.nav .nav-cta');
+    var links = document.querySelector('nav.nav .nav-links');
+    if (!inner || !cta || !links || window.innerWidth <= 768) return false;
+    var gap = cta.getBoundingClientRect().left - links.getBoundingClientRect().right;
+    return cta.getBoundingClientRect().right > window.innerWidth + 1 || gap < 8;
+  }
+
+  function fitHeader() {
+    var nav = document.querySelector('nav.nav');
+    if (!nav || window.innerWidth <= 768 || nav.classList.contains('nav-open')) return;
+    var links = nav.querySelector('.nav-links');
+    if (!links) return;
+    links.innerHTML = linkListHTML(sectionNow());
+    var guard = 0;
+    while (headerOverflows() && guard < 8) {
+      guard += 1;
+      if (!moveLastLinkToMore()) break;
+    }
+  }
+
+  function moveLastLinkToMore() {
+    var links = document.querySelector('nav.nav .nav-links');
+    if (!links) return false;
+    var items = Array.prototype.filter.call(links.children, function (li) {
+      return !li.classList.contains('nav-more') && !li.classList.contains('nav-mobile-cta');
+    });
+    if (items.length < 2) return false;
+    var last = items[items.length - 1];
+    var more = links.querySelector('.nav-more');
+    if (!more) {
+      more = document.createElement('li');
+      more.className = 'nav-more';
+      more.innerHTML = '<button type="button" class="nav-more-toggle" aria-expanded="false" aria-haspopup="true">More</button><div class="nav-more-menu" aria-label="More pages"></div>';
+      links.appendChild(more);
+    }
+    var menu = more.querySelector('.nav-more-menu');
+    var link = last.querySelector('a');
+    if (!link || !menu) return false;
+    menu.insertBefore(link, menu.firstChild);
+    last.remove();
+    if (link.getAttribute('aria-current') === 'page') {
+      more.querySelector('.nav-more-toggle').setAttribute('aria-current', 'page');
+    }
+    return true;
   }
 
   if (document.body) ensureHeader();

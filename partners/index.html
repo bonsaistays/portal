@@ -376,12 +376,17 @@
       border-radius: var(--radius-lg);
       padding: 40px;
     }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+    .form-row .form-group { min-width: 0; }
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
     .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--charcoal); letter-spacing: 0.04em; }
     .form-group input,
     .form-group select,
     .form-group textarea {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 13px 16px;
       border: 1.5px solid var(--gray-pale);
       border-radius: var(--radius-sm);

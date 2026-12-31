@@ -165,6 +165,9 @@ img { max-width: 100%; display: block; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
 }
 .nav-logo {
   font-family: 'Playfair Display', serif;
@@ -215,7 +218,8 @@ img { max-width: 100%; display: block; }
 :where(.nav.nav-on-light) .nav-links a { color: var(--gray-mid); }
 :where(.nav.nav-on-light) .nav-links a:hover { color: var(--green-deep); }
 :where(.nav.nav-on-light) .nav-hamburger span { background: var(--green-deep); }
-.nav-cta { display: flex; align-items: center; gap: 12px; }
+.nav-cta { display: flex; align-items: center; gap: 10px; margin-left: 8px; }
+.nav-cta .btn, .nav-login-toggle { padding: 8px 12px; font-size: 0.78rem; }
 .nav-badge {
   font-size: 0.7rem;
   font-weight: 600;
@@ -362,10 +366,9 @@ img { max-width: 100%; display: block; }
 }
 @media (max-width: 1024px) {
   .footer-grid { grid-template-columns: 1fr 1fr; }
-  /* Shrink nav CTA buttons on tablets so they don't overflow */
-  .nav-cta .btn { padding: 8px 12px; font-size: 0.78rem; }
-  .nav-links { gap: 20px; }
-  .nav-links a { font-size: 0.85rem; }
+  .nav-cta .btn, .nav-login-toggle { padding: 7px 10px; font-size: 0.76rem; }
+  .nav-links { gap: 12px; }
+  .nav-links a { font-size: 0.8rem; }
 }
 @media (max-width: 768px) {
   /* Prevent horizontal scroll globally */
@@ -447,7 +450,7 @@ img { max-width: 100%; display: block; }
 
 /* --- Partner "Log In" dropdown --- */
 .nav-login { position: relative; display: inline-flex; }
-.nav-login-toggle { padding: 10px 18px; font-size: 0.82rem; }
+.nav-login-toggle { padding: 8px 12px; font-size: 0.78rem; }
 .nav-login-toggle::after {
   content: '';
   width: 6px; height: 6px;
@@ -537,6 +540,7 @@ img { max-width: 100%; display: block; }
 /* Keep header labels and buttons on one line now that the partner nav has a Log In button */
 .nav-links > li > a, .nav-cta .btn, .nav-login-toggle, .nav-more-toggle { white-space: nowrap; }
 .nav-links, .nav-cta, .nav-logo { flex-shrink: 0; }
+.nav-links { margin-left: auto; }
 
 /* Shop header: compact cart at the far right, secondary tabs in More */
 .nav .cart-btn.cart-btn-icon {
