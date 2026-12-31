@@ -677,16 +677,26 @@ img { display: block; max-width: 100%; }
    other than visible has min-height:auto computed as 0, which collapsed the
    property editor tab strip after the modal became a fixed-header column. */
 .modal-body > * { flex-shrink: 0; }
+#property-modal-body { padding-top: 0; }
 .modal-tabs {
-  display: flex; gap: 0;
+  display: flex; flex-wrap: wrap; gap: 0;
   border-bottom: 1px solid var(--a-gray-pale);
-  margin: -8px 0 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  margin: 0 -28px;
+  padding: 8px 28px 0;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--a-white);
   flex-shrink: 0;
 }
-.modal-tabs::-webkit-scrollbar { display: none; }
+.mtab-content { scroll-margin-top: 88px; }
+.mtab-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--a-charcoal);
+  margin: 0 0 14px;
+}
 .modal-footer { padding: 16px 24px; border-top: 1px solid var(--a-gray-pale); display: flex; gap: 10px; justify-content: flex-end; }
 
 /* Admin form elements */

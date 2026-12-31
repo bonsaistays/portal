@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bonsai Portal — Properties</title>
-  <link rel="stylesheet" href="assets/portal.css" />
+  <link rel="stylesheet" href="assets/portal.css?v=20261231-editor-scroll" />
 </head>
 <body class="admin-body">
 
@@ -59,7 +59,7 @@
       <h3 id="modal-title">Add Property</h3>
       <button class="btn-modal-close" onclick="closeModal()">✕</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" id="property-modal-body">
 
       <!-- Tabs inside modal (scrollable row) -->
       <div class="modal-tabs">
@@ -75,6 +75,7 @@
 
       <!-- Tab: Basic Info -->
       <div id="mtab-basic" class="mtab-content">
+        <h4 class="mtab-heading">Basic Info</h4>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="admin-form-row">
             <div>
@@ -128,7 +129,8 @@
       </div>
 
       <!-- Tab: Access & Door -->
-      <div id="mtab-access" class="mtab-content hidden">
+      <div id="mtab-access" class="mtab-content">
+        <h4 class="mtab-heading">Access &amp; Door</h4>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="admin-form-row">
             <div>
@@ -312,7 +314,8 @@
       </div>
 
       <!-- Tab: Guest Info -->
-      <div id="mtab-guest" class="mtab-content hidden">
+      <div id="mtab-guest" class="mtab-content">
+        <h4 class="mtab-heading">Guest Info</h4>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div style="background:var(--a-green-tint);border:1px solid var(--a-sage);border-radius:10px;padding:14px 16px;font-size:0.82rem;color:var(--a-green);line-height:1.6;">
             💡 This info is shown to guests on their <strong>Stay Info</strong> tab. Keep it friendly and helpful.
@@ -330,7 +333,8 @@
       </div>
 
       <!-- Tab: House Rules -->
-      <div id="mtab-rules" class="mtab-content hidden">
+      <div id="mtab-rules" class="mtab-content">
+        <h4 class="mtab-heading">House Rules</h4>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div style="background:var(--a-green-tint);border:1px solid var(--a-sage);border-radius:10px;padding:14px 16px;font-size:0.82rem;color:var(--a-green);line-height:1.6;">
             💡 Guests agree to these rules when they complete their pre-arrival form.
@@ -347,7 +351,8 @@
       </div>
 
       <!-- Tab: Amenities -->
-      <div id="mtab-amenities" class="mtab-content hidden">
+      <div id="mtab-amenities" class="mtab-content">
+        <h4 class="mtab-heading">Amenities</h4>
         <div style="display:flex;flex-direction:column;gap:4px;">
           <div style="background:var(--a-green-tint);border:1px solid var(--a-sage);border-radius:10px;padding:14px 16px;font-size:0.82rem;color:var(--a-green);line-height:1.6;margin-bottom:8px;">
             ✓ Check off everything this property offers. These appear on the property page as a checklist.
@@ -359,7 +364,8 @@
       </div>
 
       <!-- Tab: Owner's Story -->
-      <div id="mtab-owner" class="mtab-content hidden">
+      <div id="mtab-owner" class="mtab-content">
+        <h4 class="mtab-heading">Owner's Story</h4>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div style="background:var(--a-green-tint);border:1px solid var(--a-sage);border-radius:10px;padding:14px 16px;font-size:0.82rem;color:var(--a-green);line-height:1.6;">
             🌿 The owner's story adds a personal touch to the property page. Guests love hearing from the people behind the property.
@@ -403,7 +409,8 @@
       </div>
 
       <!-- Tab: Listing & Calendar -->
-      <div id="mtab-listing" class="mtab-content hidden">
+      <div id="mtab-listing" class="mtab-content">
+        <h4 class="mtab-heading">Listing</h4>
         <div style="display:flex;flex-direction:column;gap:16px;">
 
           <div style="background:var(--a-green-tint);border:1px solid var(--a-sage);border-radius:10px;padding:14px 16px;font-size:0.82rem;color:var(--a-green);line-height:1.6;">
@@ -589,7 +596,8 @@
       </div>
 
       <!-- Tab: Extras -->
-      <div id="mtab-extras" class="mtab-content hidden">
+      <div id="mtab-extras" class="mtab-content">
+        <h4 class="mtab-heading">Extras</h4>
         <div style="display:flex;flex-direction:column;gap:12px;">
 
           <!-- Extra Fees -->
@@ -864,7 +872,7 @@ function openModal(propId) {
   document.getElementById('modal-title').textContent = propId ? 'Edit Property' : 'Add Property';
   document.getElementById('p-save-btn').textContent  = propId ? 'Save Changes' : 'Save Property';
   document.getElementById('p-error').classList.add('hidden');
-  switchMTab('basic', document.querySelector('.modal-tab[data-mtab="basic"]'));
+  switchMTab('basic', document.querySelector('.modal-tab[data-mtab="basic"]'), { jump: false });
 
   // Always render amenities checklist fresh
   renderAmenitiesChecklist();
@@ -1028,6 +1036,8 @@ function openModal(propId) {
   renderPhotoGrid();
 
   document.getElementById('modal-property').classList.remove('hidden');
+  const body = document.getElementById('property-modal-body');
+  if (body) body.scrollTop = 0;
 }
 
 function closeModal() { document.getElementById('modal-property').classList.add('hidden'); }
@@ -1563,16 +1573,47 @@ function escP(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').r
 
 function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-function switchMTab(name, btn) {
+function setActiveMTab(btn) {
   document.querySelectorAll('.modal-tab').forEach(b => {
     b.style.color       = 'var(--a-gray)';
     b.style.borderBottom = '2px solid transparent';
   });
-  document.querySelectorAll('.mtab-content').forEach(c => c.classList.add('hidden'));
   if (btn) { btn.style.color = 'var(--a-green)'; btn.style.borderBottom = '2px solid var(--a-green)'; }
-  const el = document.getElementById('mtab-' + name);
-  if (el) el.classList.remove('hidden');
 }
+
+function switchMTab(name, btn, opts) {
+  const jump = !opts || opts.jump !== false;
+  setActiveMTab(btn || document.querySelector('.modal-tab[data-mtab="' + name + '"]'));
+  document.querySelectorAll('.mtab-content').forEach(c => c.classList.remove('hidden'));
+  if (!jump) return;
+  const el = document.getElementById('mtab-' + name);
+  const body = document.getElementById('property-modal-body');
+  const tabs = document.querySelector('#modal-property .modal-tabs');
+  if (!el || !body) return;
+  const top = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - (tabs ? tabs.getBoundingClientRect().height : 0) - 12;
+  body.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+}
+
+function syncMTabFromScroll() {
+  const body = document.getElementById('property-modal-body');
+  const tabs = document.querySelector('#modal-property .modal-tabs');
+  if (!body || document.getElementById('modal-property').classList.contains('hidden')) return;
+  const sections = [...document.querySelectorAll('.mtab-content')];
+  let current = sections[0];
+  if (body.scrollTop + body.clientHeight >= body.scrollHeight - 8) {
+    current = sections[sections.length - 1];
+  } else {
+    const marker = body.getBoundingClientRect().top + (tabs ? tabs.getBoundingClientRect().height : 0) + 16;
+    sections.forEach(section => {
+      if (section.getBoundingClientRect().top <= marker) current = section;
+    });
+  }
+  if (!current) return;
+  const name = current.id.replace(/^mtab-/, '');
+  setActiveMTab(document.querySelector('.modal-tab[data-mtab="' + name + '"]'));
+}
+
+document.getElementById('property-modal-body')?.addEventListener('scroll', syncMTabFromScroll, { passive: true });
 
 // ── Save ──────────────────────────────────────────────────────────────────
 async function saveProperty() {
