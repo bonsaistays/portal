@@ -871,7 +871,7 @@ async function syncFromGuestyNow() {
   out.style.color = 'var(--a-gray)';
   out.textContent = 'Pulling Guesty nightly prices and checking the calendar webhook…';
   try {
-    const res = await fetch('/.netlify/functions/guesty-price-sync', {
+    const res = await fetch('/.netlify/functions/guesty-price-sync-now', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${_token}` },
       body: JSON.stringify({ action: 'sync_now' }),

@@ -2,7 +2,7 @@
 
 Portal properties already store `guesty_listing_id`. Linked listings pull Guesty's own calendar nightly price for today through +365 days and save it on `property_calendar_overrides` with `source='guesty'`. The portal markup (for example 10%) still applies on top. Unlinked properties keep the manual calendar.
 
-Go-live is self-service for admins: open a property calendar and click **Sync from Guesty now**. That admin-only call runs the full price sync and idempotently registers the calendar webhook.
+Go-live is self-service for admins: open a property calendar and click **Sync from Guesty now**. That admin-only call (`/.netlify/functions/guesty-price-sync-now`) runs the full price sync and idempotently registers the calendar webhook.
 
 ## Migration
 
@@ -50,7 +50,7 @@ Preferred path (no laptop secrets):
 
 1. Deploy this follow-up to production.
 2. Sign in to the portal as an admin.
-3. Open any property calendar and click **Sync from Guesty now**.
+3. Open any property calendar and click **Sync from Guesty now**. That calls `/.netlify/functions/guesty-price-sync-now`.
 4. The function registers the webhook if needed, fetches the Svix secret, and stores it in Supabase. The calendar webhook handler reads that row on the next delivery. No redeploy is required.
 
 The daily `guesty-price-sync` job also ensures the webhook registration so it can self-heal. Preview deploys skip registration so they cannot create the live subscription.
