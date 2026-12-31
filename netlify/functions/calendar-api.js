@@ -87,7 +87,7 @@ exports.handler = async (event) => {
 
       const [{ data: overrides }, { data: prop }] = await Promise.all([
         adminSb.from('property_calendar_overrides').select('*').eq('property_id', property_id).gte('date', start).lte('date', end),
-        adminSb.from('properties').select('price, markup_percent, name').eq('id', property_id).single(),
+        adminSb.from('properties').select('price, markup_percent, name, guesty_listing_id').eq('id', property_id).single(),
       ]);
 
       // Bookings — wrapped separately so a missing table doesn't break the whole call
@@ -115,6 +115,8 @@ exports.handler = async (event) => {
           base_price:     prop?.price || 0,
           markup_percent: isAdmin ? (prop?.markup_percent || 0) : null,
           property_name:  prop?.name || '',
+          guesty_listing_id: prop?.guesty_listing_id || null,
+          prices_from_guesty: Boolean(prop?.guesty_listing_id),
           is_admin:       isAdmin,
         }),
       };
@@ -135,17 +137,50 @@ exports.handler = async (event) => {
     if (action === 'set_override') {
       const { date, is_blocked, custom_price, note } = params;
       if (!date) return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'date required' }) };
-      const { data, error } = await adminSb
+
+      const { data: prop } = await adminSb
+        .from('properties')
+        .select('guesty_listing_id')
+        .eq('id', property_id)
+        .maybeSingle();
+      const linked = Boolean(prop?.guesty_listing_id);
+
+      const { data: existing } = await adminSb
         .from('property_calendar_overrides')
-        .upsert({
-          property_id,
-          date,
-          is_blocked:   !!is_blocked,
-          custom_price: custom_price != null ? parseFloat(custom_price) : null,
-          note:         note || null,
-          updated_at:   new Date().toISOString(),
-        }, { onConflict: 'property_id,date' })
+        .select('*')
+        .eq('property_id', property_id)
+        .eq('date', date)
+        .maybeSingle();
+
+      const row = {
+        property_id,
+        date,
+        is_blocked:   !!is_blocked,
+        note:         note || null,
+        updated_at:   new Date().toISOString(),
+      };
+
+      if (linked) {
+        // Nightly price is owned by Guesty. Keep the synced amount and source.
+        row.custom_price = existing?.custom_price ?? null;
+        if (existing?.source) row.source = existing.source;
+        else if (existing?.custom_price != null) row.source = 'guesty';
+      } else {
+        row.custom_price = custom_price != null ? parseFloat(custom_price) : null;
+        row.source = row.custom_price != null ? 'manual' : (existing?.source || null);
+      }
+
+      let { data, error } = await adminSb
+        .from('property_calendar_overrides')
+        .upsert(row, { onConflict: 'property_id,date' })
         .select().single();
+      if (error && /source/i.test(error.message || '')) {
+        const { source, ...withoutSource } = row;
+        ({ data, error } = await adminSb
+          .from('property_calendar_overrides')
+          .upsert(withoutSource, { onConflict: 'property_id,date' })
+          .select().single());
+      }
       if (error) throw error;
       return { statusCode: 200, headers: h, body: JSON.stringify({ ok: true, override: data }) };
     }
@@ -153,6 +188,34 @@ exports.handler = async (event) => {
     // ── POST: delete override ────────────────────────────────────────────
     if (action === 'delete_override') {
       const { date } = params;
+      const { data: prop } = await adminSb
+        .from('properties')
+        .select('guesty_listing_id')
+        .eq('id', property_id)
+        .maybeSingle();
+
+      if (prop?.guesty_listing_id) {
+        const { data: existing } = await adminSb
+          .from('property_calendar_overrides')
+          .select('*')
+          .eq('property_id', property_id)
+          .eq('date', date)
+          .maybeSingle();
+        if (existing?.source === 'guesty' || existing?.custom_price != null) {
+          const { error } = await adminSb
+            .from('property_calendar_overrides')
+            .update({
+              is_blocked: false,
+              note: null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('property_id', property_id)
+            .eq('date', date);
+          if (error) throw error;
+          return { statusCode: 200, headers: h, body: JSON.stringify({ ok: true, kept_guesty_price: true }) };
+        }
+      }
+
       const { error } = await adminSb
         .from('property_calendar_overrides')
         .delete()

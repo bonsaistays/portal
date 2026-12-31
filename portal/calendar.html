@@ -44,6 +44,8 @@
     .tag-blocked { background: #FECACA; color: #991B1B; }
     .tag-price   { background: #D1FAE5; color: #065F46; }
     .tag-note    { background: #FEF9C3; color: #854D0E; }
+    .tag-guesty  { background: #DBEAFE; color: #1E40AF; }
+    .guesty-banner { display:none; margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; font-size: 0.82rem; line-height: 1.5; }
 
     /* Legend */
     .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
@@ -108,6 +110,8 @@
     </div>
   </div>
 
+  <div id="guesty-banner" class="guesty-banner">Nightly prices for this property are synced from Guesty. Change rates in Guesty; this calendar updates automatically. Markup still applies on top.</div>
+
   <div class="cal-layout">
 
     <!-- LEFT: Calendar -->
@@ -128,6 +132,7 @@
         <div class="legend-item"><div class="legend-dot" style="background:#FECACA;"></div>Blocked</div>
         <div class="legend-item"><div class="legend-dot" style="background:#C7D2FE;"></div>Booked</div>
         <div class="legend-item"><div class="legend-dot" style="background:#D1FAE5;"></div>Custom price</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#DBEAFE;"></div>Guesty</div>
         <div class="legend-item"><div class="legend-dot" style="background:#FEF9C3;"></div>Note</div>
         <div class="legend-item" style="margin-left:auto;color:#aaa;font-style:italic;">Drag to select multiple dates</div>
       </div>
@@ -200,6 +205,7 @@
           <div style="margin-bottom:12px;">
             <label class="admin-label">Custom nightly price ($)</label>
             <input class="admin-input" id="edit-price" type="number" min="0" step="1" placeholder="Leave empty to use base price" oninput="updatePriceHint()" />
+            <div id="guesty-price-note" style="display:none;font-size:0.74rem;color:#1E40AF;margin-top:6px;">This nightly price is synced from Guesty. Edit the rate in Guesty.</div>
             <div id="price-hint" style="font-size:0.72rem;color:var(--a-gray);margin-top:4px;"></div>
           </div>
           <!-- Note -->
@@ -250,6 +256,7 @@
           <div style="margin-bottom:12px;">
             <label class="admin-label">Custom price <span style="font-weight:400;font-size:0.7rem;">(blank = keep existing)</span></label>
             <input class="admin-input" id="multi-price" type="number" min="0" step="1" placeholder="e.g. 250" oninput="updateMultiPriceHint()" />
+            <div id="multi-guesty-price-note" style="display:none;font-size:0.74rem;color:#1E40AF;margin-top:6px;">Nightly prices are synced from Guesty. Edit rates in Guesty.</div>
             <div id="multi-price-hint" style="font-size:0.72rem;color:var(--a-gray);margin-top:4px;"></div>
           </div>
 
@@ -307,6 +314,7 @@ let _month         = new Date().getMonth() + 1;
 let _overrides     = {};       // date string â†’ override object
 let _basePrice     = 0;
 let _markup        = 0;
+let _pricesFromGuesty = false;
 let _fees          = [];
 let _bookings      = [];   // [{check_in, check_out, source, guest_name, ...}]
 let _bookingDateMap = {};  // date â†’ booking object (for O(1) lookup)
@@ -359,13 +367,18 @@ async function loadMonth() {
     _isAdmin   = d.is_admin;
     _basePrice = d.base_price || 0;
     _markup    = d.markup_percent ?? 0;
+    _pricesFromGuesty = Boolean(d.prices_from_guesty || d.guesty_listing_id);
+    const banner = document.getElementById('guesty-banner');
+    if (banner) banner.style.display = _pricesFromGuesty ? 'block' : 'none';
 
     document.getElementById('nav-prop-name').textContent = d.property_name;
 
     const guestRate = Math.round(_basePrice * (1 + _markup / 100));
     document.getElementById('price-info').textContent =
       _isAdmin
-        ? `Base $${_basePrice}/night Â· +${_markup}% markup â†’ guest sees $${guestRate}/night`
+        ? (_pricesFromGuesty
+            ? `Guesty nightly rates · +${_markup}% markup applied for guests`
+            : `Base $${_basePrice}/night · +${_markup}% markup → guest sees $${guestRate}/night`)
         : `$${_basePrice}/night`;
 
     if (_isAdmin) {
@@ -433,11 +446,13 @@ function renderCalendar() {
     if (ov?.is_blocked)                cls += ' blocked';
     else if (bk)                       cls += ' booked' + (ds === bk.check_in ? ' check-in' : '') + (ds === bk.check_out ? ' check-out' : '');
     else if (ov?.custom_price != null) cls += ' custom-price';
+    const guestyPrice = ov?.source === 'guesty' || (_pricesFromGuesty && ov?.custom_price != null && ov?.source !== 'manual');
 
     let tags = '';
     if (ov?.is_blocked)                tags += '<div class="cal-tag tag-blocked">Blocked</div>';
     else if (bk)                       tags += `<div class="cal-tag tag-booked">${sourceLabel(bk.source, bk.guest_name)}</div>`;
     else if (ov?.custom_price != null) tags += `<div class="cal-tag tag-price">$${ov.custom_price}</div>`;
+    if (guestyPrice && !ov?.is_blocked && !bk) tags += '<div class="cal-tag tag-guesty">Guesty</div>';
     if (ov?.note && !ov?.is_blocked)   tags += '<div class="cal-tag tag-note">ðŸ“</div>';
 
     const clickHandler = bk
@@ -624,6 +639,8 @@ function showSingleEditor(ds) {
   const ov = _overrides[ds] || {};
   _blocked = !!ov.is_blocked;
   document.getElementById('edit-price').value = ov.custom_price ?? '';
+  document.getElementById('edit-price').disabled = _pricesFromGuesty;
+  document.getElementById('guesty-price-note').style.display = _pricesFromGuesty ? 'block' : 'none';
   document.getElementById('edit-note').value  = ov.note || '';
   document.getElementById('edit-msg').style.display = 'none';
   const d = new Date(ds + 'T12:00:00');
@@ -644,8 +661,11 @@ function updatePriceHint() {
   const hint = document.getElementById('price-hint');
   if (!_isAdmin) { hint.textContent = `Default: $${_basePrice}/night`; return; }
   const custom = parseFloat(document.getElementById('edit-price').value);
-  const base   = isNaN(custom) ? _basePrice : custom;
-  hint.textContent = `Guest sees: $${Math.round(base * (1 + _markup / 100))}/night`;
+  const ov = _overrides[[..._selectedDates][0]] || {};
+  const base   = isNaN(custom) ? (ov.custom_price ?? _basePrice) : custom;
+  hint.textContent = _pricesFromGuesty
+    ? `Guesty $${base}/night · guest sees $${Math.round(base * (1 + _markup / 100))}/night`
+    : `Guest sees: $${Math.round(base * (1 + _markup / 100))}/night`;
 }
 
 async function saveDay() {
@@ -656,10 +676,14 @@ async function saveDay() {
   const note  = document.getElementById('edit-note').value.trim();
   msg.style.display = 'block'; msg.style.color = 'var(--a-gray)'; msg.textContent = 'Savingâ€¦';
   try {
+    const existing = _overrides[ds] || {};
+    const nextPrice = _pricesFromGuesty
+      ? (existing.custom_price ?? null)
+      : (price !== '' ? parseFloat(price) : null);
     await apiPost({ action: 'set_override', date: ds, is_blocked: _blocked,
-      custom_price: price !== '' ? parseFloat(price) : null, note: note || null });
+      custom_price: nextPrice, note: note || null });
     _overrides[ds] = { date: ds, is_blocked: _blocked,
-      custom_price: price !== '' ? parseFloat(price) : null, note: note || null };
+      custom_price: nextPrice, note: note || null, source: existing.source || (_pricesFromGuesty ? 'guesty' : (nextPrice != null ? 'manual' : null)) };
     if (!_blocked && _overrides[ds].custom_price == null && !note) delete _overrides[ds];
     renderCalendar();
     msg.style.color = 'var(--a-sage)'; msg.textContent = 'âœ“ Saved';
@@ -704,6 +728,8 @@ function showMultiEditor() {
   _multiBlocked = false;
   updateMultiBlockUI();
   document.getElementById('multi-price').value = '';
+  document.getElementById('multi-price').disabled = _pricesFromGuesty;
+  document.getElementById('multi-guesty-price-note').style.display = _pricesFromGuesty ? 'block' : 'none';
   document.getElementById('multi-note').value  = '';
   document.getElementById('multi-msg').style.display = 'none';
   document.getElementById('bulk-progress').style.display = 'none';
@@ -769,7 +795,9 @@ async function saveMulti() {
     try {
       // For multi-save: if price/note blank, preserve existing values
       const existing = _overrides[ds] || {};
-      const newPrice = price !== '' ? parseFloat(price) : existing.custom_price ?? null;
+      const newPrice = _pricesFromGuesty
+        ? (existing.custom_price ?? null)
+        : (price !== '' ? parseFloat(price) : existing.custom_price ?? null);
       const newNote  = note  !== '' ? note              : existing.note || null;
 
       await apiPost({ action: 'set_override', date: ds, is_blocked: _multiBlocked,
@@ -828,7 +856,9 @@ async function saveMarkup() {
     await apiPost({ action: 'save_markup', markup_percent: val });
     _markup = val;
     const gr = Math.round(_basePrice * (1 + val / 100));
-    document.getElementById('price-info').textContent = `Base $${_basePrice}/night Â· +${val}% markup â†’ guest sees $${gr}/night`;
+    document.getElementById('price-info').textContent = _pricesFromGuesty
+      ? `Guesty nightly rates · +${val}% markup applied for guests`
+      : `Base $${_basePrice}/night · +${val}% markup → guest sees $${gr}/night`;
     updatePriceHint();
     showToast('âœ“ Markup saved');
   } catch (e) { showToast('âœ— ' + e.message, true); }
