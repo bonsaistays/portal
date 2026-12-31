@@ -24,15 +24,29 @@ describe('guesty price mapping and markup', () => {
     const compact = mapCalendarDays({
       days: { calendar: [{ date: '2026-07-01', price: 400 }, { date: '2026-07-02', price: 420 }] },
     });
-    assert.deepEqual(compact, [
-      { date: '2026-07-01', price: 400 },
-      { date: '2026-07-02', price: 420 },
-    ]);
+    assert.equal(compact[0].date, '2026-07-01');
+    assert.equal(compact[0].price, 400);
+    assert.equal(compact[1].price, 420);
 
     const classic = mapCalendarDays({
       data: { days: [{ date: '2026-07-01', price: 400, isBasePrice: true }] },
     });
     assert.equal(classic[0].price, 400);
+  });
+
+  it('maps Guesty unavailable days and block reasons', () => {
+    const mapped = mapCalendarDays({
+      days: [
+        { date: '2027-01-10', price: 585, status: 'unavailable', blocks: { o: true } },
+        { date: '2027-01-11', price: 585, status: 'booked', blocks: { b: true } },
+        { date: '2027-01-12', price: 410, status: 'available', blocks: { m: false, o: false } },
+      ],
+    });
+    assert.equal(mapped[0].blocked, true);
+    assert.equal(mapped[0].blockNote, 'Guesty: owner block');
+    assert.equal(mapped[1].blockNote, 'Guesty: booked');
+    assert.equal(mapped[2].blocked, false);
+    assert.equal(mapped[2].blockNote, null);
   });
 
   it('applies portal markup on top of the Guesty nightly price', () => {

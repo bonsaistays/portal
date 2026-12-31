@@ -780,7 +780,7 @@
 
       renderProperty(p);
       if (p.region) loadLocalGuide(p.region, p.city);
-      loadAvailabilityCalendar(p.ical_urls || [], p.guesty_listing_id || null);
+      loadAvailabilityCalendar(p.ical_urls || [], p.guesty_listing_id || null, p.id);
     } catch (e) {
       showError(e.message === 'timeout'
         ? 'This is taking longer than expected. Please check your connection and try again.'
@@ -1106,7 +1106,7 @@
   let _vrboUrl      = null;
   let _guestyPrices = {};        // date → nightly price from Guesty calendar
 
-  async function loadAvailabilityCalendar(icalUrls, guestyListingId) {
+  async function loadAvailabilityCalendar(icalUrls, guestyListingId, propertyId) {
     const section = document.getElementById('section-availability');
     section.style.display = '';
 
@@ -1135,7 +1135,7 @@
     if (!loaded) {
       const urls = (icalUrls || []).map(u => typeof u === 'string' ? u : u.url).filter(Boolean);
 
-      if (!urls.length) {
+      if (!urls.length && !propertyId) {
         document.getElementById('avail-loading').style.display = 'none';
         document.getElementById('avail-unavailable').style.display = '';
         return;
@@ -1157,6 +1157,16 @@
         });
       } catch(e) {
         console.warn('Calendar fetch failed', e);
+      }
+    }
+
+    if (propertyId) {
+      try {
+        const res = await fetch(`/.netlify/functions/public-blocked-dates?property_id=${encodeURIComponent(propertyId)}`);
+        const json = await res.json();
+        (json.blocked_dates || []).forEach((d) => _blockedDates.add(d));
+      } catch (e) {
+        console.warn('Portal blocked dates unavailable', e);
       }
     }
 

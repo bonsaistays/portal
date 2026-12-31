@@ -466,6 +466,14 @@
       availabilityCache = {};
       const propsWithIcal = allProperties.filter(p => p.ical_urls?.length);
 
+      try {
+        const portalRes = await fetch('/.netlify/functions/public-blocked-dates?all=1');
+        const portalJson = await portalRes.json();
+        for (const [propertyId, dates] of Object.entries(portalJson.by_property || {})) {
+          availabilityCache[propertyId] = new Set(dates || []);
+        }
+      } catch (e) {}
+
       await Promise.allSettled(propsWithIcal.map(async (p) => {
         const urls = p.ical_urls.map(u => u.url).filter(u => u.startsWith('http'));
         if (!urls.length) return;
@@ -481,7 +489,9 @@
               cur.setDate(cur.getDate() + 1);
             }
           }
-          availabilityCache[p.id] = blocked;
+          const merged = availabilityCache[p.id] || new Set();
+          blocked.forEach((d) => merged.add(d));
+          availabilityCache[p.id] = merged;
         } catch(e) {}
       }));
 

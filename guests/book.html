@@ -585,6 +585,15 @@ async function loadBlockedDates(propertyId) {
     endDate.setDate(endDate.getDate() - 1);
     return { from: b.check_in.slice(0,10), to: endDate.toISOString().split('T')[0] };
   });
+  try {
+    const res = await fetch(`/.netlify/functions/public-blocked-dates?property_id=${encodeURIComponent(propertyId)}`);
+    const json = await res.json();
+    for (const date of (json.blocked_dates || [])) {
+      ranges.push({ from: date, to: date });
+    }
+  } catch (e) {
+    console.warn('Portal blocked dates unavailable', e);
+  }
   _fpIn.set('disable', ranges);
   _fpOut.set('disable', ranges);
 }

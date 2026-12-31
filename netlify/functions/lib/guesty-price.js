@@ -91,14 +91,77 @@ function calendarDaysFromResponse(data) {
   return [];
 }
 
+const GUESTY_BLOCK_LABELS = {
+  o: 'owner block',
+  m: 'maintenance',
+  b: 'booked',
+  r: 'reserved',
+  pt: 'prep time',
+  bw: 'booking window',
+  sr: 'rule',
+  bd: 'default block',
+  abl: 'allotment',
+  a: 'allotment',
+};
+
+function guestyBlockReasons(day) {
+  const reasons = [];
+  const blocks = day?.blocks && typeof day.blocks === 'object' ? day.blocks : null;
+  if (blocks) {
+    for (const [key, label] of Object.entries(GUESTY_BLOCK_LABELS)) {
+      if (blocks[key]) reasons.push(label);
+    }
+  }
+  const status = String(day?.status || '').trim().toLowerCase();
+  if (status === 'booked' && !reasons.includes('booked')) reasons.push('booked');
+  if (status === 'reserved' && !reasons.includes('reserved')) reasons.push('reserved');
+  if (status && status !== 'available' && status !== 'booked' && status !== 'reserved' && !reasons.length) {
+    reasons.push(status === 'unavailable' ? 'unavailable' : status);
+  }
+  if (day?.available === false && !reasons.length) reasons.push('unavailable');
+  return reasons;
+}
+
+/**
+ * A Guesty night is blocked when status is anything other than available,
+ * or when any blocks.* flag is set.
+ */
+function guestyDayAvailability(day) {
+  const reasons = guestyBlockReasons(day);
+  const status = String(day?.status || '').trim().toLowerCase();
+  const blocked = reasons.length > 0 || (Boolean(status) && status !== 'available') || day?.available === false;
+  return {
+    blocked,
+    status: status || null,
+    note: blocked ? `Guesty: ${(reasons.length ? reasons : ['unavailable']).join(' / ')}` : null,
+  };
+}
+
+function isGuestyOriginatedBlock(row) {
+  return Boolean(row?.is_blocked) && String(row?.note || '').startsWith('Guesty:');
+}
+
+function isManualPortalBlock(row) {
+  return Boolean(row?.is_blocked) && !isGuestyOriginatedBlock(row);
+}
+
 function mapCalendarDays(data) {
   const days = calendarDaysFromResponse(data);
   const mapped = [];
   for (const day of days) {
     const date = dateOnly(day?.date);
     const price = guestyNightlyPrice(day);
-    if (!date || price == null) continue;
-    mapped.push({ date, price });
+    const availability = guestyDayAvailability(day);
+    if (!date) continue;
+    if (price == null && !availability.blocked && !availability.status) continue;
+    mapped.push({
+      date,
+      price,
+      status: availability.status,
+      blocked: availability.blocked,
+      blockNote: availability.note,
+      blocks: day?.blocks && typeof day.blocks === 'object' ? day.blocks : null,
+    });
   }
   return mapped;
 }
@@ -124,33 +187,63 @@ function isManualPriceOverride(row) {
 
 /**
  * Plan an idempotent upsert for one Guesty night.
- * Preserves block/note. Leaves a manual custom_price in place.
+ * Copies Guesty price and availability. Leaves a manual custom_price in place.
+ * Unblocks only rows whose block came from Guesty.
  */
-function planPriceUpsert({ propertyId, date, guestyPrice, existing, nowIso }) {
-  if (!propertyId || !date || guestyPrice == null) {
+function planPriceUpsert({ propertyId, date, guestyPrice, existing, nowIso, day }) {
+  if (!propertyId || !date) {
     return { action: 'skip', reason: 'incomplete', row: null };
   }
 
-  if (isManualPriceOverride(existing)) {
-    return { action: 'skip', reason: 'manual_override', row: null };
+  const availability = guestyDayAvailability(day || {
+    status: undefined,
+    blocks: undefined,
+  });
+  const manualPrice = isManualPriceOverride(existing);
+  const fetchedPrice = finitePrice(guestyPrice);
+  if (!manualPrice && fetchedPrice == null && !availability.blocked && !existing) {
+    return { action: 'skip', reason: 'incomplete', row: null };
   }
 
-  const nextPrice = finitePrice(guestyPrice);
+  const nextPrice = manualPrice
+    ? finitePrice(existing.custom_price)
+    : (fetchedPrice != null ? fetchedPrice : finitePrice(existing?.custom_price));
+  const nextSource = manualPrice
+    ? (existing.source || 'manual')
+    : (nextPrice != null || availability.blocked || existing?.source === 'guesty' ? 'guesty' : (existing?.source || null));
+
+  let nextBlocked = Boolean(existing?.is_blocked);
+  let nextNote = existing?.note || null;
+  if (availability.blocked) {
+    nextBlocked = true;
+    if (!isManualPortalBlock(existing)) nextNote = availability.note;
+  } else if (isGuestyOriginatedBlock(existing)) {
+    nextBlocked = false;
+    nextNote = null;
+  }
+
   const samePrice = existing && finitePrice(existing.custom_price) === nextPrice;
-  const sameSource = existing && existing.source === 'guesty';
-  if (samePrice && sameSource) {
-    return { action: 'skip', reason: 'unchanged', row: null };
+  const sameSource = existing && (existing.source || null) === (nextSource || null);
+  const sameBlock = existing && Boolean(existing.is_blocked) === nextBlocked;
+  const sameNote = existing && (existing.note || null) === (nextNote || null);
+  if (existing && samePrice && sameSource && sameBlock && sameNote) {
+    const priceHeld = manualPrice && fetchedPrice != null && finitePrice(existing.custom_price) !== fetchedPrice;
+    return { action: 'skip', reason: priceHeld ? 'manual_override' : 'unchanged', row: null };
+  }
+  if (!existing && nextPrice == null && !nextBlocked) {
+    return { action: 'skip', reason: 'incomplete', row: null };
   }
 
   return {
     action: 'upsert',
+    reason: manualPrice ? 'availability_only' : null,
     row: {
       property_id: propertyId,
       date,
       custom_price: nextPrice,
-      source: 'guesty',
-      is_blocked: Boolean(existing?.is_blocked),
-      note: existing?.note || null,
+      source: nextSource,
+      is_blocked: nextBlocked,
+      note: nextNote,
       updated_at: nowIso || new Date().toISOString(),
     },
   };
@@ -201,6 +294,8 @@ module.exports = {
   guestyNightlyPrice,
   calendarDaysFromResponse,
   mapCalendarDays,
+  guestyDayAvailability,
+  isGuestyOriginatedBlock,
   markupMultiplier,
   guestNightlyPrice,
   isManualPriceOverride,

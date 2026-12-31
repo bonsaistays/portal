@@ -23,7 +23,10 @@ exports.handler = async () => {
     });
     console.log('guesty price sync', {
       linked: result.linked,
+      listings_synced: result.listings_synced,
       upserted: result.upserted,
+      skipped: (result.skipped || []).length,
+      failures: (result.failures || []).length,
       unmatched: result.unmatched.length,
       auto_matched: result.auto_matched.length,
       webhook_created: Boolean(webhook.created),
@@ -36,8 +39,13 @@ exports.handler = async () => {
       statusCode: 200,
       body: JSON.stringify({
         ok: true,
+        partial: Boolean(result.partial),
         linked: result.linked,
+        listings_synced: result.listings_synced,
         upserted: result.upserted,
+        skipped: result.skipped,
+        failures: result.failures,
+        summary: result.summary,
         unmatched: result.unmatched,
         auto_matched: result.auto_matched,
       }),

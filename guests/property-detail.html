@@ -529,7 +529,7 @@
       'https://zmbhpebiiyqdfqznruwz.supabase.co',
       'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
     );
-    const { data: prop } = await sb.from('public_properties').select('ical_urls, airbnb_url, name').eq('id', propId).maybeSingle();
+    const { data: prop } = await sb.from('public_properties').select('id, ical_urls, airbnb_url, name').eq('id', propId).maybeSingle();
 
     const wrap = document.getElementById('avail-calendar-wrap');
 
@@ -541,20 +541,17 @@
 
     const icalUrls = (prop?.ical_urls || []).map(u => u.url).filter(u => u.startsWith('http'));
 
-    if (!icalUrls.length) {
-      wrap.innerHTML = '<p style="font-size:0.88rem;color:var(--gray-light);">Contact us to check availability.</p>';
-      return;
-    }
-
     // Call Netlify function proxy
     let blocked = [];
-    try {
-      const res = await fetch(`/.netlify/functions/ical-fetch?urls=${encodeURIComponent(icalUrls.join(','))}`);
-      const json = await res.json();
-      blocked = json.blocked || [];
-    } catch (e) {
-      wrap.innerHTML = '<p style="font-size:0.88rem;color:var(--gray-light);">Availability temporarily unavailable. Contact us to check dates.</p>';
-      return;
+    if (icalUrls.length) {
+      try {
+        const res = await fetch(`/.netlify/functions/ical-fetch?urls=${encodeURIComponent(icalUrls.join(','))}`);
+        const json = await res.json();
+        blocked = json.blocked || [];
+      } catch (e) {
+        wrap.innerHTML = '<p style="font-size:0.88rem;color:var(--gray-light);">Availability temporarily unavailable. Contact us to check dates.</p>';
+        return;
+      }
     }
 
     // Build a Set of all blocked date strings "YYYY-MM-DD"
@@ -565,6 +562,15 @@
       while (cur < endD) {
         blockedDates.add(cur.toISOString().slice(0, 10));
         cur.setDate(cur.getDate() + 1);
+      }
+    }
+    if (prop?.id) {
+      try {
+        const res = await fetch(`/.netlify/functions/public-blocked-dates?property_id=${encodeURIComponent(prop.id)}`);
+        const json = await res.json();
+        (json.blocked_dates || []).forEach((d) => blockedDates.add(d));
+      } catch (e) {
+        console.warn('Portal blocked dates unavailable', e);
       }
     }
 
