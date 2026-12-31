@@ -39,6 +39,9 @@
     .tag-booked { background: #C7D2FE; color: #3730A3; }
     .cal-num { font-size: 0.84rem; font-weight: 600; color: var(--a-charcoal); pointer-events: none; }
     .cal-cell.empty .cal-num, .cal-cell.past .cal-num { color: #999; }
+    .cal-price { font-size: 0.62rem; font-weight: 700; color: #065F46; margin-top: 2px; pointer-events: none; line-height: 1.2; }
+    .cal-cell.blocked .cal-price, .cal-cell.booked .cal-price { color: #4B5563; }
+    .cal-cell.past .cal-price { color: #9CA3AF; }
     .cal-tags { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; pointer-events: none; }
     .cal-tag { font-size: 0.65rem; font-weight: 700; padding: 2px 5px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tag-blocked { background: #FECACA; color: #991B1B; }
@@ -427,6 +430,11 @@ function changeMonth(dir) {
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const TODAY = new Date().toISOString().split('T')[0];
 
+function guestNightlyPrice(ov) {
+  const nightly = (ov && ov.custom_price != null) ? Number(ov.custom_price) : Number(_basePrice || 0);
+  return Math.round(nightly * (1 + (Number(_markup) || 0) / 100));
+}
+
 function renderCalendar() {
   document.getElementById('month-label').textContent = `${MONTH_NAMES[_month - 1]} ${_year}`;
   const firstDow = new Date(_year, _month - 1, 1).getDay();
@@ -447,11 +455,11 @@ function renderCalendar() {
     else if (bk)                       cls += ' booked' + (ds === bk.check_in ? ' check-in' : '') + (ds === bk.check_out ? ' check-out' : '');
     else if (ov?.custom_price != null) cls += ' custom-price';
     const guestyPrice = ov?.source === 'guesty' || (_pricesFromGuesty && ov?.custom_price != null && ov?.source !== 'manual');
+    const guestPrice = guestNightlyPrice(ov);
 
     let tags = '';
     if (ov?.is_blocked)                tags += '<div class="cal-tag tag-blocked">Blocked</div>';
     else if (bk)                       tags += `<div class="cal-tag tag-booked">${sourceLabel(bk.source, bk.guest_name)}</div>`;
-    else if (ov?.custom_price != null) tags += `<div class="cal-tag tag-price">$${ov.custom_price}</div>`;
     if (guestyPrice && !ov?.is_blocked && !bk) tags += '<div class="cal-tag tag-guesty">Guesty</div>';
     if (ov?.note && !ov?.is_blocked)   tags += '<div class="cal-tag tag-note">📝</div>';
 
@@ -464,6 +472,7 @@ function renderCalendar() {
       onmouseover="onCellMouseOver('${ds}')"
       onmouseup="onCellMouseUp()">
       <div class="cal-num">${d}</div>
+      <div class="cal-price">$${guestPrice}</div>
       <div class="cal-tags">${tags}</div>
     </div>`;
   }
@@ -860,6 +869,7 @@ async function saveMarkup() {
       ? `Guesty nightly rates · +${val}% markup applied for guests`
       : `Base $${_basePrice}/night · +${val}% markup → guest sees $${gr}/night`;
     updatePriceHint();
+    renderCalendar();
     showToast('✓ Markup saved');
   } catch (e) { showToast('✗ ' + e.message, true); }
 }
