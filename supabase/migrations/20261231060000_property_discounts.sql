@@ -13,6 +13,8 @@
 --      property default for those nights.
 --   3. RLS: admin write/read only. service_role retains full access.
 --      public_properties is unchanged and does not expose discount columns.
+--   4. property_calendar_overrides.block_tag: admin-only block reason.
+--   5. property_block_tags: saved custom block tags for a property.
 -- =============================================================================
 
 begin;
@@ -61,6 +63,37 @@ drop policy if exists "admin_all_property_discount_ranges" on public.property_di
 
 create policy "admin_all_property_discount_ranges"
   on public.property_discount_ranges
+  for all
+  to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+alter table public.property_calendar_overrides
+  add column if not exists block_tag text;
+
+comment on column public.property_calendar_overrides.block_tag is
+  'Admin-only block reason, e.g. Maintenance or Owner stay. Never shown to guests.';
+
+create table if not exists public.property_block_tags (
+  id           uuid primary key default gen_random_uuid(),
+  property_id  uuid not null references public.properties(id) on delete cascade,
+  tag          text not null,
+  created_at   timestamptz not null default now(),
+  constraint property_block_tags_tag_chk check (char_length(trim(tag)) > 0),
+  constraint property_block_tags_unique unique (property_id, tag)
+);
+
+alter table public.property_block_tags enable row level security;
+
+revoke all on table public.property_block_tags from anon;
+revoke all on table public.property_block_tags from public;
+grant select, insert, update, delete on table public.property_block_tags to authenticated;
+grant all on table public.property_block_tags to service_role;
+
+drop policy if exists "admin_all_property_block_tags" on public.property_block_tags;
+
+create policy "admin_all_property_block_tags"
+  on public.property_block_tags
   for all
   to authenticated
   using ((select public.is_admin()))

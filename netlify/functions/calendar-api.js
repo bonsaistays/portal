@@ -15,6 +15,18 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const { planRangeDates } = require('./lib/calendar-range');
+
+const PRESET_BLOCK_TAGS = new Set(['Maintenance', 'Owner stay']);
+
+async function rememberBlockTag(sb, propertyId, tag) {
+  const value = String(tag || '').trim();
+  if (!value || PRESET_BLOCK_TAGS.has(value)) return;
+  await sb.from('property_block_tags').upsert(
+    { property_id: propertyId, tag: value },
+    { onConflict: 'property_id,tag' },
+  );
+}
 
 const SB_URL = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
 const SB_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -113,6 +125,7 @@ exports.handler = async (event) => {
       });
 
       let discountRanges = [];
+      let blockTags = [];
       if (isAdmin) {
         const { data: rangeRows } = await adminSb
           .from('property_discount_ranges')
@@ -120,18 +133,31 @@ exports.handler = async (event) => {
           .eq('property_id', property_id)
           .order('start_date');
         discountRanges = rangeRows || [];
+        const { data: tagRows } = await adminSb
+          .from('property_block_tags')
+          .select('tag')
+          .eq('property_id', property_id)
+          .order('tag');
+        blockTags = (tagRows || []).map((row) => row.tag).filter(Boolean);
       }
+
+      const safeOverrides = (overrides || []).map((row) => {
+        if (isAdmin) return row;
+        const { block_tag, ...rest } = row;
+        return rest;
+      });
 
       return {
         statusCode: 200, headers: h,
         body: JSON.stringify({
-          overrides:      overrides || [],
+          overrides:      safeOverrides,
           bookings,
           base_price:     prop?.price || 0,
           markup_percent: isAdmin ? (prop?.markup_percent || 0) : null,
           discount_type: isAdmin ? (prop?.discount_type || null) : null,
           discount_value: isAdmin ? (prop?.discount_value ?? null) : null,
           discount_ranges: isAdmin ? discountRanges : [],
+          block_tags: isAdmin ? blockTags : [],
           property_name:  prop?.name || '',
           guesty_listing_id: prop?.guesty_listing_id || null,
           prices_from_guesty: Boolean(prop?.guesty_listing_id),
@@ -151,9 +177,167 @@ exports.handler = async (event) => {
       return { statusCode: 200, headers: h, body: JSON.stringify({ fees: data || [], is_admin: isAdmin }) };
     }
 
+    // ── POST: batch range edit (admin only) ──────────────────────────────
+    if (action === 'batch_range') {
+      if (!isAdmin) return { statusCode: 403, headers: h, body: JSON.stringify({ error: 'Admin only' }) };
+      const { start_date, end_date, op, custom_price, discount_type, discount_value, label, block_tag } = params;
+      const allowed = new Set(['block', 'unblock', 'set_price', 'apply_discount', 'clear', 'set_block_tag', 'clear_block_tag']);
+      if (!allowed.has(op)) {
+        return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'Unknown range action' }) };
+      }
+
+      const { data: bookings } = await adminSb
+        .from('bookings')
+        .select('check_in, check_out, status')
+        .eq('property_id', property_id)
+        .neq('status', 'cancelled');
+      const plan = planRangeDates(start_date, end_date, bookings || []);
+      if (!plan.start) {
+        return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'start_date and end_date required' }) };
+      }
+
+      const { data: prop } = await adminSb
+        .from('properties')
+        .select('guesty_listing_id')
+        .eq('id', property_id)
+        .maybeSingle();
+      const linked = Boolean(prop?.guesty_listing_id);
+
+      if (op === 'set_price' && linked) {
+        return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'Nightly prices are synced from Guesty' }) };
+      }
+      if (op === 'set_price' && (custom_price == null || custom_price === '')) {
+        return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'custom_price required' }) };
+      }
+      if (op === 'apply_discount') {
+        const type = String(discount_type || '').toLowerCase();
+        if ((type !== 'percent' && type !== 'flat') || discount_value == null) {
+          return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'discount_type and discount_value required' }) };
+        }
+        const { error } = await adminSb.from('property_discount_ranges').insert({
+          property_id,
+          start_date: plan.start,
+          end_date: plan.end,
+          discount_type: type,
+          discount_value: parseFloat(discount_value),
+          label: label || null,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+        return {
+          statusCode: 200,
+          headers: h,
+          body: JSON.stringify({
+            ok: true,
+            op,
+            updated: plan.dates.length,
+            skipped_booked: plan.skipped.length,
+          }),
+        };
+      }
+
+      const { data: existingRows } = await adminSb
+        .from('property_calendar_overrides')
+        .select('*')
+        .eq('property_id', property_id)
+        .gte('date', plan.start)
+        .lte('date', plan.end);
+      const existingMap = {};
+      (existingRows || []).forEach((row) => { existingMap[row.date] = row; });
+
+      const nowIso = new Date().toISOString();
+      if (op === 'clear') {
+        for (const date of plan.apply) {
+          const existing = existingMap[date];
+          if (linked && (existing?.source === 'guesty' || existing?.custom_price != null)) {
+            let { error } = await adminSb
+              .from('property_calendar_overrides')
+              .update({ is_blocked: false, note: null, block_tag: null, updated_at: nowIso })
+              .eq('property_id', property_id)
+              .eq('date', date);
+            if (error && /block_tag/i.test(error.message || '')) {
+              ({ error } = await adminSb
+                .from('property_calendar_overrides')
+                .update({ is_blocked: false, note: null, updated_at: nowIso })
+                .eq('property_id', property_id)
+                .eq('date', date));
+            }
+            if (error) throw error;
+          } else {
+            const { error } = await adminSb
+              .from('property_calendar_overrides')
+              .delete()
+              .eq('property_id', property_id)
+              .eq('date', date);
+            if (error) throw error;
+          }
+        }
+      } else {
+        const rows = plan.apply.map((date) => {
+          const existing = existingMap[date] || {};
+          const nextBlocked = op === 'block' ? true : op === 'unblock' ? false : Boolean(existing.is_blocked);
+          const row = {
+            property_id,
+            date,
+            is_blocked: nextBlocked,
+            note: existing.note || null,
+            block_tag: op === 'block' || op === 'set_block_tag'
+              ? (block_tag || existing.block_tag || null)
+              : (op === 'unblock' || op === 'clear_block_tag' ? null : (existing.block_tag || null)),
+            updated_at: nowIso,
+          };
+          if (op === 'set_block_tag' || op === 'clear_block_tag') {
+            row.is_blocked = Boolean(existing.is_blocked);
+          }
+          if (op === 'set_price') {
+            row.custom_price = parseFloat(custom_price);
+            row.source = 'manual';
+          } else if (linked) {
+            row.custom_price = existing.custom_price ?? null;
+            if (existing.source) row.source = existing.source;
+          } else {
+            row.custom_price = existing.custom_price ?? null;
+            row.source = existing.source || (row.custom_price != null ? 'manual' : null);
+          }
+          return row;
+        });
+        if (rows.length) {
+          let { error } = await adminSb
+            .from('property_calendar_overrides')
+            .upsert(rows, { onConflict: 'property_id,date' });
+          if (error && /source/i.test(error.message || '')) {
+            ({ error } = await adminSb
+              .from('property_calendar_overrides')
+              .upsert(rows.map(({ source, ...rest }) => rest), { onConflict: 'property_id,date' }));
+          }
+          if (error && /block_tag/i.test(error.message || '')) {
+            ({ error } = await adminSb
+              .from('property_calendar_overrides')
+              .upsert(rows.map(({ block_tag: _tag, ...rest }) => rest), { onConflict: 'property_id,date' }));
+          }
+          if (error) throw error;
+        }
+      }
+
+      if (op === 'block' || op === 'set_block_tag') {
+        await rememberBlockTag(adminSb, property_id, block_tag);
+      }
+
+      return {
+        statusCode: 200,
+        headers: h,
+        body: JSON.stringify({
+          ok: true,
+          op,
+          updated: plan.apply.length,
+          skipped_booked: plan.skipped.length,
+        }),
+      };
+    }
+
     // ── POST: set override ────────────────────────────────────────────────
     if (action === 'set_override') {
-      const { date, is_blocked, custom_price, note } = params;
+      const { date, is_blocked, custom_price, note, block_tag } = params;
       if (!date) return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'date required' }) };
 
       const { data: prop } = await adminSb
@@ -175,6 +359,7 @@ exports.handler = async (event) => {
         date,
         is_blocked:   !!is_blocked,
         note:         note || null,
+        block_tag:    is_blocked ? (block_tag || existing?.block_tag || null) : null,
         updated_at:   new Date().toISOString(),
       };
 
@@ -192,6 +377,13 @@ exports.handler = async (event) => {
         .from('property_calendar_overrides')
         .upsert(row, { onConflict: 'property_id,date' })
         .select().single();
+      if (error && /block_tag/i.test(error.message || '')) {
+        const { block_tag: _tag, ...withoutTag } = row;
+        ({ data, error } = await adminSb
+          .from('property_calendar_overrides')
+          .upsert(withoutTag, { onConflict: 'property_id,date' })
+          .select().single());
+      }
       if (error && /source/i.test(error.message || '')) {
         const { source, ...withoutSource } = row;
         ({ data, error } = await adminSb
@@ -200,6 +392,7 @@ exports.handler = async (event) => {
           .select().single());
       }
       if (error) throw error;
+      if (is_blocked) await rememberBlockTag(adminSb, property_id, row.block_tag);
       return { statusCode: 200, headers: h, body: JSON.stringify({ ok: true, override: data }) };
     }
 
