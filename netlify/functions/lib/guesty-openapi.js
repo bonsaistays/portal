@@ -256,16 +256,63 @@ async function guestyOpenApiRequest(path, opts) {
       try { json = JSON.parse(text); } catch { json = null; }
     }
     if (!res.ok) {
-      const err = new Error(`Guesty Open API ${method} ${path} failed (${res.status})`);
-      err.status = res.status;
-      throw err;
+      throw guestyHttpError(method, path, res.status, json, text);
     }
     return { status: res.status, data: json };
   }
 
-  const err = new Error(`Guesty Open API ${method} ${path} failed (${lastStatus || 429})`);
-  err.status = lastStatus || 429;
-  throw err;
+  throw guestyHttpError(method, path, lastStatus || 429, null, '');
+}
+
+function sanitizeGuestyErrorDetail(payload, text) {
+  const parts = [];
+  const push = (value) => {
+    if (value == null) return;
+    if (typeof value === 'string' && value.trim()) parts.push(value.trim());
+    else if (typeof value === 'number' || typeof value === 'boolean') parts.push(String(value));
+  };
+
+  if (payload && typeof payload === 'object') {
+    push(payload.message);
+    push(payload.error_description);
+    push(payload.code);
+    if (typeof payload.error === 'string') push(payload.error);
+    if (payload.error && typeof payload.error === 'object') {
+      push(payload.error.message);
+      push(payload.error.code);
+    }
+    const lists = [payload.details, payload.errors, payload.validationErrors];
+    for (const list of lists) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list.slice(0, 6)) {
+        if (typeof item === 'string') push(item);
+        else if (item && typeof item === 'object') {
+          push(item.message || item.msg || item.path || item.field);
+        }
+      }
+    }
+  } else if (text) {
+    push(String(text).slice(0, 240));
+  }
+
+  return parts
+    .join(' | ')
+    .replace(/Bearer\s+[A-Za-z0-9._\-]+/gi, '[redacted]')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]')
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, '[redacted-phone]')
+    .slice(0, 240);
+}
+
+function guestyHttpError(method, path, status, payload, text) {
+  const detail = sanitizeGuestyErrorDetail(payload, text);
+  const err = new Error(
+    detail
+      ? `Guesty Open API ${method} ${path} failed (${status}): ${detail}`
+      : `Guesty Open API ${method} ${path} failed (${status})`,
+  );
+  err.status = status;
+  err.detail = detail || null;
+  return err;
 }
 
 async function searchUpcomingReservations({ listingIds, checkoutFrom, persistToken }) {
@@ -358,6 +405,8 @@ module.exports = {
   API_BASE,
   getGuestyOpenApiToken,
   guestyOpenApiRequest,
+  sanitizeGuestyErrorDetail,
+  guestyHttpError,
   searchUpcomingReservations,
   fetchReservationById,
   fetchReservationForWebhook,

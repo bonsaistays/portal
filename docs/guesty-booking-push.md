@@ -11,6 +11,7 @@ Apply `supabase/migrations/20261231120000_guesty_booking_push.sql` before relyin
 3. `confirm-booking` and/or `stripe-webhook` (`metadata.source = bonsai_booking`) confirm the portal row. Whichever runs first wins; the other is a no-op for confirmation.
 4. The Guesty push is queued (`guesty_push_status = pending`) and run in `guesty-push-booking-background`. The guest confirmation page does not wait on Guesty.
 5. `guesty-push-retry` runs every 5 minutes, retries with backoff, and emails admins after repeated failures.
+6. Quote create uses `GUESTY_RESERVATION_SOURCE` or `Bonsai Direct`, then falls back to `manual` if Guesty rejects the source or returns 400/422. `guesty_push_error` stores the Guesty status and a sanitized response message.
 
 ## Guesty Open API endpoints
 
