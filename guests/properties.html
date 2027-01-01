@@ -215,6 +215,7 @@
     .property-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--gray-pale); }
     .property-price { font-size: 0.95rem; font-weight: 600; color: var(--charcoal); }
     .property-price span { font-size: 0.78rem; font-weight: 400; color: var(--gray-light); }
+    .property-price .from-label { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray-mid); }
     .property-rating { display: flex; align-items: center; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--charcoal); }
     .property-rating svg { color: var(--gold); }
 
@@ -412,6 +413,7 @@
     </div>
   </footer>
 
+  <script src="../assets/stay-calendar.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     const sb = supabase.createClient(
@@ -422,6 +424,7 @@
     let allProperties = [];
     // Map of property id  Set of blocked "YYYY-MM-DD" strings (populated on date search)
     let availabilityCache = {};
+    let startingRates = {};
 
     const STAR = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
 
@@ -450,6 +453,7 @@
           '<div class="no-results"><h3>Unable to load properties</h3><p>Please try again later.</p></div>';
         return;
       }
+      startingRates = await StayCalendar.fetchListingRates();
       filterProperties();
     }
 
@@ -464,23 +468,24 @@
       banner.style.display = 'block';
 
       availabilityCache = {};
-      const propsWithIcal = allProperties.filter(p => p.ical_urls?.length);
+      try {
+        const res = await fetch('/.netlify/functions/public-blocked-dates?all=1');
+        const json = await res.json();
+        const byProperty = json.by_property || {};
+        allProperties.forEach((p) => {
+          availabilityCache[p.id] = new Set(byProperty[p.id] || []);
+        });
+      } catch (e) {}
 
+      const propsWithIcal = allProperties.filter(p => p.ical_urls?.length);
       await Promise.allSettled(propsWithIcal.map(async (p) => {
         const urls = p.ical_urls.map(u => u.url).filter(u => u.startsWith('http'));
         if (!urls.length) return;
         try {
           const res = await fetch(`/.netlify/functions/ical-fetch?urls=${encodeURIComponent(urls.join(','))}`);
           const json = await res.json();
-          const blocked = new Set();
-          for (const { start, end } of (json.blocked || [])) {
-            let cur = new Date(start + 'T00:00:00');
-            const endD = new Date(end + 'T00:00:00');
-            while (cur < endD) {
-              blocked.add(cur.toISOString().slice(0, 10));
-              cur.setDate(cur.getDate() + 1);
-            }
-          }
+          const blocked = availabilityCache[p.id] || new Set();
+          StayCalendar.expandBlockedRanges(json.blocked || []).forEach(d => blocked.add(d));
           availabilityCache[p.id] = blocked;
         } catch(e) {}
       }));
@@ -493,13 +498,11 @@
       if (!checkin || !checkout) return true;
       if (!availabilityCache[p.id]) return true; // no data = assume available
       const blocked = availabilityCache[p.id];
-      let cur = new Date(checkin + 'T00:00:00');
-      const end = new Date(checkout + 'T00:00:00');
-      while (cur < end) {
-        if (blocked.has(cur.toISOString().slice(0, 10))) return false;
-        cur.setDate(cur.getDate() + 1);
-      }
-      return true;
+      return StayCalendar.evaluateStay({
+        checkIn: checkin,
+        checkOut: checkout,
+        blockedDates: blocked,
+      }).available;
     }
 
     /* ── Render ─────────────────────────────────────────────────────────── */
@@ -530,7 +533,7 @@
           <div class="property-name">${p.name}</div>
           <div class="property-meta"><span>${p.bedrooms} bed${p.bedrooms!==1?'s':''}</span><span>${p.bathrooms} bath${p.bathrooms!==1?'s':''}</span><span>${p.guests} guests</span></div>
           <div class="property-footer">
-            <div class="property-price">$${p.price} <span>/ night</span></div>
+            <div class="property-price">${(() => { const amt = StayCalendar.startingAmount(p, startingRates); return amt ? `<span class="from-label">Starting from</span>$${Math.round(amt)} <span>/ night</span>` : 'Contact us'; })()}</div>
             ${p.rating ? `<div class="property-rating">${STAR}${p.rating} <span style="color:var(--gray-light);font-weight:400;">(${p.review_count})</span></div>` : ''}
           </div>
         </div>
@@ -553,7 +556,8 @@
         const matchSearch = !search || p.name.toLowerCase().includes(search) || (p.location||'').toLowerCase().includes(search) || (p.region||'').toLowerCase().includes(search);
         const matchRegion = !region || p.region === region;
         const matchGuests = !guests || p.guests >= parseInt(guests);
-        const matchPrice  = !p.price || p.price <= maxPrice;
+        const startRate = StayCalendar.startingAmount(p, startingRates);
+        const matchPrice  = !startRate || startRate <= maxPrice;
         if (!matchSearch || !matchRegion || !matchGuests || !matchPrice) return;
 
         if (checkin && checkout && Object.keys(availabilityCache).length) {

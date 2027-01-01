@@ -14,6 +14,7 @@
 
 const guestyAvailability = require('./lib/guesty-availability');
 const { guestNightlyPriceForDate } = require('./lib/guesty-price');
+const { dateOnly, eachNight, bookingNightDates } = require('./lib/stay-dates');
 const affiliateRules = require('./lib/affiliate');
 const affiliateStore = require('./lib/affiliate-store');
 const { createClient } = require('@supabase/supabase-js');
@@ -88,35 +89,41 @@ exports.handler = async (event) => {
         body: JSON.stringify({ error: 'Pricing is not yet available for this property. Please contact us to arrange your booking.' }),
       };
 
-    // 2. Calculate nights
-    const nights = Math.round((new Date(check_out) - new Date(check_in)) / 86400000);
+    // 2. Calculate nights (check-out exclusive)
+    const stayNights = eachNight(check_in, check_out);
+    const nights = stayNights.length;
     if (nights < 1)
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Check-out must be after check-in' }) };
 
-    // 3. Load per-date overrides and active fees
-    const [overridesRes, feesRes, discountRes] = await Promise.all([
+    // 3. Load per-date overrides, booked stay nights, and active fees
+    const [overridesRes, feesRes, discountRes, bookingsRes] = await Promise.all([
       fetch(`${SB_URL}/rest/v1/property_calendar_overrides?property_id=eq.${property_id}&date=gte.${check_in}&date=lt.${check_out}&select=date,is_blocked,custom_price`, { headers: sbHeaders }),
       fetch(`${SB_URL}/rest/v1/property_fees?property_id=eq.${property_id}&is_active=eq.true&select=name,amount,fee_type`, { headers: sbHeaders }),
       fetch(`${SB_URL}/rest/v1/property_discount_ranges?property_id=eq.${property_id}&start_date=lte.${check_out}&end_date=gte.${check_in}&select=start_date,end_date,discount_type,discount_value,updated_at,created_at`, { headers: sbHeaders }),
+      fetch(`${SB_URL}/rest/v1/bookings?property_id=eq.${property_id}&check_out=gte.${check_in}&check_in=lt.${check_out}&select=check_in,check_out,status`, { headers: sbHeaders }),
     ]);
     const overrideRows = await overridesRes.json();
     const feeRows      = await feesRes.json();
     const discountRows = await discountRes.json();
+    const bookingRows  = await bookingsRes.json();
     const discountRanges = Array.isArray(discountRows) ? discountRows : [];
 
     const overrideMap = {};
-    (Array.isArray(overrideRows) ? overrideRows : []).forEach(o => { overrideMap[o.date] = o; });
+    (Array.isArray(overrideRows) ? overrideRows : []).forEach(o => { overrideMap[dateOnly(o.date)] = o; });
+
+    const bookedNights = new Set();
+    (Array.isArray(bookingRows) ? bookingRows : []).forEach((booking) => {
+      const status = String(booking.status || '').toLowerCase();
+      if (status === 'cancelled' || status === 'canceled') return;
+      bookingNightDates(booking.check_in, booking.check_out).forEach((night) => bookedNights.add(night));
+    });
 
     // 4. Calculate nightly total with markup, discounts, and per-date custom prices
-    const startDate  = new Date(check_in + 'T12:00:00');
     let nightlyTotal = 0;
 
-    for (let i = 0; i < nights; i++) {
-      const d = new Date(startDate);
-      d.setDate(d.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+    for (const dateStr of stayNights) {
       const ov = overrideMap[dateStr];
-      if (ov?.is_blocked)
+      if (ov?.is_blocked || bookedNights.has(dateStr))
         return { statusCode: 400, headers, body: JSON.stringify({ error: `The date ${dateStr} is not available. Please choose different dates.` }) };
       nightlyTotal += guestNightlyPriceForDate({
         customPrice: ov?.custom_price,

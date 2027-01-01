@@ -5,6 +5,9 @@
  * Returns the full pricing breakdown for a stay:
  *   nights, nightly_total, fees_breakdown, grand_total
  *
+ * Availability uses the same blocked-night set as the listing calendar:
+ * portal calendar blocks plus booked stay nights, check-out exclusive.
+ *
  * Note: markup % and per-date base prices are NOT exposed — guests see only
  * the final guest-facing prices (base × markup applied transparently).
  *
@@ -13,6 +16,8 @@
 
 const { createClient } = require('@supabase/supabase-js');
 const { guestNightlyPriceForDate } = require('./lib/guesty-price');
+const { dateOnly, eachNight, evaluateStay } = require('./lib/stay-dates');
+const { blockedDatesForProperty } = require('./lib/listing-availability');
 
 const SB_URL = process.env.SUPABASE_URL || 'https://zmbhpebiiyqdfqznruwz.supabase.co';
 const SB_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -28,8 +33,9 @@ exports.handler = async (event) => {
 
   const qs          = event.queryStringParameters || {};
   const property_id = qs.property_id;
-  const check_in    = qs.check_in;
-  const check_out   = qs.check_out;
+  const check_in    = dateOnly(qs.check_in);
+  const check_out   = dateOnly(qs.check_out);
+  const minNights   = qs.min_nights;
 
   if (!property_id || !check_in || !check_out)
     return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'property_id, check_in and check_out required' }) };
@@ -39,10 +45,12 @@ exports.handler = async (event) => {
   const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 
   try {
-    const nights = Math.round((new Date(check_out) - new Date(check_in)) / 86400000);
-    if (nights < 1) return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'Check-out must be after check-in' }) };
+    const stayNights = eachNight(check_in, check_out);
+    if (stayNights.length < 1) {
+      return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'Check-out must be after check-in' }) };
+    }
 
-    const [{ data: propRow }, { data: overrides }, { data: fees }, discountRes] = await Promise.all([
+    const [{ data: pricedProp }, { data: overrides }, { data: fees }, discountRes, blockedDates] = await Promise.all([
       sb.from('properties').select('price, markup_percent, extra_fees, cleaning_fee, discount_type, discount_value').eq('id', property_id).single(),
       sb.from('property_calendar_overrides').select('date, is_blocked, custom_price')
         .eq('property_id', property_id).gte('date', check_in).lt('date', check_out),
@@ -50,58 +58,81 @@ exports.handler = async (event) => {
         .eq('property_id', property_id).eq('is_active', true),
       sb.from('property_discount_ranges').select('start_date, end_date, discount_type, discount_value, updated_at, created_at')
         .eq('property_id', property_id).lte('start_date', check_out).gte('end_date', check_in),
+      blockedDatesForProperty(sb, property_id),
     ]);
-    let pricedProp = propRow;
-    if (!pricedProp) {
+
+    let property = pricedProp;
+    if (!property) {
       const fallback = await sb.from('properties').select('price, markup_percent, extra_fees, cleaning_fee').eq('id', property_id).single();
-      pricedProp = fallback.data;
+      property = fallback.data;
     }
     const discountRanges = discountRes?.error ? [] : (discountRes?.data || []);
 
-    if (!pricedProp) return { statusCode: 404, headers: h, body: JSON.stringify({ error: 'Property not found' }) };
+    if (!property) return { statusCode: 404, headers: h, body: JSON.stringify({ error: 'Property not found' }) };
 
-    const prop = pricedProp;
-    const basePrice  = prop.price || 0;
+    const stay = evaluateStay({
+      checkIn: check_in,
+      checkOut: check_out,
+      blockedDates,
+      minNights,
+    });
+    if (!stay.available) {
+      return {
+        statusCode: 200,
+        headers: h,
+        body: JSON.stringify({
+          available: false,
+          reason: stay.reason,
+          blocked_date: stay.blocked_date || null,
+          min_nights: stay.min_nights || null,
+          message: stay.message,
+        }),
+      };
+    }
+
+    const nights = stayNights.length;
+    const basePrice  = property.price || 0;
     const overrideMap = {};
-    (overrides || []).forEach(o => { overrideMap[o.date] = o; });
+    (overrides || []).forEach((o) => { overrideMap[dateOnly(o.date)] = o; });
 
-    // Check for blocked dates
-    const start = new Date(check_in + 'T12:00:00');
     let nightlyTotal = 0;
     const nightlyBreakdown = [];
 
-    for (let i = 0; i < nights; i++) {
-      const d = new Date(start);
-      d.setDate(d.getDate() + i);
-      const dateStr = d.toISOString().split('T')[0];
+    for (const dateStr of stayNights) {
       const ov = overrideMap[dateStr];
       if (ov?.is_blocked) {
-        return { statusCode: 200, headers: h, body: JSON.stringify({ available: false, blocked_date: dateStr }) };
+        return {
+          statusCode: 200,
+          headers: h,
+          body: JSON.stringify({
+            available: false,
+            reason: 'blocked',
+            blocked_date: dateStr,
+            message: 'These dates include a booked night. Please choose different dates.',
+          }),
+        };
       }
       const final = guestNightlyPriceForDate({
         customPrice: ov?.custom_price,
         propertyPrice: basePrice,
-        markupPercent: prop.markup_percent,
+        markupPercent: property.markup_percent,
         date: dateStr,
-        propertyDiscount: { type: prop.discount_type, value: prop.discount_value },
+        propertyDiscount: { type: property.discount_type, value: property.discount_value },
         ranges: discountRanges,
       });
       nightlyTotal += final;
       nightlyBreakdown.push({ date: dateStr, price: final });
     }
 
-    // Cleaning fee — blended silently into the displayed nightly rate
-    const cleaningFee = prop.cleaning_fee || 0;
+    const cleaningFee = property.cleaning_fee || 0;
     const blendedNightlyTotal = nightlyTotal + cleaningFee;
     const blendedAvgNightly   = Math.round(blendedNightlyTotal / nights);
 
-    // Merge property_fees table rows + extra_fees JSONB column (excludes cleaning fee)
     const allFees = [
       ...(fees || []).map(f => ({ name: f.name, amount: f.amount, fee_type: f.fee_type })),
-      ...(prop.extra_fees || []).map(f => ({ name: f.name, amount: Number(f.amount), fee_type: f.type || 'flat' })),
+      ...(property.extra_fees || []).map(f => ({ name: f.name, amount: Number(f.amount), fee_type: f.type || 'flat' })),
     ];
 
-    // Fees total (no markup on fees — fees are fixed)
     let feesTotal = 0;
     const feesBreakdown = [];
     allFees.forEach(f => {
@@ -131,6 +162,6 @@ exports.handler = async (event) => {
 
   } catch (e) {
     console.error('price-check error:', e.message);
-    return { statusCode: 500, headers: h, body: JSON.stringify({ error: e.message }) };
+    return { statusCode: 500, headers: h, body: JSON.stringify({ error: 'Could not check those dates' }) };
   }
 };
