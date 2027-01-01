@@ -103,11 +103,31 @@ function selectRole(role) {
   document.getElementById('role-owner').classList.toggle('active', role === 'owner');
 }
 
+function rawNextParam() {
+  const query = location.search.charAt(0) === '?' ? location.search.slice(1) : location.search;
+  const marker = 'next=';
+  const idx = query.indexOf(marker);
+  if (idx === -1) return '';
+  try {
+    return decodeURIComponent(query.slice(idx + marker.length));
+  } catch (e) {
+    return '';
+  }
+}
+
+function safePortalNext(raw) {
+  const next = String(raw || '');
+  if (!next.startsWith('/portal/')) return '';
+  if (next.includes('://') || next.includes('//') || next.includes('\\')) return '';
+  return next;
+}
+
 // Determine redirect destination based on Supabase role
 function redirectForUser(user) {
   const role = user?.app_metadata?.role || '';
   if (role === 'admin') {
-    location.href = 'dashboard.html';
+    const next = safePortalNext(rawNextParam());
+    location.href = next || 'dashboard.html';
   } else if (role === 'owner' || role === 'manager') {
     location.href = '../owner/dashboard.html';
   } else {

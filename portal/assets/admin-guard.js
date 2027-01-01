@@ -14,11 +14,16 @@
     }
   }
 
+  function loginRedirectUrl() {
+    var next = location.pathname + location.search + location.hash;
+    return 'index.html?next=' + encodeURIComponent(next);
+  }
+
   async function requireAdmin(sb) {
     var result = await sb.auth.getSession();
     var session = result.data && result.data.session;
     if (!session) {
-      location.href = 'index.html';
+      location.href = loginRedirectUrl();
       return null;
     }
     if (roleOf(session.user) !== 'admin') {
@@ -32,7 +37,7 @@
     var result = await sb.auth.getSession();
     var session = result.data && result.data.session;
     if (!session) {
-      location.href = 'index.html';
+      location.href = loginRedirectUrl();
       return null;
     }
     if (roleOf(session.user) === 'admin') return session;
@@ -57,5 +62,6 @@
     roleOf: roleOf,
     requireAdmin: requireAdmin,
     requireAdminOrPropertyOwner: requireAdminOrPropertyOwner,
+    loginRedirectUrl: loginRedirectUrl,
   };
 })(window);

@@ -111,14 +111,40 @@ describe('website chat files', () => {
     assert.ok(size < 15 * 1024, `widget is ${size} bytes`);
   });
 
-  it('loads the widget from public nav without editing Tawk.to snippets', () => {
+  it('loads the in-house widget and removes Tawk.to from public pages', () => {
     const nav = fs.readFileSync(path.join(__dirname, '../assets/nav.js'), 'utf8');
-    const home = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
     const widget = fs.readFileSync(path.join(__dirname, '../assets/chat-widget.js'), 'utf8');
     assert.match(nav, /chat-widget\.js/);
     assert.match(widget, /left:18px/);
     assert.match(widget, /composerMode === mode/);
-    assert.match(home, /embed\.tawk\.to\/6a15e4a761875d1c37232646\/1jpioabv2/);
+    assert.doesNotMatch(widget, /tawk/i);
+
+    const pages = [
+      'careers.html',
+      'contact.html',
+      'guests/about.html',
+      'guests/experiences.html',
+      'guests/index.html',
+      'guests/loyalty.html',
+      'guests/markets/collingwood.html',
+      'guests/markets/muskoka.html',
+      'guests/markets/toronto.html',
+      'guests/properties.html',
+      'guests/property-detail.html',
+      'guests/property.html',
+      'index.html',
+      'partners/about.html',
+      'partners/index.html',
+      'partners/quote.html',
+      'partners/services.html',
+      'portal/guest/index.html',
+    ];
+    for (const page of pages) {
+      const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+      assert.doesNotMatch(html, /tawk\.to|Tawk_API|Tawk\.to/i, page);
+      const loadsWidget = /nav\.js/.test(html) || /chat-widget\.js/.test(html);
+      assert.equal(loadsWidget, true, `${page} should load the in-house widget`);
+    }
   });
 
   it('stores chat in dedicated tables and does not grant anon select', () => {
@@ -138,5 +164,18 @@ describe('website chat files', () => {
     assert.match(inbox, /data-cat="chat"/);
     assert.match(inbox, /Needs person/);
     assert.match(inbox, /chat-admin/);
+    assert.match(inbox, /tab !== 'chats'/);
+    assert.match(inbox, /hash !== 'chats'/);
+  });
+
+  it('returns signed-out admins to the requested portal page after login', () => {
+    const guard = fs.readFileSync(path.join(__dirname, '../portal/assets/admin-guard.js'), 'utf8');
+    const login = fs.readFileSync(path.join(__dirname, '../portal/index.html'), 'utf8');
+    assert.match(guard, /index\.html\?next=/);
+    assert.match(guard, /encodeURIComponent/);
+    assert.match(login, /safePortalNext/);
+    assert.match(login, /startsWith\('\/portal\/'\)/);
+    assert.match(login, /includes\('\/\/'\)/);
+    assert.match(login, /includes\('\\\\'\)/);
   });
 });

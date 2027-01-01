@@ -506,10 +506,14 @@
   });
 })();
 
-/* In-house website chat. Tawk.to snippets on each page stay unchanged. */
+/* In-house website chat. */
 (function () {
   var path = location.pathname || '/';
-  if (/^\/(portal|admin|owner|app)(\/|$)/.test(path)) return;
+  if (/^\/portal\/guest(\/|$)/.test(path)) {
+    // Guest stay page is public and should show the same widget.
+  } else if (/^\/(portal|admin|owner|app)(\/|$)/.test(path)) {
+    return;
+  }
   if (document.querySelector('script[data-bonsai-chat]')) return;
   var s = document.createElement('script');
   s.src = '/assets/chat-widget.js';

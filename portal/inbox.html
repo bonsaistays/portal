@@ -313,6 +313,7 @@ let _activeType  = null;
   const session = await BonsaiAdminGuard.requireAdmin(sb);
   if (!session) return;
   document.getElementById('admin-avatar').textContent = session.user.email[0].toUpperCase();
+  applyInitialTab();
   loadAll();
 })();
 
@@ -480,6 +481,15 @@ function setCategory(cat, el) {
   document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
   el.classList.add('active');
   renderList();
+}
+
+function applyInitialTab() {
+  const params = new URLSearchParams(location.search);
+  const tab = String(params.get('tab') || '').toLowerCase();
+  const hash = String(location.hash || '').replace(/^#/, '').toLowerCase();
+  if (tab !== 'chats' && tab !== 'chat' && hash !== 'chats' && hash !== 'chat') return;
+  const chip = document.querySelector('.cat-chip[data-cat="chat"]');
+  if (chip) setCategory('chat', chip);
 }
 
 function filterThreads() { renderList(); }

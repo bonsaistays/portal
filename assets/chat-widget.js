@@ -203,4 +203,8 @@
   }
 
   btn.onclick = function () { open ? closePanel() : openPanel(); };
+  window.BonsaiChat = {
+    toggle: function () { open ? closePanel() : openPanel(); },
+    open: openPanel,
+  };
 })();
