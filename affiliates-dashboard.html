@@ -47,6 +47,7 @@
           <div><strong id="statApproved">$0.00</strong><br />Approved rewards</div>
           <div><strong id="statPaid">$0.00</strong><br />Paid rewards</div>
         </div>
+        <p id="payoutNote" style="margin-top:14px;color:var(--charcoal);line-height:1.6;">Payouts are made quarterly by Interac e-Transfer once your earned balance reaches $200. Earned balances under $200 roll over to the next quarter.</p>
         <p style="margin-top:16px;"><button class="btn btn-outline" type="button" id="logoutBtn">Sign out</button></p>
       </div>
     </div>
@@ -81,6 +82,13 @@
       document.getElementById('statPending').textContent = money(data.pending_cents);
       document.getElementById('statApproved').textContent = money(data.approved_cents);
       document.getElementById('statPaid').textContent = money(data.paid_cents);
+      const approved = Number(data.approved_cents) || 0;
+      const note = document.getElementById('payoutNote');
+      if (approved < 20000) {
+        note.textContent = 'Approved rewards: ' + money(approved) + '. Payouts start at $200. Earned balances under $200 roll over to the next quarter.';
+      } else {
+        note.textContent = 'Approved rewards: ' + money(approved) + '. This earned balance has reached the $200 payout minimum. Payouts are made quarterly by Interac e-Transfer.';
+      }
     }
 
     document.getElementById('loginBtn').addEventListener('click', async function () {

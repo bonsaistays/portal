@@ -48,7 +48,8 @@ describe('affiliate program rules', () => {
   });
 
   it('records a draft terms version and a disclosure reminder', () => {
-    assert.equal(affiliate.TERMS_VERSION, 'affiliate-terms-draft-2');
+    assert.equal(affiliate.TERMS_VERSION, 'affiliate-terms-draft-3');
+    assert.equal(affiliate.PAYOUT_MINIMUM_CENTS, 20000);
     assert.match(affiliate.DISCLOSURE_REMINDER, /earn a reward/);
   });
 
