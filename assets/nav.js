@@ -505,3 +505,15 @@
     items[next].focus();
   });
 })();
+
+/* In-house website chat. Tawk.to snippets on each page stay unchanged. */
+(function () {
+  var path = location.pathname || '/';
+  if (/^\/(portal|admin|owner|app)(\/|$)/.test(path)) return;
+  if (document.querySelector('script[data-bonsai-chat]')) return;
+  var s = document.createElement('script');
+  s.src = '/assets/chat-widget.js';
+  s.defer = true;
+  s.setAttribute('data-bonsai-chat', '1');
+  document.body.appendChild(s);
+})();
