@@ -117,6 +117,7 @@ describe('website chat files', () => {
     const widget = fs.readFileSync(path.join(__dirname, '../assets/chat-widget.js'), 'utf8');
     assert.match(nav, /chat-widget\.js/);
     assert.match(widget, /left:18px/);
+    assert.match(widget, /composerMode === mode/);
     assert.match(home, /embed\.tawk\.to\/6a15e4a761875d1c37232646\/1jpioabv2/);
   });
 

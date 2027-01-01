@@ -60,6 +60,7 @@
   var footEl = panel.querySelector('#bcw-ft');
   var subEl = panel.querySelector('#bcw-sub');
 
+  var composerMode = '';
   function setFooter(html) { footEl.innerHTML = html; }
 
   function privacyNote() {
@@ -67,6 +68,7 @@
   }
 
   function showStart() {
+    composerMode = 'start';
     bodyEl.innerHTML = '<p style="font-size:.88rem;color:#5C5348;margin:8px 4px 12px">Share your name and email, then send a message. A person can join if you ask.</p>';
     setFooter('<input id="bcw-name" maxlength="80" placeholder="Your name" autocomplete="name" />'
       + '<input id="bcw-email" maxlength="160" placeholder="Email" type="email" autocomplete="email" />'
@@ -75,10 +77,14 @@
   }
 
   function showComposer(closed) {
+    var mode = closed ? 'closed' : 'chat';
+    if (composerMode === mode && footEl.querySelector(closed ? '#bcw-go' : '#bcw-text')) return;
+    composerMode = mode;
     if (closed) {
       setFooter('<div id="bcw-err">This chat is closed.</div><button id="bcw-go" type="button">Start a new chat</button>' + privacyNote());
       footEl.querySelector('#bcw-go').onclick = function () {
         token = '';
+        composerMode = '';
         try { localStorage.removeItem(KEY); } catch (e) {}
         showStart();
       };
