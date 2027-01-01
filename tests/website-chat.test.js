@@ -115,7 +115,9 @@ describe('website chat files', () => {
     const nav = fs.readFileSync(path.join(__dirname, '../assets/nav.js'), 'utf8');
     const widget = fs.readFileSync(path.join(__dirname, '../assets/chat-widget.js'), 'utf8');
     assert.match(nav, /chat-widget\.js/);
-    assert.match(widget, /left:18px/);
+    assert.match(widget, /right:calc\(20px/);
+    assert.match(widget, /Questions\? Chat with us/);
+    assert.match(widget, /safe-area-inset/);
     assert.match(widget, /composerMode === mode/);
     assert.doesNotMatch(widget, /tawk/i);
 
