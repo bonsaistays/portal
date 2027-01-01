@@ -1599,6 +1599,17 @@
       'https://zmbhpebiiyqdfqznruwz.supabase.co',
       'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
     );
+    (function prefillRegionInterest() {
+      var key = (new URLSearchParams(window.location.search).get('location') || '').toLowerCase();
+      var regions = {
+        'collingwood-wasaga': 'Collingwood / Wasaga Beach',
+        'toronto': 'Toronto'
+      };
+      var region = regions[key];
+      var notes = document.getElementById('f_notes');
+      if (!region || !notes || notes.value) return;
+      notes.value = 'Interested in service in ' + region + ' when it launches.';
+    })();
   </script>
 
   <!--Start of Tawk.to Script-->
