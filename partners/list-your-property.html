@@ -265,6 +265,26 @@
     .review-row dd { color: var(--charcoal); font-size: 0.92rem; }
     .intro-points { display: grid; gap: 12px; margin: 20px 0 8px; }
     .intro-points li { color: var(--gray-mid); }
+    .req { color: #8A2B2B; font-weight: 700; }
+    .opt { font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 0.75rem; color: var(--gray-light); }
+    .wizard-card { max-width: 860px; }
+    .amenity-group { margin-bottom: 16px; }
+    .amenity-group-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-deep); margin-bottom: 8px; }
+    .photo-drop { border: 1.5px dashed var(--green-sage); border-radius: 16px; padding: 22px; text-align: center; background: rgba(255,255,255,0.7); cursor: pointer; }
+    .photo-drop.drag { background: var(--green-tint); }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+    .photo-card { background: #fff; border: 1px solid var(--gray-pale); border-radius: 12px; padding: 8px; display: grid; gap: 6px; }
+    .photo-card img { width: 100%; height: 96px; object-fit: cover; border-radius: 8px; }
+    .photo-card input[type="text"] { width: 100%; padding: 6px 8px; border: 1px solid var(--gray-pale); border-radius: 8px; font-size: 0.78rem; }
+    .photo-card button { border: none; background: none; color: #8A2B2B; font-size: 0.75rem; cursor: pointer; }
+    .cover-pick { font-size: 0.75rem; color: var(--green-deep); display: flex; gap: 6px; align-items: center; }
+    .review-edits { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .review-edit { border: 1px solid var(--green-sage); background: #fff; color: var(--green-deep); border-radius: 999px; padding: 6px 10px; font-size: 0.75rem; cursor: pointer; }
+    .story-note { background: #FFF8EA; border: 1px solid #E8D5A3; border-radius: 12px; padding: 12px 14px; font-size: 0.85rem; color: #6B5420; line-height: 1.55; }
+    .secret-note { font-size: 0.82rem; color: var(--gray-mid); background: var(--cream); border-radius: 10px; padding: 10px 12px; }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .save-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .save-row button { background: none; border: none; color: var(--green-deep); font-weight: 600; cursor: pointer; font-size: 0.82rem; }
     @media (max-width: 640px) {
       .wizard-shell { padding: 40px 0 64px; }
       .wizard-shell .container { padding-left: 16px; padding-right: 16px; }
@@ -358,197 +378,255 @@
     <div class="container">
     <div id="form-wrap">
       <div class="wizard-card">
-        <div class="wizard-progress" id="wizard-progress" hidden>
+        <div class="wizard-progress" id="wizard-progress">
           <div class="wizard-progress-label">
-            <span id="wizard-step-label">Step 1 of 6</span>
-            <span id="wizard-step-name">Property basics</span>
+            <span id="wizard-step-label">Step 1 of 10</span>
+            <span id="wizard-step-name">Owner &amp; contact</span>
           </div>
           <div class="wizard-bar" aria-hidden="true"><span id="wizard-bar-fill"></span></div>
           <div class="wizard-steps" id="wizard-step-pills"></div>
         </div>
 
-        <form class="application-form" id="application-form" novalidate onsubmit="submitApplication(event)">
-          <div class="wizard-pane active" data-step="0" id="pane-intro">
-            <h2>Apply to list your property</h2>
-            <p>Tell us about your property in a few short steps. We review every application and reply within 2 business days.</p>
-            <ol class="intro-points">
-              <li>Share the basics: name, type, size, and nightly rate.</li>
-              <li>Add the location and how the home is listed today.</li>
-              <li>Include photos or listing links if you have them.</li>
-              <li>Leave your contact details, review, and submit.</li>
-            </ol>
-            <p>Listing with us does not require our cleaning or management services. It is a standalone channel to reach more guests.</p>
+        <form class="application-form" id="application-form" novalidate>
+          <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <div class="wizard-pane active" data-step="0" id="pane-owner">
+            <h2>Owner &amp; contact</h2>
+            <p>Tell us who to speak with. Required fields are marked with <span class="req">*</span>.</p>
+            <div class="form-row">
+              <div class="form-group"><label for="owner-first">First name <span class="req">*</span></label><input type="text" id="owner-first" autocomplete="given-name" /></div>
+              <div class="form-group"><label for="owner-last">Last name <span class="req">*</span></label><input type="text" id="owner-last" autocomplete="family-name" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="owner-email">Email <span class="req">*</span></label><input type="email" id="owner-email" autocomplete="email" /></div>
+              <div class="form-group"><label for="owner-phone">Phone <span class="req">*</span></label><input type="tel" id="owner-phone" autocomplete="tel" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="owner-contact-pref">Preferred contact <span class="opt">(optional)</span></label>
+                <select id="owner-contact-pref"><option value="">Select…</option><option>Email</option><option>Phone</option><option>Text</option></select>
+              </div>
+              <div class="form-group"><label for="owner-source">How did you hear about us? <span class="opt">(optional)</span></label>
+                <select id="owner-source"><option value="">Select…</option><option>Google / Search</option><option>Instagram / Social Media</option><option>Referral from another owner</option><option>Airbnb / VRBO</option><option>Word of mouth</option><option>Other</option></select>
+              </div>
+            </div>
+            <div class="form-group"><label for="owner-mailing">Mailing address <span class="opt">(optional)</span></label><input type="text" id="owner-mailing" /></div>
+            <div class="form-row">
+              <div class="form-group"><label for="co-owner-name">Co-owner name <span class="opt">(optional)</span></label><input type="text" id="co-owner-name" /></div>
+              <div class="form-group"><label for="co-owner-email">Co-owner email <span class="opt">(optional)</span></label><input type="email" id="co-owner-email" /></div>
+            </div>
           </div>
 
           <div class="wizard-pane" data-step="1" id="pane-basics">
             <h2>Property basics</h2>
-            <p>Start with the name guests will recognise and the size of the home.</p>
-            <div class="form-group">
-              <label for="prop-name">Property Name / Nickname *</label>
-              <input type="text" id="prop-name" placeholder="The Birchwood Cottage" required />
-            </div>
+            <p>The home as guests will know it, plus waterfront and winter access.</p>
+            <div class="form-group"><label for="prop-name">Property name <span class="req">*</span></label><input type="text" id="prop-name" placeholder="The Birchwood Cottage" /></div>
             <div class="form-row">
-              <div class="form-group">
-                <label for="prop-type">Property Type</label>
-                <select id="prop-type">
-                  <option value="">Select…</option>
-                  <option>Cottage / Cabin</option>
-                  <option>Chalet / Ski property</option>
-                  <option>Lakehouse</option>
-                  <option>House / Bungalow</option>
-                  <option>Condo / Apartment</option>
-                  <option>Farmhouse / Estate</option>
-                  <option>Luxury Villa</option>
-                  <option>Other</option>
-                </select>
+              <div class="form-group"><label for="prop-type">Property type <span class="opt">(optional)</span></label>
+                <select id="prop-type"><option value="">Select…</option><option>Cottage / Cabin</option><option>Chalet / Ski property</option><option>Lakehouse</option><option>House / Bungalow</option><option>Condo / Apartment</option><option>Farmhouse / Estate</option><option>Luxury Villa</option><option>Other</option></select>
               </div>
-              <div class="form-group">
-                <label for="prop-price">Price Per Night ($)</label>
-                <input type="number" id="prop-price" placeholder="290" min="0" />
-                <span class="form-hint">Approximate average nightly rate</span>
+              <div class="form-group"><label for="prop-region">Region <span class="opt">(optional)</span></label>
+                <select id="prop-region"><option value="">Select…</option><option>Muskoka</option><option>Cottage Country</option><option>Prince Edward County</option><option value="Blue Mountain">Blue Mountain — Coming soon</option><option value="Collingwood">Collingwood — Coming soon</option><option>Niagara Region</option><option value="Wasaga Beach">Wasaga Beach — Coming soon</option><option value="Toronto">Toronto — Coming soon</option><option>Ottawa</option><option>Other</option></select>
               </div>
             </div>
+            <div class="form-group"><label for="prop-address">Street address <span class="req">*</span></label><input type="text" id="prop-address" /></div>
             <div class="form-row">
-              <div class="form-group">
-                <label for="prop-bedrooms">Bedrooms</label>
-                <input type="number" id="prop-bedrooms" placeholder="3" min="1" max="20" />
-              </div>
-              <div class="form-group">
-                <label for="prop-bathrooms">Bathrooms</label>
-                <input type="number" id="prop-bathrooms" placeholder="2" min="1" max="20" />
-              </div>
+              <div class="form-group"><label for="prop-city">City / area <span class="req">*</span></label><input type="text" id="prop-city" /></div>
+              <div class="form-group"><label for="prop-province">Province <span class="opt">(optional)</span></label><input type="text" id="prop-province" value="ON" /></div>
             </div>
             <div class="form-row">
-              <div class="form-group">
-                <label for="prop-guests">Max Guests</label>
-                <input type="number" id="prop-guests" placeholder="6" min="1" max="30" />
+              <div class="form-group"><label for="prop-postal">Postal code <span class="opt">(optional)</span></label><input type="text" id="prop-postal" /></div>
+              <div class="form-group"><label for="prop-country">Country <span class="opt">(optional)</span></label><input type="text" id="prop-country" value="Canada" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="prop-waterfront">Waterfront <span class="opt">(optional)</span></label>
+                <select id="prop-waterfront"><option value="">Select…</option><option value="yes">Yes</option><option value="no">No</option></select>
               </div>
-              <div class="form-group">
-                <label for="prop-rating">Current Average Rating</label>
-                <select id="prop-rating">
-                  <option value="">Select…</option>
-                  <option>5.0</option>
-                  <option>4.9</option>
-                  <option>4.8</option>
-                  <option>4.7</option>
-                  <option>4.5 – 4.6</option>
-                  <option>Below 4.5</option>
-                  <option>Not yet listed</option>
-                </select>
+              <div class="form-group"><label for="prop-waterfront-type">Waterfront type <span class="opt">(optional)</span></label><input type="text" id="prop-waterfront-type" placeholder="Lake, river, bay…" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="prop-seasonality">Seasonality <span class="opt">(optional)</span></label>
+                <select id="prop-seasonality"><option value="">Select…</option><option>Year-round</option><option>Summer only</option><option>Winter available</option><option>Shoulder seasons</option></select>
               </div>
+              <div class="form-group"><label for="prop-winter">Winter access <span class="opt">(optional)</span></label><input type="text" id="prop-winter" placeholder="Plowed road, snowmobile in…" /></div>
+            </div>
+            <div class="form-group"><label for="prop-description">What makes this place special? <span class="opt">(optional)</span></label><textarea id="prop-description"></textarea></div>
+          </div>
+
+          <div class="wizard-pane" data-step="2" id="pane-rooms">
+            <h2>Rooms &amp; sleeping</h2>
+            <p>These counts map to the listing and to housekeeping room setup.</p>
+            <div class="form-row">
+              <div class="form-group"><label for="prop-bedrooms">Bedrooms <span class="req">*</span></label><input type="number" id="prop-bedrooms" min="0" max="30" /></div>
+              <div class="form-group"><label for="prop-bathrooms">Bathrooms <span class="req">*</span></label><input type="number" id="prop-bathrooms" min="0" max="30" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="prop-half-baths">Half baths <span class="opt">(optional)</span></label><input type="number" id="prop-half-baths" min="0" max="20" /></div>
+              <div class="form-group"><label for="prop-guests">Max guests <span class="req">*</span></label><input type="number" id="prop-guests" min="1" max="40" /></div>
+            </div>
+            <p class="form-hint">Beds <span class="opt">(optional)</span></p>
+            <div class="form-row">
+              <div class="form-group"><label for="bed-king">King</label><input type="number" id="bed-king" min="0" max="20" /></div>
+              <div class="form-group"><label for="bed-queen">Queen</label><input type="number" id="bed-queen" min="0" max="20" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="bed-double">Double</label><input type="number" id="bed-double" min="0" max="20" /></div>
+              <div class="form-group"><label for="bed-single">Single</label><input type="number" id="bed-single" min="0" max="20" /></div>
+            </div>
+            <div class="form-group"><label for="bed-bunk">Bunk</label><input type="number" id="bed-bunk" min="0" max="20" /></div>
+            <div class="form-row">
+              <div class="form-group"><label for="prop-living">Living areas <span class="opt">(optional)</span></label><input type="number" id="prop-living" min="0" max="20" /></div>
+              <div class="form-group"><label for="prop-kitchens">Kitchens <span class="opt">(optional)</span></label><input type="number" id="prop-kitchens" min="0" max="10" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="prop-laundry">Laundry rooms <span class="opt">(optional)</span></label><input type="number" id="prop-laundry" min="0" max="10" /></div>
+              <div class="form-group"><label for="prop-decks">Decks <span class="opt">(optional)</span></label><input type="number" id="prop-decks" min="0" max="10" /></div>
             </div>
           </div>
 
-          <div class="wizard-pane" data-step="2" id="pane-location">
-            <h2>Location</h2>
-            <p>Where is the property, and which market does it sit in?</p>
+          <div class="wizard-pane" data-step="3" id="pane-amenities">
+            <h2>Amenities</h2>
+            <p>Check what the home offers. All of these are optional.</p>
+            <div id="amenity-groups"></div>
             <div class="form-row">
-              <div class="form-group">
-                <label for="prop-city">City / Area *</label>
-                <input type="text" id="prop-city" placeholder="Muskoka, ON" required />
+              <label class="platform-chip"><input type="checkbox" id="flag-hot-tub" /> Hot tub</label>
+              <label class="platform-chip"><input type="checkbox" id="flag-sauna" /> Sauna</label>
+              <label class="platform-chip"><input type="checkbox" id="flag-dock" /> Dock</label>
+              <label class="platform-chip"><input type="checkbox" id="flag-boat" /> Boat</label>
+              <label class="platform-chip"><input type="checkbox" id="flag-fireplace" /> Fireplace</label>
+            </div>
+            <div class="form-row" style="margin-top:16px;">
+              <div class="form-group"><label for="wifi-capable">Wi-Fi capable <span class="opt">(optional)</span></label>
+                <select id="wifi-capable"><option value="">Select…</option><option value="yes">Yes</option><option value="no">No</option></select>
               </div>
-              <div class="form-group">
-                <label for="prop-region">Region</label>
-                <select id="prop-region">
-                  <option value="">Select region…</option>
-                  <option>Cottage Country / Muskoka</option>
-                  <option>Prince Edward County</option>
-                  <option value="Blue Mountain / Collingwood">Blue Mountain / Collingwood — Coming soon</option>
-                  <option>Niagara Region</option>
-                  <option value="Wasaga Beach / Georgian Bay">Wasaga Beach / Georgian Bay — Coming soon</option>
-                  <option value="Toronto / GTA">Toronto / GTA — Coming soon</option>
-                  <option>Ottawa</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
+              <div class="form-group"><label for="wifi-name">Wi-Fi network name <span class="opt">(optional)</span></label><input type="text" id="wifi-name" /><span class="form-hint">Please do not include the password. We collect that after approval.</span></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="parking-spaces">Parking spaces <span class="opt">(optional)</span></label><input type="number" id="parking-spaces" min="0" max="30" /></div>
+              <div class="form-group"><label for="parking-notes">Parking notes <span class="opt">(optional)</span></label><input type="text" id="parking-notes" placeholder="Driveway, street, garage…" /></div>
             </div>
           </div>
 
-          <div class="wizard-pane" data-step="3" id="pane-details">
-            <h2>Details and amenities</h2>
-            <p>Tell us where the home is listed today and what makes it special.</p>
-            <p style="font-size:0.85rem;color:var(--gray-mid);margin-bottom:4px;">Select all that apply</p>
+          <div class="wizard-pane" data-step="4" id="pane-rules">
+            <h2>Rules &amp; policies</h2>
+            <p>House rules guests will see, plus check-in times. All optional.</p>
+            <div class="form-row">
+              <div class="form-group"><label for="check-in-time">Check-in time</label><input type="text" id="check-in-time" placeholder="4:00 PM" /></div>
+              <div class="form-group"><label for="check-out-time">Check-out time</label><input type="text" id="check-out-time" placeholder="11:00 AM" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="pet-policy">Pet policy</label>
+                <select id="pet-policy"><option value="">Select…</option><option>No pets</option><option>Pets welcome</option><option>Pets with approval</option></select>
+              </div>
+              <div class="form-group"><label for="smoking-policy">Smoking</label>
+                <select id="smoking-policy"><option value="">Select…</option><option>No smoking</option><option>Outdoor only</option><option>Allowed</option></select>
+              </div>
+            </div>
+            <div class="form-group"><label for="pet-notes">Pet notes</label><textarea id="pet-notes" style="min-height:70px;"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label for="parties-allowed">Parties or events</label>
+                <select id="parties-allowed"><option value="">Select…</option><option value="no">Not allowed</option><option value="yes">Allowed with approval</option></select>
+              </div>
+              <div class="form-group"><label for="quiet-hours">Quiet hours</label><input type="text" id="quiet-hours" placeholder="10 PM – 8 AM" /></div>
+            </div>
+            <div class="form-group"><label for="house-rules">House rules</label><textarea id="house-rules"></textarea></div>
+            <div class="form-group"><label for="cancellation">Cancellation preference</label><textarea id="cancellation" style="min-height:70px;"></textarea></div>
+            <div class="form-group"><label for="accessibility">Accessibility</label><textarea id="accessibility" style="min-height:70px;" placeholder="Step-free entry, wide doors, bathroom grab bars…"></textarea></div>
+          </div>
+
+          <div class="wizard-pane" data-step="5" id="pane-access">
+            <h2>Access &amp; operations</h2>
+            <p class="secret-note">Please do not send door codes, Wi-Fi passwords, or alarm codes here. We collect those after approval.</p>
+            <div class="form-row">
+              <div class="form-group"><label for="lock-type">Lock type <span class="opt">(optional)</span></label>
+                <select id="lock-type"><option value="">Select…</option><option value="code">PIN / keypad</option><option value="lockbox">Lockbox</option><option value="smart_lock">Smart lock</option><option value="august">August</option><option value="schlage">Schlage</option><option value="yale">Yale</option><option value="other">Other</option></select>
+              </div>
+              <div class="form-group"><label for="smart-lock-model">Smart-lock model <span class="opt">(optional)</span></label><input type="text" id="smart-lock-model" placeholder="August Wi-Fi, Schlage Encode…" /></div>
+            </div>
+            <div class="form-group"><label for="access-notes">Access notes without codes <span class="opt">(optional)</span></label><textarea id="access-notes" style="min-height:70px;" placeholder="Where guests park, which door they use…"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label for="water-system">Water <span class="opt">(optional)</span></label>
+                <select id="water-system"><option value="">Select…</option><option>Municipal</option><option>Well</option><option>Lake intake</option><option>Other</option></select>
+              </div>
+              <div class="form-group"><label for="utilities">Utilities <span class="opt">(optional)</span></label><input type="text" id="utilities" placeholder="Hydro, propane, wood heat…" /></div>
+            </div>
+            <div class="form-group"><label for="septic-notes">Septic or well notes <span class="opt">(optional)</span></label><textarea id="septic-notes" style="min-height:70px;"></textarea></div>
+            <div class="form-group"><label for="cleaning-needs">Cleaning needs <span class="opt">(optional)</span></label><textarea id="cleaning-needs" style="min-height:70px;"></textarea></div>
+            <div class="form-group"><label for="linen-needs">Linen needs <span class="opt">(optional)</span></label><textarea id="linen-needs" style="min-height:70px;"></textarea></div>
+            <div class="form-group"><label for="linen-notes">Linen notes <span class="opt">(optional)</span></label><input type="text" id="linen-notes" /></div>
+            <div class="form-row">
+              <div class="form-group"><label for="nightly-rate">Current nightly rate <span class="opt">(optional)</span></label><input type="number" id="nightly-rate" min="0" /></div>
+              <div class="form-group"><label for="occupancy">Current occupancy <span class="opt">(optional)</span></label><input type="text" id="occupancy" placeholder="e.g. 60% in summer" /></div>
+            </div>
+            <p class="form-hint">Listed today <span class="opt">(optional)</span></p>
             <div class="platform-grid">
               <label class="platform-chip"><input type="checkbox" name="platform" value="Airbnb" /> Airbnb</label>
               <label class="platform-chip"><input type="checkbox" name="platform" value="VRBO" /> VRBO</label>
+              <label class="platform-chip"><input type="checkbox" name="platform" value="Guesty" /> Guesty</label>
               <label class="platform-chip"><input type="checkbox" name="platform" value="Booking.com" /> Booking.com</label>
-              <label class="platform-chip"><input type="checkbox" name="platform" value="Expedia" /> Expedia</label>
               <label class="platform-chip"><input type="checkbox" name="platform" value="Direct website" /> Own website</label>
               <label class="platform-chip"><input type="checkbox" name="platform" value="Not listed yet" /> Not listed yet</label>
             </div>
-            <div class="form-group" style="margin-top:20px;">
-              <label for="prop-description">What makes your property special?</label>
-              <textarea id="prop-description" placeholder="e.g. Lakefront cottage with private dock, stunning sunset views, recently renovated kitchen, hot tub on the deck…"></textarea>
-            </div>
+            <div class="form-group" style="margin-top:12px;"><label for="airbnb-url">Airbnb link</label><input type="url" id="airbnb-url" /></div>
+            <div class="form-group"><label for="vrbo-url">VRBO link</label><input type="url" id="vrbo-url" /></div>
+            <div class="form-group"><label for="guesty-url">Guesty or other listing link</label><input type="url" id="guesty-url" /></div>
+            <div class="form-group"><label for="other-listing-url">Other listing link</label><input type="url" id="other-listing-url" /></div>
+            <div class="form-group"><label for="ical-url">iCal calendar link</label><input type="url" id="ical-url" /></div>
           </div>
 
-          <div class="wizard-pane" data-step="4" id="pane-photos">
-            <h2>Photos and notes</h2>
-            <p>Links are optional. We can arrange photography later if needed.</p>
-            <div class="form-group">
-              <label for="prop-photo">Cover Photo URL <span style="font-weight:400;text-transform:none;font-size:0.78rem;color:var(--gray-light);">(optional)</span></label>
-              <input type="url" id="prop-photo" placeholder="https://..." />
-              <span class="form-hint">Link to your best photo — we can source professional shots later.</span>
-            </div>
-            <div class="form-group">
-              <label for="prop-listing-url">Airbnb or VRBO Listing Link <span style="font-weight:400;text-transform:none;font-size:0.78rem;color:var(--gray-light);">(optional)</span></label>
-              <input type="url" id="prop-listing-url" placeholder="https://www.airbnb.ca/rooms/..." />
-              <span class="form-hint">Helps us understand your current positioning.</span>
-            </div>
-            <div class="form-group">
-              <label for="prop-notes">Anything else you'd like us to know?</label>
-              <textarea id="prop-notes" placeholder="Seasonal availability, unique features, management history, questions for us…" style="min-height:80px;"></textarea>
-            </div>
-          </div>
-
-          <div class="wizard-pane" data-step="5" id="pane-contact">
-            <h2>Your contact details</h2>
-            <p>We will use these to follow up on the application.</p>
+          <div class="wizard-pane" data-step="6" id="pane-compliance">
+            <h2>Compliance</h2>
+            <p>Licence, municipality, and insurance. All optional if you do not have them yet.</p>
             <div class="form-row">
-              <div class="form-group">
-                <label for="owner-name">First & Last Name *</label>
-                <input type="text" id="owner-name" placeholder="Jane Smith" required />
-              </div>
-              <div class="form-group">
-                <label for="owner-email">Email Address *</label>
-                <input type="email" id="owner-email" placeholder="jane@example.com" required />
-              </div>
+              <div class="form-group"><label for="str-licence">STR licence number</label><input type="text" id="str-licence" /></div>
+              <div class="form-group"><label for="municipality">Municipality</label><input type="text" id="municipality" /></div>
             </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="owner-phone">Phone Number</label>
-                <input type="tel" id="owner-phone" placeholder="+1 (416) 555-0100" />
-              </div>
-              <div class="form-group">
-                <label for="owner-source">How did you hear about us?</label>
-                <select id="owner-source">
-                  <option value="">Select…</option>
-                  <option>Google / Search</option>
-                  <option>Instagram / Social Media</option>
-                  <option>Referral from another owner</option>
-                  <option>Airbnb / VRBO</option>
-                  <option>Word of mouth</option>
-                  <option>Other</option>
-                </select>
-              </div>
+            <div class="form-group"><label for="insurance">Short-term rental insurance in place?</label>
+              <select id="insurance"><option value="">Select…</option><option value="yes">Yes</option><option value="no">Not yet</option></select>
             </div>
+            <div class="form-group"><label for="insurance-notes">Insurance notes</label><textarea id="insurance-notes" style="min-height:70px;"></textarea></div>
+            <div class="form-group"><label for="permit-notes">Other permits</label><textarea id="permit-notes" style="min-height:70px;"></textarea></div>
           </div>
 
-          <div class="wizard-pane" data-step="6" id="pane-review">
-            <h2>Review and submit</h2>
-            <p>Check the details below. You can go back to change anything before sending.</p>
+          <div class="wizard-pane" data-step="7" id="pane-photos">
+            <h2>Photos</h2>
+            <p>Upload up to 30 JPEG, PNG, or WebP photos, 10 MB each. Drag to reorder and pick a cover. A cover photo URL is still welcome if you prefer.</p>
+            <div class="photo-drop" id="photo-drop">
+              <p>Drop photos here, or <label for="photo-input" style="text-decoration:underline;cursor:pointer;">browse</label></p>
+              <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple hidden />
+              <p class="form-hint" id="photo-status"></p>
+            </div>
+            <div class="photo-grid" id="photo-grid"></div>
+            <div class="form-group" style="margin-top:16px;"><label for="cover-photo-url">Cover photo URL <span class="opt">(optional alternative)</span></label><input type="url" id="cover-photo-url" placeholder="https://..." /></div>
+            <div class="form-group"><label for="prop-notes">Anything else we should know? <span class="opt">(optional)</span></label><textarea id="prop-notes" style="min-height:80px;"></textarea></div>
+          </div>
+
+          <div class="wizard-pane" data-step="8" id="pane-story">
+            <h2>Your story</h2>
+            <p class="story-note">This may appear on the public listing, next to your name and photo. Share only what you are comfortable putting in front of guests.</p>
+            <div class="form-group"><label for="story-love">Why do you love this place? <span class="opt">(optional)</span></label><textarea id="story-love"></textarea></div>
+            <div class="form-group"><label for="story-history">Family history with the property <span class="opt">(optional)</span></label><textarea id="story-history"></textarea></div>
+            <div class="form-group"><label for="story-local">Favourite local spots <span class="opt">(optional)</span></label><textarea id="story-local"></textarea></div>
+            <div class="form-group"><label for="story-favourite">Favourite part of the home <span class="opt">(optional)</span></label><textarea id="story-favourite" style="min-height:70px;"></textarea></div>
+            <div class="form-group"><label for="bonsai-truths">Honest notes for guests <span class="opt">(optional)</span></label><textarea id="bonsai-truths" placeholder="One note per line, such as limited cell service."></textarea></div>
+            <div class="form-group"><label for="owner-photo-input">Owner photo <span class="opt">(optional)</span></label><input type="file" id="owner-photo-input" accept="image/jpeg,image/png,image/webp" /><div id="owner-photo-preview"></div></div>
+          </div>
+
+          <div class="wizard-pane" data-step="9" id="pane-review">
+            <h2>Review &amp; submit</h2>
+            <p>Check each section. Use the edit links to change anything before sending.</p>
             <dl class="review-list" id="review-list"></dl>
-            <div id="form-error" class="error-msg" style="display:none;"></div>
           </div>
 
           <div class="wizard-error" id="wizard-error" role="alert"></div>
-
           <div class="wizard-actions">
-            <button type="button" class="btn btn-outline" id="wizard-back" hidden>Back</button>
-            <button type="button" class="btn btn-primary" id="wizard-next">Start application</button>
-            <button type="submit" class="submit-btn" id="submit-btn" hidden>Submit Application</button>
+            <button type="button" class="btn btn-outline" id="wizard-back">Back</button>
+            <button type="button" class="btn btn-primary" id="wizard-next">Next</button>
+            <button type="submit" class="submit-btn" id="submit-btn" hidden>Submit application</button>
           </div>
-          <p style="font-size:0.78rem;color:var(--gray-light);margin-top:12px;">We review every application personally. You'll hear from us within 2 business days.</p>
+          <div class="save-row">
+            <button type="button" id="resume-btn">Email me a link to finish later</button>
+            <span class="form-hint" id="resume-status">Your answers save as you go on this device.</span>
+          </div>
         </form>
       </div>
     </div>
@@ -583,197 +661,7 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script>
-  const sb = supabase.createClient(
-    'https://zmbhpebiiyqdfqznruwz.supabase.co',
-    'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
-  );
-
-  const WIZARD_STEPS = [
-    { name: 'Introduction' },
-    { name: 'Property basics', required: ['prop-name'] },
-    { name: 'Location', required: ['prop-city'] },
-    { name: 'Details and amenities' },
-    { name: 'Photos and notes' },
-    { name: 'Contact', required: ['owner-name', 'owner-email'] },
-    { name: 'Review and submit' }
-  ];
-  let wizardStep = 0;
-  let wizardHasRendered = false;
-
-  function fieldValue(id) {
-    const el = document.getElementById(id);
-    return el ? String(el.value || '').trim() : '';
-  }
-
-  function showWizardError(msg) {
-    const err = document.getElementById('wizard-error');
-    err.textContent = msg || '';
-    err.style.display = msg ? 'block' : 'none';
-  }
-
-  function validateStep(step) {
-    const conf = WIZARD_STEPS[step] || {};
-    const required = conf.required || [];
-    for (const id of required) {
-      const el = document.getElementById(id);
-      const val = fieldValue(id);
-      if (!val) {
-        showWizardError('Please complete the required fields on this step.');
-        if (el) el.focus();
-        return false;
-      }
-      if (id === 'owner-email' && val.indexOf('@') < 1) {
-        showWizardError('Please enter a valid email address.');
-        el.focus();
-        return false;
-      }
-    }
-    showWizardError('');
-    return true;
-  }
-
-  function fillReview() {
-    const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(el => el.value);
-    const rows = [
-      ['Property', fieldValue('prop-name')],
-      ['Type', fieldValue('prop-type')],
-      ['Nightly rate', fieldValue('prop-price')],
-      ['Bedrooms', fieldValue('prop-bedrooms')],
-      ['Bathrooms', fieldValue('prop-bathrooms')],
-      ['Max guests', fieldValue('prop-guests')],
-      ['Rating', fieldValue('prop-rating')],
-      ['City / area', fieldValue('prop-city')],
-      ['Region', fieldValue('prop-region')],
-      ['Listed on', platforms.join(', ')],
-      ['Description', fieldValue('prop-description')],
-      ['Photo URL', fieldValue('prop-photo')],
-      ['Listing link', fieldValue('prop-listing-url')],
-      ['Notes', fieldValue('prop-notes')],
-      ['Name', fieldValue('owner-name')],
-      ['Email', fieldValue('owner-email')],
-      ['Phone', fieldValue('owner-phone')],
-      ['Heard about us', fieldValue('owner-source')]
-    ];
-    document.getElementById('review-list').innerHTML = rows.map(([k,v]) =>
-      '<div class="review-row"><dt>' + k + '</dt><dd>' + (v || '—') + '</dd></div>'
-    ).join('');
-  }
-
-  function renderWizard() {
-    document.querySelectorAll('.wizard-pane').forEach(pane => {
-      pane.classList.toggle('active', Number(pane.dataset.step) === wizardStep);
-    });
-    const progress = document.getElementById('wizard-progress');
-    const back = document.getElementById('wizard-back');
-    const next = document.getElementById('wizard-next');
-    const submit = document.getElementById('submit-btn');
-    const onIntro = wizardStep === 0;
-    const onReview = wizardStep === WIZARD_STEPS.length - 1;
-    progress.hidden = onIntro;
-    back.hidden = onIntro;
-    next.hidden = onReview;
-    submit.hidden = !onReview;
-    next.textContent = onIntro ? 'Start application' : 'Next';
-    if (!onIntro) {
-      const shown = wizardStep;
-      document.getElementById('wizard-step-label').textContent = 'Step ' + shown + ' of 6';
-      document.getElementById('wizard-step-name').textContent = WIZARD_STEPS[wizardStep].name;
-      document.getElementById('wizard-bar-fill').style.width = ((shown / 6) * 100) + '%';
-      document.getElementById('wizard-step-pills').innerHTML = WIZARD_STEPS.slice(1).map((s, i) => {
-        const n = i + 1;
-        const cls = n === wizardStep ? 'current' : (n < wizardStep ? 'done' : '');
-        return '<span class="' + cls + '">' + n + '. ' + s.name + '</span>';
-      }).join('');
-    }
-    if (onReview) fillReview();
-    const heading = document.querySelector('.wizard-pane.active h2');
-    if (heading) heading.setAttribute('tabindex', '-1');
-    if (heading && wizardHasRendered) heading.focus();
-    wizardHasRendered = true;
-  }
-
-  document.getElementById('wizard-next').addEventListener('click', function () {
-    if (wizardStep > 0 && !validateStep(wizardStep)) return;
-    wizardStep = Math.min(wizardStep + 1, WIZARD_STEPS.length - 1);
-    renderWizard();
-  });
-  document.getElementById('wizard-back').addEventListener('click', function () {
-    wizardStep = Math.max(wizardStep - 1, 0);
-    showWizardError('');
-    renderWizard();
-  });
-  document.getElementById('application-form').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target && e.target.tagName !== 'TEXTAREA' && wizardStep < WIZARD_STEPS.length - 1) {
-      e.preventDefault();
-      document.getElementById('wizard-next').click();
-    }
-  });
-  renderWizard();
-
-  async function submitApplication(e) {
-    e.preventDefault();
-    const btn = document.getElementById('submit-btn');
-    const errEl = document.getElementById('form-error');
-    errEl.style.display = 'none';
-
-    const name  = document.getElementById('owner-name').value.trim();
-    const email = document.getElementById('owner-email').value.trim();
-    const prop  = document.getElementById('prop-name').value.trim();
-    const city  = document.getElementById('prop-city').value.trim();
-    if (!name || !email || !prop || !city) {
-      errEl.textContent = 'Please fill in all required fields.';
-      errEl.style.display = 'block';
-      return;
-    }
-
-    btn.textContent = 'Submitting…'; btn.disabled = true;
-
-    const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(el => el.value);
-
-    const payload = {
-      owner_name:   name,
-      owner_email:  email,
-      owner_phone:  document.getElementById('owner-phone').value.trim(),
-      source:       document.getElementById('owner-source').value,
-      prop_name:    prop,
-      prop_city:    city,
-      prop_region:  document.getElementById('prop-region').value,
-      prop_type:    document.getElementById('prop-type').value,
-      prop_price:   parseInt(document.getElementById('prop-price').value) || null,
-      prop_bedrooms: parseInt(document.getElementById('prop-bedrooms').value) || null,
-      prop_bathrooms: parseInt(document.getElementById('prop-bathrooms').value) || null,
-      prop_guests:  parseInt(document.getElementById('prop-guests').value) || null,
-      prop_rating:  document.getElementById('prop-rating').value,
-      platforms:    platforms,
-      description:  document.getElementById('prop-description').value.trim(),
-      photo_url:    document.getElementById('prop-photo').value.trim() || null,
-      listing_url:  document.getElementById('prop-listing-url').value.trim() || null,
-      notes:        document.getElementById('prop-notes').value.trim(),
-      status:       'pending',
-    };
-
-    const { error } = await sb.from('property_applications').insert(payload);
-
-    if (error) {
-      errEl.textContent = 'Something went wrong. Please try again or email us directly.';
-      errEl.style.display = 'block';
-      btn.textContent = 'Submit Application'; btn.disabled = false;
-      return;
-    }
-
-    // Track in GA4
-    if (typeof gtag !== 'undefined') {
-      gtag('event', 'property_application', { prop_name: prop, prop_city: city });
-    }
-
-    document.getElementById('form-wrap').style.display = 'none';
-    document.getElementById('success-card').classList.add('show');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  </script>
-
+  <script src="../assets/property-application.js"></script>
 <script src="../assets/nav.js"></script>
 </body>
 </html>
