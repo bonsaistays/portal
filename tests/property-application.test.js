@@ -45,15 +45,37 @@ describe('property application validation', () => {
       bathrooms: 2,
       max_guests: 6,
       cover_photo_url: 'https://example.com/cover.jpg',
+      listing_agreement_accepted: true,
+      listing_agreement_accepted_at: '2027-01-01T14:00:00.000Z',
       wifi_password: 'secret',
       door_code: '1234',
       alarm_code: '9999',
     });
     assert.equal(result.ok, true);
     assert.equal(result.application.owner_email, 'jane@example.com');
+    assert.equal(result.application.listing_agreement_accepted, true);
+    assert.equal(result.application.listing_agreement_accepted_at, '2027-01-01T14:00:00.000Z');
     assert.equal(result.application.wifi_password, undefined);
     assert.equal(result.application.door_code, undefined);
     assert.equal(stripSecrets({ wifi_password: 'x', city: 'A' }).wifi_password, undefined);
+  });
+
+  it('requires Property Listing Agreement acceptance on submit', () => {
+    const result = validateApplication({
+      owner_first_name: 'Jane',
+      owner_last_name: 'Doe',
+      owner_email: 'jane@example.com',
+      owner_phone: '4165550100',
+      prop_name: 'Birchwood',
+      address: '12 Lake Rd',
+      city: 'Port Carling',
+      bedrooms: 3,
+      bathrooms: 2,
+      max_guests: 6,
+      cover_photo_url: 'https://example.com/cover.jpg',
+    });
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.includes('Property Listing Agreement acceptance is required'));
   });
 
   it('rejects more than 30 photos', () => {

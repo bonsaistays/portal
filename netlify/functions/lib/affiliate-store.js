@@ -109,12 +109,12 @@ function approvalEmail(affiliateRow) {
     '',
     reminder,
     '',
-    'Affiliate Program Terms (DRAFT): https://bonsaistays.com/affiliate-terms.html',
+    'Affiliate Program Terms: https://bonsaistays.com/affiliate-terms.html',
   ].join('\n');
   return {
     subject: 'Your Bonsai Stays affiliate code',
     text,
-    html: '<p>Your Bonsai Stays affiliate application is approved.</p><p>Your code is <strong>' + orders.esc(affiliateRow.code) + '</strong>.</p><p>' + orders.esc(reminder) + '</p><p><a href="https://bonsaistays.com/affiliate-terms.html">Affiliate Program Terms (DRAFT)</a></p>',
+    html: '<p>Your Bonsai Stays affiliate application is approved.</p><p>Your code is <strong>' + orders.esc(affiliateRow.code) + '</strong>.</p><p>' + orders.esc(reminder) + '</p><p><a href="https://bonsaistays.com/affiliate-terms.html">Affiliate Program Terms</a></p>',
   };
 }
 
