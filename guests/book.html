@@ -763,7 +763,7 @@ async function fetchPriceBreakdown(propId, cin, cout) {
     if (!res.ok || !data.available) {
       _priceBreakdown = null;
       document.getElementById('sum-total-row').style.display = 'none';
-      if (data.available === false) showSidebarError('Selected dates include unavailable nights. Please choose different dates.');
+      if (data.available === false) showSidebarError(data.message || 'Selected dates include unavailable nights. Please choose different dates.');
       return;
     }
     _priceBreakdown = data;

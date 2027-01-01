@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Vineyard House — Bonsai Stays</title>
-  <meta name="description" content="3-bedroom property in Prince Edward County. Professionally managed by Bonsai Stays. Book on Airbnb or direct." />
+  <meta name="description" id="page-desc" content="3-bedroom property in Prince Edward County. Professionally managed by Bonsai Stays. Book on Airbnb or direct." />
+  <script type="application/ld+json" id="listing-jsonld"></script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bonsai Stays" />
   <meta property="og:title" content="The Vineyard House — Bonsai Stays" />
@@ -381,7 +382,7 @@
       <div>
         <div class="booking-card">
           <div class="booking-price">
-            <div class="booking-price-num">$290</div>
+            <div class="booking-price-num" id="detail-price">Starting from $290</div>
             <div class="booking-price-per">/ night</div>
           </div>
 
@@ -430,7 +431,7 @@
           <div class="property-body">
             <div class="property-location"> Wellington, PEC</div>
             <div class="property-name">The County Cottage</div>
-            <div class="property-footer"><div class="property-price">$195 <span>/ night</span></div></div>
+            <div class="property-footer"><div class="property-price">Starting from $195 <span>/ night</span></div></div>
           </div>
         </div>
         <div class="card property-card">
@@ -438,7 +439,7 @@
           <div class="property-body">
             <div class="property-location"> Muskoka, Cottage Country</div>
             <div class="property-name">The Birchwood Retreat</div>
-            <div class="property-footer"><div class="property-price">$425 <span>/ night</span></div></div>
+            <div class="property-footer"><div class="property-price">Starting from $425 <span>/ night</span></div></div>
           </div>
         </div>
         <div class="card property-card">
@@ -446,7 +447,7 @@
           <div class="property-body">
             <div class="property-location"> Niagara-on-the-Lake</div>
             <div class="property-name">The Winery Estate</div>
-            <div class="property-footer"><div class="property-price">$360 <span>/ night</span></div></div>
+            <div class="property-footer"><div class="property-price">Starting from $360 <span>/ night</span></div></div>
           </div>
         </div>
       </div>
@@ -469,6 +470,7 @@
   </footer>
 
 
+  <script src="../assets/stay-calendar.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
   // ── Availability Calendar ─────────────────────────────────────────────────
@@ -482,7 +484,40 @@
       'https://zmbhpebiiyqdfqznruwz.supabase.co',
       'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA'
     );
-    const { data: prop } = await sb.from('public_properties').select('ical_urls, airbnb_url, name').eq('id', propId).maybeSingle();
+    const { data: prop } = await sb.from('public_properties').select('id, ical_urls, airbnb_url, name, price, description, city').eq('id', propId).maybeSingle();
+
+    if (prop) {
+      try {
+        const rateRes = await fetch(`/.netlify/functions/listing-rates?property_id=${encodeURIComponent(prop.id)}`);
+        const rateJson = rateRes.ok ? await rateRes.json() : {};
+        const startingFrom = rateJson.starting_from || prop.price;
+        if (startingFrom) {
+          const priceEl = document.getElementById('detail-price');
+          if (priceEl) priceEl.textContent = `Starting from $${Math.round(startingFrom)}`;
+          const desc = prop.description || `A professionally managed Bonsai Stays property in ${prop.city || 'Ontario'}.`;
+          const pageDesc = document.getElementById('page-desc');
+          if (pageDesc) pageDesc.content = `${desc} Starting from $${Math.round(startingFrom)} / night.`;
+          const ld = document.getElementById('listing-jsonld');
+          if (ld) {
+            ld.textContent = JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'VacationRental',
+              name: prop.name,
+              offers: {
+                '@type': 'Offer',
+                priceCurrency: 'CAD',
+                priceSpecification: {
+                  '@type': 'UnitPriceSpecification',
+                  minPrice: Math.round(startingFrom),
+                  priceCurrency: 'CAD',
+                  unitText: 'night',
+                },
+              },
+            });
+          }
+        }
+      } catch (e) {}
+    }
 
     const wrap = document.getElementById('avail-calendar-wrap');
 
@@ -494,36 +529,36 @@
 
     const icalUrls = (prop?.ical_urls || []).map(u => u.url).filter(u => u.startsWith('http'));
 
-    if (!icalUrls.length) {
+    if (!icalUrls.length && !/^[0-9a-f-]{36}$/i.test(propId)) {
       wrap.innerHTML = '<p style="font-size:0.88rem;color:var(--gray-light);">Contact us to check availability.</p>';
       return;
     }
 
-    // Call Netlify function proxy
-    let blocked = [];
-    try {
-      const res = await fetch(`/.netlify/functions/ical-fetch?urls=${encodeURIComponent(icalUrls.join(','))}`);
-      const json = await res.json();
-      blocked = json.blocked || [];
-    } catch (e) {
-      wrap.innerHTML = '<p style="font-size:0.88rem;color:var(--gray-light);">Availability temporarily unavailable. Contact us to check dates.</p>';
-      return;
-    }
-
-    // Build a Set of all blocked date strings "YYYY-MM-DD"
     const blockedDates = new Set();
-    for (const { start, end } of blocked) {
-      let cur = new Date(start + 'T00:00:00');
-      const endD = new Date(end + 'T00:00:00');
-      while (cur < endD) {
-        blockedDates.add(cur.toISOString().slice(0, 10));
-        cur.setDate(cur.getDate() + 1);
+    try {
+      const portalRes = await fetch(`/.netlify/functions/public-blocked-dates?property_id=${encodeURIComponent(propId)}`);
+      if (portalRes.ok) {
+        const portalJson = await portalRes.json();
+        (portalJson.blocked_dates || []).forEach(d => blockedDates.add(d));
+      }
+    } catch (e) {}
+
+    if (icalUrls.length) {
+      try {
+        const res = await fetch(`/.netlify/functions/ical-fetch?urls=${encodeURIComponent(icalUrls.join(','))}`);
+        const json = await res.json();
+        StayCalendar.expandBlockedRanges(json.blocked || []).forEach(d => blockedDates.add(d));
+      } catch (e) {
+        if (!blockedDates.size) {
+          wrap.innerHTML = '<p style="font-size:0.88rem;color:var(--gray-light);">Availability temporarily unavailable. Contact us to check dates.</p>';
+          return;
+        }
       }
     }
 
     // Render 3 months starting from today
-    const today = new Date();
-    today.setHours(0,0,0,0);
+      const todayStr = StayCalendar.todayInToronto();
+    const today = new Date(todayStr + 'T12:00:00');
     const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
@@ -548,8 +583,7 @@
       // Days
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-        const thisDate = new Date(dateStr + 'T00:00:00');
-        const isPast = thisDate < today;
+        const isPast = dateStr < todayStr;
         const isBlocked = blockedDates.has(dateStr);
         let cls = 'avail-day';
         if (isPast) cls += ' past';
