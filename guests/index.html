@@ -359,6 +359,7 @@
     }
     .property-price { font-size: 1rem; font-weight: 600; color: var(--charcoal); }
     .property-price span { font-size: 0.8rem; font-weight: 400; color: var(--gray-light); }
+    .property-price .from-label { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray-mid); }
     .property-rating {
       display: flex;
       align-items: center;
@@ -1115,6 +1116,7 @@
     </div>
   </footer>
 
+  <script src="../assets/stay-calendar.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     // Nav scroll effect
@@ -1142,10 +1144,12 @@
           .limit(6);
         if (error) throw error;
         if (!data || data.length === 0) { grid.innerHTML = '<p style="color:var(--gray-light);grid-column:1/-1;text-align:center;padding:40px 0;">Properties coming soon.</p>'; return; }
+        const startingRates = await StayCalendar.fetchListingRates();
         grid.innerHTML = data.map(p => {
           const badge = p.badge ? `<div class="property-badge"><span class="tag tag-featured">${p.badge}</span></div>` : '';
           const img   = p.thumbnail_url || '/assets/photos/goldenwood-path.jpg';
           const loc   = [p.city, p.region].filter(Boolean).join(', ') || 'Ontario';
+          const startRate = StayCalendar.startingAmount(p, startingRates);
           return `<a href="property.html?id=${p.id}" class="card property-card" style="text-decoration:none;color:inherit;">
             <div class="property-img">
               <img src="${img}" alt="${p.name}" loading="lazy" />
@@ -1161,7 +1165,7 @@
                 <span>${p.guests || '—'} guests</span>
               </div>
               <div class="property-footer">
-                <div class="property-price">${p.price ? '$' + p.price : 'Contact us'} <span>/ night</span></div>
+                <div class="property-price">${startRate ? `<span class="from-label">Starting from</span>$${Math.round(startRate)} <span>/ night</span>` : 'Contact us'}</div>
               </div>
             </div>
           </a>`;

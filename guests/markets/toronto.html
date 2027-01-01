@@ -134,6 +134,7 @@
     .prop-card-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--gray-pale); }
     .prop-card-price { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 600; color: var(--green-deep); }
     .prop-card-price small { font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 400; color: var(--gray-mid); }
+    .prop-card-price .from-label { display: block; font-family: 'Inter', sans-serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray-mid); }
     .prop-card-badge {
       font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
       background: var(--gold); color: var(--white); border-radius: 100px; padding: 3px 10px;
@@ -381,6 +382,7 @@
     </div>
   </footer>
 
+  <script src="../../assets/stay-calendar.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     // Nav scroll behaviour
@@ -427,6 +429,7 @@
 
         if (error || !data?.length) throw new Error('no data');
 
+        window._startingRates = await StayCalendar.fetchListingRates();
         document.getElementById('propCount').textContent = data.length;
         grid.innerHTML = data.map(p => propCard(p)).join('');
       } catch(e) {
@@ -445,7 +448,7 @@
       const reviews = p.review_count || 0;
       const img = p.thumbnail_url || '/assets/photos/amelia-interior.jpg';
       return `
-        <a href="../property-detail.html?id=${p.id}" style="text-decoration:none;color:inherit;">
+        <a href="../property.html?id=${p.id}" style="text-decoration:none;color:inherit;">
           <div class="prop-card">
             <img class="prop-card-img" src="${img}" alt="${p.name}" loading="lazy" />
             <div class="prop-card-body">
@@ -458,7 +461,7 @@
                 <span> Up to ${p.guests || '—'} guests</span>
               </div>
               <div class="prop-card-footer">
-                <div class="prop-card-price">$${p.price || '—'}<small>/night</small></div>
+                <div class="prop-card-price">${(() => { const amt = StayCalendar.startingAmount(p, window._startingRates || {}); return amt ? `<span class="from-label">Starting from</span>$${Math.round(amt)}<small>/night</small>` : '—'; })()}</div>
                 ${rating ? `<div style="display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--gray-mid);">${STAR} ${rating}${reviews ? ` <span style="color:var(--gray-light)">(${reviews})</span>` : ''}</div>` : ''}
               </div>
             </div>

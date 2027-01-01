@@ -27,6 +27,7 @@ describe('create-booking-checkout Guesty availability', () => {
       if (href.includes('/property_calendar_overrides?')) return jsonResponse([]);
       if (href.includes('/property_fees?')) return jsonResponse([]);
       if (href.includes('/property_discount_ranges?')) return jsonResponse([]);
+      if (href.includes('/bookings?')) return jsonResponse([]);
       throw new Error('unexpected fetch ' + href);
     };
 
@@ -76,6 +77,7 @@ describe('create-booking-checkout Guesty availability', () => {
       if (href.includes('/property_calendar_overrides?')) return jsonResponse([]);
       if (href.includes('/property_fees?')) return jsonResponse([]);
       if (href.includes('/property_discount_ranges?')) return jsonResponse([]);
+      if (href.includes('/bookings?') && (!init.method || init.method === 'GET')) return jsonResponse([]);
       if (href.includes('/bookings') && init.method === 'POST') {
         inserted = JSON.parse(init.body);
         return jsonResponse([{ id: 'booking-2' }]);

@@ -6,6 +6,7 @@
   <title id="page-title">Property — Bonsai Stays</title>
   <meta name="description" id="page-desc" content="A professionally managed Bonsai Stays property." />
   <script src="../assets/cookie-consent.js"></script>
+  <script type="application/ld+json" id="listing-jsonld"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -314,6 +315,9 @@
       background: var(--gray-pale); color: var(--gray-light);
       text-decoration: line-through;
     }
+    .avail-day.blocked.checkout-ok {
+      cursor: pointer;
+    }
     .avail-day.available {
       background: #edf7f1; color: var(--green-deep); font-weight: 600;
       cursor: pointer;
@@ -460,6 +464,7 @@
       font-size: 1.7rem; font-weight: 600; color: var(--charcoal);
     }
     .booking-card-price span { font-family: 'Inter', sans-serif; font-size: 0.88rem; font-weight: 400; color: var(--gray-light); }
+    .booking-card-price .from-label { display: block; font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray-mid); margin-bottom: 4px; }
     .booking-card-note { font-size: 0.8rem; color: var(--gray-light); margin: 8px 0 20px; }
     .contact-card {
       background: var(--cream);
@@ -686,7 +691,7 @@
         <aside class="prop-sidebar">
           <div class="booking-card">
             <div class="booking-card-price" id="sidebar-price">—</div>
-            <div class="booking-card-note">per night · taxes &amp; fees at checkout</div>
+            <div class="booking-card-note">starting rate · taxes &amp; fees at checkout</div>
             <div class="book-links" id="book-links-sidebar"></div>
           </div>
           <div class="contact-card">
@@ -737,6 +742,7 @@
     </div>
   </footer>
 
+  <script src="../assets/stay-calendar.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
   const SUPABASE_URL      = 'https://zmbhpebiiyqdfqznruwz.supabase.co';
@@ -786,6 +792,60 @@
     }
   }
 
+  function updateListingMeta(p, startingFrom) {
+    const base = p.description || ('A beautiful Bonsai Stays property in ' + (p.city || 'Ontario'));
+    const rateText = startingFrom ? StayCalendar.formatStartingFrom(startingFrom) : '';
+    document.getElementById('page-desc').content = rateText ? `${base} ${rateText}.` : base;
+
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'VacationRental',
+      name: p.name,
+      description: base,
+      url: location.href.split('#')[0],
+    };
+    if (startingFrom) {
+      jsonLd.offers = {
+        '@type': 'Offer',
+        priceCurrency: 'CAD',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          minPrice: Math.round(Number(startingFrom)),
+          priceCurrency: 'CAD',
+          unitText: 'night',
+        },
+      };
+    }
+    const ld = document.getElementById('listing-jsonld');
+    if (ld) ld.textContent = JSON.stringify(jsonLd);
+  }
+
+  function renderStartingPrice() {
+    const priceEl = document.getElementById('sidebar-price');
+    if (_startingFrom) {
+      priceEl.innerHTML = `<span class="from-label">Starting from</span>$${Math.round(_startingFrom)} <span>/ night</span>`;
+      priceEl.style.fontSize = '';
+    } else {
+      priceEl.innerHTML = `Contact for pricing`;
+      priceEl.style.fontSize = '1.2rem';
+    }
+  }
+
+  async function loadStartingRate(p) {
+    try {
+      const res = await fetch(`/.netlify/functions/listing-rates?property_id=${encodeURIComponent(p.id)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json.starting_from != null) {
+        _startingFrom = Number(json.starting_from);
+        renderStartingPrice();
+        updateListingMeta(p, _startingFrom);
+      }
+    } catch (e) {
+      console.warn('Starting rate fetch failed', e);
+    }
+  }
+
   function showError(msg) {
     document.getElementById('prop-loading').innerHTML =
       `<div style="text-align:center;padding:40px;color:var(--gray-mid);">
@@ -802,7 +862,7 @@
 
     // Page meta
     document.getElementById('page-title').textContent = p.name + ' — Bonsai Stays';
-    document.getElementById('page-desc').content = p.description || ('A beautiful Bonsai Stays property in ' + (p.city || 'Ontario'));
+    updateListingMeta(p, null);
 
     // Breadcrumb
     document.getElementById('bc-name').textContent = p.name;
@@ -904,14 +964,10 @@
     _airbnbUrl  = p.airbnb_url  || null;
     _vrboUrl    = p.vrbo_url    || null;
 
-    // Sidebar price
-    const priceEl = document.getElementById('sidebar-price');
-    if (p.price) {
-      priceEl.innerHTML = `$${p.price} <span>/ night</span>`;
-    } else {
-      priceEl.innerHTML = `Contact for pricing`;
-      priceEl.style.fontSize = '1.2rem';
-    }
+    // Sidebar price — starting-from until dates are selected
+    _startingFrom = StayCalendar.startingAmount(p, {});
+    renderStartingPrice();
+    loadStartingRate(p);
 
     // Show content
     document.getElementById('prop-loading').style.display = 'none';
@@ -1099,18 +1155,36 @@
   let _selEnd       = null;      // selected check-out 'YYYY-MM-DD'
   let _hoverDate    = null;      // hovered date for range preview
   let _propPrice    = null;      // nightly rate from property data
+  let _startingFrom = null;      // lowest guest-facing nightly rate
   let _propId       = null;      // property UUID (for direct booking link)
   let _airbnbUrl    = null;      // booking URLs
   let _vrboUrl      = null;
   let _guestyPrices = {};        // date  nightly price from Guesty calendar
+  let _minNights    = null;      // listing minimum stay, when the rate source provides it
+
+  async function loadPortalBlockedDates(propertyId) {
+    if (!propertyId) return { ok: false, dates: [] };
+    try {
+      const res = await fetch(`/.netlify/functions/public-blocked-dates?property_id=${encodeURIComponent(propertyId)}`);
+      if (!res.ok) return { ok: false, dates: [] };
+      const json = await res.json();
+      return { ok: true, dates: json.blocked_dates || [] };
+    } catch (e) {
+      console.warn('Portal availability fetch failed', e);
+      return { ok: false, dates: [] };
+    }
+  }
 
   async function loadAvailabilityCalendar(icalUrls, guestyListingId) {
     const section = document.getElementById('section-availability');
     section.style.display = '';
 
-    let loaded = false;
+    const portalBlocked = await loadPortalBlockedDates(_propId);
+    portalBlocked.dates.forEach(d => _blockedDates.add(StayCalendar.dateOnly(d)));
 
-    // ── Try Guesty first (most accurate) ─────────────────────────────────
+    let loaded = portalBlocked.ok;
+
+    // Merge live Guesty nights so a booked date never appears available.
     if (guestyListingId) {
       try {
         const res  = await fetch('/.netlify/functions/guesty-sync', {
@@ -1120,8 +1194,12 @@
         });
         if (res.ok) {
           const json = await res.json();
-          (json.availability?.blockedDates || []).forEach(d => _blockedDates.add(d));
+          (json.availability?.blockedDates || []).forEach(d => {
+            const date = StayCalendar.dateOnly(d);
+            if (date) _blockedDates.add(date);
+          });
           _guestyPrices = json.availability?.prices || {};
+          _minNights = json.availability?.minNights || json.listing?.minNights || null;
           loaded = true;
         }
       } catch(e) {
@@ -1129,32 +1207,25 @@
       }
     }
 
-    // ── Fall back to iCal if Guesty not available ─────────────────────────
+    // Fall back to iCal if Guesty is not available. Checkout day stays exclusive.
     if (!loaded) {
       const urls = (icalUrls || []).map(u => typeof u === 'string' ? u : u.url).filter(Boolean);
 
-      if (!urls.length) {
+      if (!urls.length && !_blockedDates.size) {
         document.getElementById('avail-loading').style.display = 'none';
         document.getElementById('avail-unavailable').style.display = '';
         return;
       }
 
-      try {
-        const encoded = urls.map(encodeURIComponent).join(',');
-        const res  = await fetch(`/.netlify/functions/ical-fetch?urls=${encoded}`);
-        const json = await res.json();
-        const blocked = json.blocked || [];
-
-        // Expand each range into individual days
-        blocked.forEach(({ start, end }) => {
-          const s = new Date(start);
-          const e = new Date(end);
-          for (let d = new Date(s); d < e; d.setDate(d.getDate() + 1)) {
-            _blockedDates.add(d.toISOString().slice(0, 10));
-          }
-        });
-      } catch(e) {
-        console.warn('Calendar fetch failed', e);
+      if (urls.length) {
+        try {
+          const encoded = urls.map(encodeURIComponent).join(',');
+          const res  = await fetch(`/.netlify/functions/ical-fetch?urls=${encoded}`);
+          const json = await res.json();
+          StayCalendar.expandBlockedRanges(json.blocked || []).forEach(d => _blockedDates.add(d));
+        } catch(e) {
+          console.warn('Calendar fetch failed', e);
+        }
       }
     }
 
@@ -1174,7 +1245,8 @@
   let _calLeaveFn = null;
 
   function renderAvailCalendar() {
-    const today     = new Date();
+    const todayStr  = StayCalendar.todayInToronto();
+    const today     = new Date(todayStr + 'T12:00:00');
     const baseYear  = today.getFullYear();
     const baseMonth = today.getMonth() + _availOffset;
 
@@ -1236,7 +1308,7 @@
 
     const firstDay  = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const todayStr = today.toISOString().slice(0, 10);
+    const todayStr = StayCalendar.todayInToronto();
 
     let cells = '';
     // Day headers
@@ -1248,17 +1320,19 @@
       const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       const isPast    = dateStr < todayStr;
       const isBlocked = _blockedDates.has(dateStr);
+      const checkoutOk = !isPast && isBlocked && _selStart && !_selEnd && dateStr > _selStart
+        && StayCalendar.evaluateStay({ checkIn: _selStart, checkOut: dateStr, blockedDates: _blockedDates, minNights: _minNights }).available;
       let cls = 'avail-day';
       if (isPast)         cls += ' past';
-      else if (isBlocked) cls += ' blocked';
+      else if (isBlocked) cls += ' blocked' + (checkoutOk ? ' checkout-ok' : '');
       else {
         cls += ' available';
-        if (_selStart && dateStr === _selStart) cls += ' sel-start';
-        if (_selEnd   && dateStr === _selEnd)   cls += ' sel-end';
-        if (_selStart && _selEnd && dateStr > _selStart && dateStr < _selEnd) cls += ' in-range';
       }
-      // Available cells get data-date for delegation + onclick for selection
-      const attrs = (!isPast && !isBlocked)
+      if (_selStart && dateStr === _selStart) cls += ' sel-start';
+      if (_selEnd   && dateStr === _selEnd)   cls += ' sel-end';
+      if (_selStart && _selEnd && dateStr > _selStart && dateStr < _selEnd) cls += ' in-range';
+      const canClick = !isPast && (!isBlocked || checkoutOk || (_selStart && _selEnd));
+      const attrs = canClick
         ? ` data-date="${dateStr}" onclick="selectAvailDay('${dateStr}')"`
         : '';
       cells += `<div class="${cls}"${attrs}>${d}</div>`;
@@ -1274,56 +1348,43 @@
   // ── Date selection ───────────────────────────────────────────────────────
 
   function selectAvailDay(dateStr) {
-    // If no start yet — set check-in
-    if (!_selStart) {
+    // A completed range always clears. The clicked date becomes the new start.
+    if (_selStart && _selEnd) {
+      if (_blockedDates.has(dateStr)) return;
       _selStart  = dateStr;
       _selEnd    = null;
       _hoverDate = null;
+      document.getElementById('avail-summary').style.display = 'none';
       renderAvailCalendar();
       return;
     }
 
-    // If clicking before start — restart
-    if (dateStr <= _selStart) {
-      _selStart  = dateStr;
-      _selEnd    = null;
-      _hoverDate = null;
-      renderAvailCalendar();
-      return;
-    }
-
-    // Check that no blocked dates fall within the range
-    let hasBlocked = false;
-    let cur = new Date(_selStart);
-    cur.setDate(cur.getDate() + 1);  // day after check-in
-    const endDate = new Date(dateStr);
-    while (cur < endDate) {
-      if (_blockedDates.has(cur.toISOString().slice(0, 10))) { hasBlocked = true; break; }
-      cur.setDate(cur.getDate() + 1);
-    }
-
-    if (hasBlocked) {
-      // Can't span a blocked date — restart from this date
-      _selStart  = dateStr;
-      _selEnd    = null;
-      _hoverDate = null;
-      renderAvailCalendar();
-      return;
-    }
-
-    // Set check-out
-    _selEnd    = dateStr;
+    const next = StayCalendar.nextSelection(
+      { start: _selStart, end: _selEnd },
+      dateStr,
+      _blockedDates
+    );
+    _selStart  = next.start;
+    _selEnd    = next.end;
     _hoverDate = null;
     renderAvailCalendar();
-    updatePriceSummary();
+    if (_selStart && _selEnd) updatePriceSummary();
+    else document.getElementById('avail-summary').style.display = 'none';
   }
 
   function updatePriceSummary() {
     const panel = document.getElementById('avail-summary');
     if (!_selStart || !_selEnd) { panel.style.display = 'none'; return; }
 
-    const nights = Math.round((new Date(_selEnd) - new Date(_selStart)) / 86400000);
+    const nights = StayCalendar.nightsBetween(_selStart, _selEnd);
     if (nights <= 0) { panel.style.display = 'none'; return; }
+
+    const localStay = StayCalendar.evaluateStay({
+      checkIn: _selStart,
+      checkOut: _selEnd,
+      blockedDates: _blockedDates,
+      minNights: _minNights,
+    });
 
     // Format display dates
     const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -1339,13 +1400,37 @@
     totalEl.textContent     = '…';
     breakdownEl.textContent = '';
 
+    if (!localStay.available) {
+      totalEl.textContent     = localStay.reason === 'min_nights' ? 'Minimum stay' : 'Unavailable';
+      breakdownEl.textContent = localStay.message;
+      panel.style.display = '';
+      return;
+    }
+
     if (_propId) {
-      fetch(`/.netlify/functions/price-check?property_id=${_propId}&check_in=${_selStart}&check_out=${_selEnd}`)
-        .then(r => r.json())
-        .then(data => {
-          if (!data.available) {
-            totalEl.textContent     = 'Unavailable';
-            breakdownEl.textContent = 'These dates are not available';
+      const minParam = _minNights ? `&min_nights=${encodeURIComponent(_minNights)}` : '';
+      fetch(`/.netlify/functions/price-check?property_id=${_propId}&check_in=${_selStart}&check_out=${_selEnd}${minParam}`)
+        .then(async r => {
+          const data = await r.json().catch(() => ({}));
+          return { ok: r.ok, data };
+        })
+        .then(({ ok, data }) => {
+          // A crash or a body with no available flag is a pricing error, not a booked stay.
+          if (!ok || data.available == null) {
+            if (_propPrice) {
+              totalEl.textContent  = fmtCurrency(_propPrice * nights) + ' total';
+              breakdownEl.innerHTML = `<div class="avail-breakdown-row"><span>${nights} night${nights !== 1 ? 's' : ''} × ${fmtCurrency(_propPrice)}/night</span><span>${fmtCurrency(_propPrice * nights)}</span></div>`;
+            } else {
+              totalEl.textContent   = 'Pricing available on booking';
+              breakdownEl.innerHTML = '';
+            }
+            return;
+          }
+          if (data.available === false) {
+            totalEl.textContent     = data.reason === 'min_nights' ? 'Minimum stay' : 'Unavailable';
+            breakdownEl.textContent = data.message || (data.reason === 'min_nights'
+              ? `This home requires a minimum of ${data.min_nights} nights.`
+              : 'These dates include a booked night. Please choose different dates.');
             return;
           }
           const grand = data.grand_total;
