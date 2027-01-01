@@ -209,38 +209,76 @@
     document.body.appendChild(script);
   }
 
+  function visibleBox(el) {
+    if (!el) return null;
+    var style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return null;
+    var rect = el.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return null;
+    return rect;
+  }
+
+  function linkGroupBox(links) {
+    var items = Array.prototype.filter.call(links.children, function (li) {
+      return !li.classList.contains('nav-mobile-cta') && visibleBox(li);
+    });
+    if (!items.length) return null;
+    var left = Infinity;
+    var right = -Infinity;
+    items.forEach(function (li) {
+      var rect = li.getBoundingClientRect();
+      if (rect.left < left) left = rect.left;
+      if (rect.right > right) right = rect.right;
+    });
+    return { left: left, right: right };
+  }
+
   function headerOverflows() {
-    var inner = document.querySelector('nav.nav .nav-inner');
     var cta = document.querySelector('nav.nav .nav-cta');
     var links = document.querySelector('nav.nav .nav-links');
-    if (!inner || !cta || !links || window.innerWidth <= 768) return false;
     var logo = document.querySelector('nav.nav .nav-logo');
-    var gap = cta.getBoundingClientRect().left - links.getBoundingClientRect().right;
-    var logoGap = logo ? links.getBoundingClientRect().left - logo.getBoundingClientRect().right : 8;
-    return cta.getBoundingClientRect().right > window.innerWidth + 1 || gap < 16 || logoGap < 16;
+    if (window.innerWidth < 1024) return false;
+    var ctaBox = visibleBox(cta);
+    var logoBox = visibleBox(logo);
+    var group = links ? linkGroupBox(links) : null;
+    if (!ctaBox || !logoBox || !group) return false;
+    var gap = ctaBox.left - group.right;
+    var logoGap = group.left - logoBox.right;
+    return ctaBox.right > window.innerWidth + 1 || gap < 12 || logoGap < 12;
+  }
+
+  function primaryCount() {
+    var links = document.querySelector('nav.nav .nav-links');
+    if (!links) return 0;
+    return Array.prototype.filter.call(links.children, function (li) {
+      return !li.classList.contains('nav-more') && !li.classList.contains('nav-mobile-cta');
+    }).length;
   }
 
   function fitHeader() {
     var nav = document.querySelector('nav.nav');
-    if (!nav || window.innerWidth <= 768 || nav.classList.contains('nav-open')) return;
+    if (!nav || nav.classList.contains('nav-open')) return;
     var links = nav.querySelector('.nav-links');
     if (!links) return;
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      document.fonts.ready.then(fitHeader);
+      return;
+    }
     links.innerHTML = linkListHTML(sectionNow());
+    nav.classList.remove('nav-tight', 'nav-tighter');
     matchMoreType();
+    if (window.innerWidth < 1024) return;
+    if (!visibleBox(links) || !visibleBox(nav.querySelector('.nav-cta'))) return;
+    if (!headerOverflows()) return;
+    nav.classList.add('nav-tight');
+    if (!headerOverflows()) return;
+    nav.classList.add('nav-tighter');
     var guard = 0;
-    while ((headerOverflows() || headerOffCenter()) && guard < 8) {
+    while (headerOverflows() && primaryCount() > 4 && guard < 8) {
       guard += 1;
       if (!moveLastLinkToMore()) break;
       matchMoreType();
     }
-  }
-
-  function headerOffCenter() {
-    var links = document.querySelector('nav.nav .nav-links');
-    if (!links || window.innerWidth <= 768) return false;
-    var rect = links.getBoundingClientRect();
-    var center = (rect.left + rect.right) / 2;
-    return Math.abs(center - window.innerWidth / 2) > 6;
   }
 
   function matchMoreType() {
@@ -258,7 +296,7 @@
     var items = Array.prototype.filter.call(links.children, function (li) {
       return !li.classList.contains('nav-more') && !li.classList.contains('nav-mobile-cta');
     });
-    if (items.length < 2) return false;
+    if (items.length <= 4) return false;
     var last = items[items.length - 1];
     var more = links.querySelector('.nav-more');
     if (!more) {
