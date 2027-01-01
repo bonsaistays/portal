@@ -40,7 +40,7 @@
     .partner-hero-bg {
       position: absolute;
       inset: 0;
-      background-image: url('https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=1800&q=80&auto=format&fit=crop');
+      background-image: url('/assets/photos/goldenwood-exterior.jpg');
       background-size: cover;
       background-position: center 40%;
     }
@@ -60,48 +60,98 @@
     .partner-hero-content p { color: rgba(255,255,255,0.82); font-size: 1.1rem; margin-bottom: 40px; max-width: 520px; }
     .hero-cta-group { display: flex; gap: 16px; flex-wrap: wrap; }
 
-    /* Stats bar */
-    .stats-bar {
+    /* Photo strip */
+    .photo-strip {
       background: var(--cream);
-      padding: 36px 0;
+      padding: 28px 0 36px;
       border-bottom: 1px solid var(--cream-dark);
     }
-    .stats-grid {
+    .photo-strip-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 0;
+      gap: 16px;
     }
-    .stat-item {
-      text-align: center;
-      padding: 0 24px;
-      border-right: 1px solid var(--cream-dark);
-    }
-    .stat-item:last-child { border-right: none; }
-    .stat-num {
-      font-family: 'Playfair Display', serif;
-      font-size: 2.4rem;
-      font-weight: 600;
-      color: var(--green-deep);
+    .photo-tile {
+      position: relative;
       display: block;
-      line-height: 1;
-      margin-bottom: 6px;
+      height: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      min-height: 280px;
+      box-shadow: var(--shadow-card);
+      background: var(--green-deep);
     }
-    .stat-label { font-size: 0.85rem; color: var(--gray-mid); }
+    .photo-tile img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-tile-link {
+      display: block;
+      height: 100%;
+      color: inherit;
+      text-decoration: none;
+    }
+    .photo-tile figcaption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      margin: 0;
+      padding: 56px 16px 16px;
+      color: #F6F0E6;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.08rem;
+      line-height: 1.3;
+      background: linear-gradient(to top, rgba(44,33,24,0.9) 0%, rgba(44,33,24,0.42) 58%, rgba(44,33,24,0) 100%);
+    }
+    .photo-tile figcaption span {
+      display: block;
+      margin-top: 4px;
+      font-family: Inter, sans-serif;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: rgba(246,240,230,0.88);
+    }
+    .photo-tile-link:hover .photo-tile,
+    .photo-tile-link:focus-visible .photo-tile {
+      box-shadow: 0 14px 32px rgba(44,33,24,0.18);
+    }
 
     /* Services */
+    .services-heading span {
+      display: block;
+      margin-top: 4px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--gold);
+    }
     .services-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 28px;
     }
     .service-card {
+      display: flex;
+      flex-direction: column;
       background: var(--white);
       border-radius: var(--radius-lg);
       padding: 36px 32px;
       border: 1.5px solid var(--gray-pale);
       box-shadow: var(--shadow-card);
       transition: var(--transition);
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
     }
+    .service-card-more {
+      margin-top: auto;
+      padding-top: 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--green-deep);
+    }
+    .service-card.featured .service-card-more { color: var(--gold-light); }
     .service-card:hover {
       border-color: var(--green-sage);
       box-shadow: var(--shadow-hover);
@@ -126,7 +176,7 @@
       color: var(--gray-mid);
     }
     .service-features li::before {
-      content: '✓';
+      content: '–';
       color: var(--green-sage);
       font-weight: 700;
       font-size: 0.9rem;
@@ -326,12 +376,17 @@
       border-radius: var(--radius-lg);
       padding: 40px;
     }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+    .form-row .form-group { min-width: 0; }
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
     .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--charcoal); letter-spacing: 0.04em; }
     .form-group input,
     .form-group select,
     .form-group textarea {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 13px 16px;
       border: 1.5px solid var(--gray-pale);
       border-radius: var(--radius-sm);
@@ -433,8 +488,7 @@
       .process-grid::before { display: none; }
       .why-grid { grid-template-columns: 1fr; }
       .why-img { aspect-ratio: 16/9; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
-      .stat-item { border-right: none; }
+      .photo-strip-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 768px) {
       .services-grid { grid-template-columns: 1fr; }
@@ -442,7 +496,9 @@
       .contact-grid { grid-template-columns: 1fr; }
       .form-row { grid-template-columns: 1fr; }
       .process-grid { grid-template-columns: 1fr; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .photo-strip-grid { grid-template-columns: 1fr; }
+      .photo-tile { min-height: 220px; }
+      .photo-tile img { height: 220px; }
     }
   </style>
 </head>
@@ -462,7 +518,7 @@
             <li><a href="about.html">About</a></li>
             <li><a href="shop.html">Shop</a></li>
             <li><a href="quote.html">Get a Quote</a></li>
-            <li><a href="../contact.html">Contact</a></li>
+            <li><a href="../contact.html?side=partner">Contact</a></li>
             <li><a href="referral.html">Refer &amp; Earn</a></li>
       </ul>
       <div class="nav-cta">
@@ -499,29 +555,37 @@
     </div>
   </section>
 
-  <!-- STATS BAR -->
-  <div class="stats-bar">
+  <!-- Photo strip -->
+  <section class="photo-strip" aria-label="What owners get from Bonsai Stays">
     <div class="container">
-      <div class="stats-grid">
-        <div class="stat-item">
-          <span class="stat-num">80+</span>
-          <span class="stat-label">Properties Serviced</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-num">3</span>
-          <span class="stat-label">Regions Served</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-num">98%</span>
-          <span class="stat-label">Client Retention Rate</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-num">4.95★</span>
-          <span class="stat-label">Average Property Rating</span>
-        </div>
+      <div class="photo-strip-grid">
+        <a class="photo-tile-link" href="services.html#linen">
+          <figure class="photo-tile">
+            <img src="../PhotosLogos/guest-ready-bed.jpg" alt="Guest-ready bed with fresh white linens" />
+            <figcaption>Hotel-grade linens</figcaption>
+          </figure>
+        </a>
+        <a class="photo-tile-link" href="services.html#housekeeping">
+          <figure class="photo-tile">
+            <img src="../assets/photos/goldenwood-kitchen.jpg" alt="Staged Goldenwood kitchen" />
+            <figcaption>Guest-ready turnovers, photo-reported</figcaption>
+          </figure>
+        </a>
+        <a class="photo-tile-link" href="about.html">
+          <figure class="photo-tile">
+            <img src="../assets/photos/goldenwood-dock.jpg" alt="Lakeside dock at a Muskoka property" />
+            <figcaption>Local Muskoka service team</figcaption>
+          </figure>
+        </a>
+        <a class="photo-tile-link" href="services.html#housekeeping">
+          <figure class="photo-tile">
+            <img src="../assets/photos/amelia-interior.jpg" alt="Bright staged living room after a guest-ready clean" />
+            <figcaption>Housekeeping<span>Guest-ready cleaning by our own team, photo-verified</span></figcaption>
+          </figure>
+        </a>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- PARTNER MARQUEE BANNER -->
   <div class="partner-banner">
@@ -567,14 +631,14 @@
     <div class="container">
       <div class="section-header text-center">
         <span class="eyebrow">Our Services</span>
-        <h2>Everything your property <em>needs.</em></h2>
+        <h2 class="services-heading">Everything your property deserves…<span>In one place.</span></h2>
         <p>End-to-end hospitality operations, managed by our expert local teams. Mix and match services, or let us handle it all.</p>
       </div>
 
       <div class="services-grid">
 
-        <div class="service-card featured">
-          <div class="service-icon">🧹</div>
+        <a class="service-card featured" href="services.html#housekeeping">
+          <div class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></div>
           <h3>Professional Housekeeping</h3>
           <p>Hotel-grade cleaning and staging between every guest. Our trained teams follow strict checklists so every turnover is perfect.</p>
           <ul class="service-features">
@@ -584,10 +648,11 @@
             <li>Damage inspection & photo reporting</li>
             <li>Eco-friendly products available</li>
           </ul>
-        </div>
+          <span class="service-card-more">Learn more →</span>
+        </a>
 
-        <div class="service-card">
-          <div class="service-icon">🛏</div>
+        <a class="service-card" href="services.html#linen">
+          <div class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v4H4z"/><path d="M6 11v8h12v-8"/><path d="M9 15h6"/></svg></div>
           <h3>Linen Rental Program</h3>
           <p>Premium hotel-quality linens, laundered and delivered fresh for every booking. No capital investment, no laundry overhead.</p>
           <ul class="service-features">
@@ -597,10 +662,11 @@
             <li>Same-day replacement for stained items</li>
             <li>Per-turnover pricing — no lock-in</li>
           </ul>
-        </div>
+          <span class="service-card-more">Learn more →</span>
+        </a>
 
-        <div class="service-card">
-          <div class="service-icon">🧴</div>
+        <a class="service-card" href="services.html#amenities">
+          <div class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8.5 12 3 3 8.5 12 14z"/><path d="M3 8.5V16l9 5 9-5V8.5"/><path d="M12 14v7"/></svg></div>
           <h3>Amenity Restocking</h3>
           <p>We keep your property stocked with premium guest supplies before every booking — no running out, no guest complaints.</p>
           <ul class="service-features">
@@ -610,10 +676,11 @@
             <li>Inventory tracking & automatic reorder</li>
             <li>Custom branded welcome packages available</li>
           </ul>
-        </div>
+          <span class="service-card-more">Learn more →</span>
+        </a>
 
-        <div class="service-card">
-          <div class="service-icon">⭐</div>
+        <a class="service-card" href="services.html#guest-experience">
+          <div class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0z"/></svg></div>
           <h3>Guest Experience Management</h3>
           <p>From check-in coordination to in-stay support, we ensure every guest has a 5-star experience that turns into a 5-star review.</p>
           <ul class="service-features">
@@ -623,10 +690,11 @@
             <li>Review strategy & response management</li>
             <li>In-stay experience booking (massage, yoga, etc.)</li>
           </ul>
-        </div>
+          <span class="service-card-more">Learn more →</span>
+        </a>
 
-        <div class="service-card">
-          <div class="service-icon">🔧</div>
+        <a class="service-card" href="services.html#maintenance">
+          <div class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.1-2.1z"/></svg></div>
           <h3>Property Maintenance</h3>
           <p>Keep your property in peak condition with our scheduled maintenance program and rapid-response repair network.</p>
           <ul class="service-features">
@@ -636,10 +704,11 @@
             <li>Landscaping & exterior upkeep</li>
             <li>Emergency contractor dispatch</li>
           </ul>
-        </div>
+          <span class="service-card-more">Learn more →</span>
+        </a>
 
-        <div class="service-card" style="border-color:var(--gold);background:linear-gradient(135deg,var(--white) 0%,rgba(201,168,108,0.06) 100%);">
-          <div class="service-icon">🌿</div>
+        <a class="service-card" href="list-your-property.html" style="border-color:var(--gold);background:linear-gradient(135deg,var(--white) 0%,rgba(201,168,108,0.06) 100%);">
+          <div class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9l8-6 8 6v10"/><path d="M9 19v-6h6v6"/></svg></div>
           <h3>List Your Property With Us</h3>
           <p>Put your property in front of our curated guest audience and Bon Voyage loyalty members — travellers who stay longer, spend more, and treat properties well.</p>
           <ul class="service-features">
@@ -649,8 +718,8 @@
             <li>Access to our Bon Voyage member audience</li>
             <li>Professional listing copywriting</li>
           </ul>
-          <a href="list-your-property.html" class="btn btn-primary" style="display:inline-block;margin-top:20px;font-size:0.88rem;padding:12px 24px;">Apply to list →</a>
-        </div>
+          <span class="service-card-more">Learn more →</span>
+        </a>
 
       </div>
     </div>
@@ -661,7 +730,7 @@
     <div class="container">
       <div class="why-grid">
         <div class="why-img">
-          <img src="../PhotosLogos/guest-ready-bed.jpg" alt="Guest-ready bed with a green throw and a folded towel swan" loading="lazy" />
+          <img src="bed-linens.jpg" alt="Bright primary suite with fresh linens and a lake view" loading="lazy" />
         </div>
         <div>
           <span class="eyebrow">Why Choose Bonsai</span>
@@ -670,28 +739,28 @@
           <p style="font-size:1rem;line-height:1.75;margin-bottom:8px;">Property managers and owners across Ontario trust Bonsai Stays to protect their investment and deliver the consistent, five-star experience that drives repeat bookings and standout reviews.</p>
           <div class="why-points">
             <div class="why-point">
-              <div class="why-point-icon">📍</div>
+              <div class="why-point-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
               <div>
                 <h4>Local Teams, Regional Expertise</h4>
                 <p>Our on-the-ground teams know every market. Fast response times, deep local supplier relationships, and coverage you can count on.</p>
               </div>
             </div>
             <div class="why-point">
-              <div class="why-point-icon">🔒</div>
+              <div class="why-point-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.4 7.7 8 9 4.6-1.3 8-4 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
               <div>
                 <h4>Damage & Liability Protection</h4>
                 <p>Every property on our program receives comprehensive inspection reporting and photo documentation.</p>
               </div>
             </div>
             <div class="why-point">
-              <div class="why-point-icon">📱</div>
+              <div class="why-point-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/><path d="M7 9h4"/><path d="M7 13h10"/></svg></div>
               <div>
                 <h4>Owner Dashboard & Reporting</h4>
                 <p>Real-time visibility into cleaning schedules, inventory levels, and guest feedback — all in one place.</p>
               </div>
             </div>
             <div class="why-point">
-              <div class="why-point-icon">🤝</div>
+              <div class="why-point-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></div>
               <div>
                 <h4>Flexible, No Lock-In Contracts</h4>
                 <p>Month-to-month service agreements. Scale up or down as your portfolio grows. We earn your trust every single turnover.</p>
@@ -729,7 +798,7 @@
             <strong>Property manager or multi-property owner?</strong><br />
             If you manage multiple properties or run a rental portfolio, reach out directly for a bespoke quote tailored to your needs.
           </p>
-          <a href="../contact.html#partner" class="btn btn-gold" style="padding:12px 28px;font-size:0.88rem;">Get a Specialised Quote →</a>
+          <a href="../contact.html?side=partner#partner" class="btn btn-gold" style="padding:12px 28px;font-size:0.88rem;">Get a Specialised Quote </a>
         </div>
       </div>
     </div>
@@ -786,7 +855,7 @@
       </div>
       <div class="partner-testi-grid">
         <div class="partner-testi-card">
-          <div class="partner-testi-stars">★★★★★</div>
+          <div class="partner-testi-stars"></div>
           <p class="partner-testi-text">"We've been using Bonsai linen rentals for our cottage rentals in Muskoka for almost a year. They deliver straight to the properties on time every time, and they are very friendly to work with. The linens are soft and high-quality as well. Looking forward to a long lasting relationship with Bonsai!"</p>
           <div class="partner-testi-author">
             <div class="partner-testi-avatar">J</div>
@@ -797,7 +866,7 @@
           </div>
         </div>
         <div class="partner-testi-card">
-          <div class="partner-testi-stars">★★★★★</div>
+          <div class="partner-testi-stars"></div>
           <p class="partner-testi-text">"We use Bonsai for linen rentals for our Cottage AirBNB. The linen quality is fantastic and the delivery service is superb. The owners are really great people too. Glad to be working with them."</p>
           <div class="partner-testi-author">
             <div class="partner-testi-avatar">M</div>
@@ -808,7 +877,7 @@
           </div>
         </div>
         <div class="partner-testi-card">
-          <div class="partner-testi-stars">★★★★★</div>
+          <div class="partner-testi-stars"></div>
           <p class="partner-testi-text">"Sora Stays has been working with Daniel and his team for quite a while now. The quality of cleaning, attention to detail, and the overall professionalism is excellent. They've gone above and beyond in helping us deliver a 5-star guest experience. We especially appreciate their full changeover package with the linens and locally-sourced supplies. They've been fantastic!"</p>
           <div class="partner-testi-author">
             <div class="partner-testi-avatar">T</div>
@@ -819,7 +888,7 @@
           </div>
         </div>
         <div class="partner-testi-card">
-          <div class="partner-testi-stars">★★★★★</div>
+          <div class="partner-testi-stars"></div>
           <p class="partner-testi-text">"Daniel and his team at Bonsai Stays have been an absolute game changer for our Airbnb property, Mystic Woods. Their linen service alone sets them apart — the quality far exceeds anything else in the area, and our guests consistently notice the difference. Daniel is always introducing new products and thoughtful upgrades that keep our property at a 100% standard. That level of care has played a big role in helping us maintain our Superhost status. If you own a short-term rental and want a team you can truly trust, I can't recommend Bonsai Stays enough."</p>
           <div class="partner-testi-author">
             <div class="partner-testi-avatar">S</div>
@@ -844,28 +913,28 @@
           <p>Fill out the form and one of our property specialists will reach out within 24 hours for a no-obligation conversation about your property and how Bonsai can help.</p>
           <div class="contact-perks">
             <div class="contact-perk">
-              <div class="contact-perk-icon">⚡</div>
+              <div class="contact-perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
               <div>
                 <h5>Response within 24 hours</h5>
                 <p>A local specialist will reach out promptly to discuss your needs.</p>
               </div>
             </div>
             <div class="contact-perk">
-              <div class="contact-perk-icon">📞</div>
+              <div class="contact-perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.5-1.1a2 2 0 0 1 2.1-.4c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg></div>
               <div>
                 <h5>Schedule a call</h5>
                 <p>Book a time that works for you, or call <a href="tel:+18669266724" style="white-space:nowrap;">1-866-926-6724</a> or <a href="tel:+12493710564" style="white-space:nowrap;">(249) 371-0564</a>.</p>
               </div>
             </div>
             <div class="contact-perk">
-              <div class="contact-perk-icon">📝</div>
+              <div class="contact-perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></div>
               <div>
                 <h5>Custom proposal in 48 hours</h5>
                 <p>A tailored service plan with transparent pricing, ready to review.</p>
               </div>
             </div>
             <div class="contact-perk">
-              <div class="contact-perk-icon">🔓</div>
+              <div class="contact-perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
               <div>
                 <h5>No lock-in contracts</h5>
                 <p>Month-to-month agreements. We prove our value on every turnover.</p>
@@ -876,7 +945,7 @@
 
         <div class="contact-form" data-lead-form="Schedule a Call (Partners page)" data-lead-response="24 hours">
           <h3 style="margin-bottom:8px;">Schedule a Call</h3>
-          <p style="color:var(--gray-light);font-size:0.95rem;margin-bottom:24px;">Learn how Bonsai can elevate your operation — no pressure, just a candid conversation.</p>
+          <p style="color:var(--gray-light);font-size:0.95rem;margin-bottom:24px;">Learn how Bonsai can improve your operation — no pressure, just a candid conversation.</p>
           <div class="form-row">
             <div class="form-group">
               <label>First Name</label>
@@ -910,8 +979,8 @@
             <select>
               <option value="">Select…</option>
               <option>Muskoka / Cottage Country</option>
-              <option>Collingwood / Wasaga Beach</option>
-              <option>Toronto</option>
+              <option>Collingwood / Wasaga Beach — Coming soon</option>
+              <option>Toronto — Coming soon</option>
               <option>Multiple Regions</option>
             </select>
           </div>
@@ -932,12 +1001,12 @@
             <textarea placeholder="Tell us about your property or current challenges…"></textarea>
           </div>
           <button class="btn btn-gold btn-lg" style="width:100%;justify-content:center;margin-top:8px;">
-            Send Message →
+            Send Message 
           </button>
           <div style="text-align:center;margin-top:20px;">
             <div style="font-size:0.8rem;color:var(--gray-light);margin-bottom:12px;">Or pick a time that works for you</div>
-            <a href="../book-a-call.html" class="btn" style="justify-content:center;width:100%;background:var(--white);color:var(--green-deep);font-weight:700;border:none;">
-              📞 Book a Call →
+            <a href="../book-a-call.html?side=partner" class="btn" style="justify-content:center;width:100%;background:var(--white);color:var(--green-deep);font-weight:700;border:none;">
+               Book a Call 
             </a>
           </div>
           <p style="text-align:center;margin-top:14px;font-size:0.8rem;color:var(--gray-light);">We respect your privacy. No spam, ever.</p>
@@ -975,8 +1044,8 @@
           <h5>Regions</h5>
           <ul>
             <li><a href="#">Muskoka / Cottage Country</a></li>
-            <li><a href="#">Collingwood / Wasaga Beach</a></li>
-            <li><a href="#">Toronto</a></li>
+            <li><a href="#">Collingwood / Wasaga Beach</a> <span class="region-soon-tag">Coming soon</span></li>
+            <li><a href="#">Toronto</a> <span class="region-soon-tag">Coming soon</span></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -986,10 +1055,10 @@
             
             <li><a href="for-businesses.html">For Businesses</a></li>
             <li><a href="../guests/index.html">For Guests</a></li>
-            <li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
-            <li><a href="../contact.html">Contact</a></li>
-            <li><a href="../careers.html">Careers</a></li>
+            <li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
+            <li><a href="../contact.html?side=partner">Contact</a></li>
+            <li><a href="../careers.html?side=partner">Careers</a></li>
             <li><a href="referral.html">Refer a Property / Business</a></li>
             <li><a href="../guests/referral.html">Guest Referral Program</a></li>
             <li><a href="#">Privacy Policy</a></li>

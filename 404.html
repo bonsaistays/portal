@@ -5,9 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Page not found — Bonsai Stays</title>
   <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    .nav { background: rgba(251,247,241,0.96); box-shadow: 0 1px 0 var(--gray-pale); }
+    .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+    main { max-width: 640px; margin: 0 auto; padding: 160px 24px 80px; }
+  </style>
 </head>
 <body>
-  <p>Page not found.</p>
-  <p><a href="/">Back to Bonsai Stays</a></p>
+  <nav class="nav" id="mainNav"></nav>
+  <main>
+    <h1>Page not found</h1>
+    <p>The page you asked for is not on this site.</p>
+    <p><a href="/" class="btn btn-primary">Back to Bonsai Stays</a></p>
+  </main>
+  <script src="/assets/nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonsai Portal — Affiliates</title>
+  <link rel="stylesheet" href="assets/portal.css" />
+  <style>
+    .aff-table { width: 100%; border-collapse: collapse; background: #fff; }
+    .aff-table th, .aff-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 0.85rem; vertical-align: top; }
+    .aff-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .aff-note { color: #6b6258; margin-bottom: 16px; }
+  </style>
+</head>
+<body class="admin-body">
+  <nav class="admin-nav">
+    <div class="admin-nav-logo"><img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:42px;width:auto;" /></div>
+    <div class="admin-nav-links">
+      <a href="dashboard.html">Bookings</a>
+      <a href="properties.html">Properties</a>
+      <a href="experiences.html">Add Ons</a>
+      <a href="products.html">Shop</a>
+      <a href="orders.html">Orders</a>
+      <a href="members.html">Members</a>
+      <a href="businesses.html">Local Recs &amp; Deals</a>
+      <a href="applications.html">Forms</a>
+      <a href="affiliates.html" class="active">Affiliates</a>
+      <a href="inbox.html">Inbox</a>
+    </div>
+    <div class="admin-nav-right">
+      <button class="btn-logout" onclick="logout()">Sign out</button>
+    </div>
+  </nav>
+  <main class="admin-main">
+    <h1>Affiliates</h1>
+    <p class="aff-note">Approve an application to issue a code. Rewards can be approved only after the stay completes or the order ships. Mark paid manually. Nothing is paid out automatically.</p>
+    <p id="affError" class="aff-note"></p>
+    <h2>Applications</h2>
+    <table class="aff-table" id="appTable"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Code</th><th></th></tr></thead><tbody></tbody></table>
+    <h2 style="margin-top:32px;">Rewards</h2>
+    <table class="aff-table" id="rewardTable"><thead><tr><th>Affiliate</th><th>Order</th><th>Net</th><th>Reward</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="assets/admin-guard.js"></script>
+  <script>
+    const sb = supabase.createClient('https://zmbhpebiiyqdfqznruwz.supabase.co', 'sb_publishable_tfSbR6IES8P_NcseHImJ7w_NzeQRLUA');
+    async function logout() { await sb.auth.signOut(); location.href = 'index.html'; }
+    const money = (cents) => '$' + ((Number(cents) || 0) / 100).toFixed(2);
+
+    async function api(method, body) {
+      const session = (await sb.auth.getSession()).data.session;
+      const res = await fetch('/.netlify/functions/affiliate-admin' + (method === 'GET' ? '?action=list' : ''), {
+        method,
+        headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: method === 'POST' ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function btn(label, action, id) {
+      return '<button type="button" data-action="' + action + '" data-id="' + id + '">' + label + '</button>';
+    }
+
+    async function load() {
+      const data = await api('GET');
+      document.querySelector('#appTable tbody').innerHTML = (data.affiliates || []).map(function (row) {
+        const actions = row.status === 'pending'
+          ? btn('Approve', 'approve', row.id) + btn('Deny', 'deny', row.id)
+          : '';
+        return '<tr><td>' + row.first_name + ' ' + row.last_name + '</td><td>' + row.email + '</td><td>' + row.status + '</td><td>' + (row.code || '—') + '</td><td class="aff-actions">' + actions + '</td></tr>';
+      }).join('') || '<tr><td colspan="5">No applications.</td></tr>';
+      document.querySelector('#rewardTable tbody').innerHTML = (data.rewards || []).map(function (row) {
+        const who = row.affiliates ? (row.affiliates.code || row.affiliates.email) : row.code;
+        let actions = '';
+        if (row.status === 'pending' && row.eligible_at) actions += btn('Approve', 'approve-reward', row.id);
+        if (row.status === 'approved') actions += btn('Mark paid', 'mark-paid', row.id);
+        if (row.status === 'pending' || row.status === 'approved') actions += btn('Void', 'void-reward', row.id);
+        const eligible = row.status === 'pending' && !row.eligible_at ? ' (waiting)' : '';
+        return '<tr><td>' + who + '</td><td>' + row.kind + '</td><td>' + money(row.net_cents) + '</td><td>' + money(row.reward_cents) + '</td><td>' + row.status + eligible + '</td><td class="aff-actions">' + actions + '</td></tr>';
+      }).join('') || '<tr><td colspan="6">No rewards.</td></tr>';
+    }
+
+    document.body.addEventListener('click', async function (e) {
+      const button = e.target.closest('button[data-action]');
+      if (!button) return;
+      try {
+        await api('POST', { action: button.dataset.action, id: button.dataset.id });
+        await load();
+      } catch (err) {
+        document.getElementById('affError').textContent = err.message;
+      }
+    });
+
+    (async function () {
+      const session = await BonsaiAdminGuard.requireAdmin(sb);
+      if (!session) return;
+      try { await load(); }
+      catch (err) { document.getElementById('affError').textContent = err.message; }
+    })();
+  </script>
+</body>
+</html>

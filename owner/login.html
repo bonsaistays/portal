@@ -3,39 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bonsai Stays — Sign In</title>
-  <!-- Redirect to unified login -->
-  <script>location.replace('../portal/');</script>
+  <title>Owner &amp; Manager Portal | Bonsai Stays</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #182917;
+      --gold: #C9A45C;
+      --gold-light: #D4B475;
+      --cream: #F7F4EE;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--cream);
+      background: var(--forest);
+    }
+    .page { position: relative; min-height: 100vh; overflow: hidden; }
+    .bg, .scrim { position: absolute; inset: 0; }
+    .bg { background: url('/assets/photos/goldenwood-exterior.jpg') center / cover no-repeat; }
+    .scrim {
+      background: linear-gradient(160deg, rgba(44,33,24,0.82) 0%, rgba(63,46,34,0.68) 48%, rgba(44,33,24,0.52) 100%);
+    }
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .stack { width: 100%; max-width: 420px; }
+    .brand { text-align: center; margin-bottom: 22px; }
+    .logo { height: 68px; width: auto; margin: 0 auto 14px; mix-blend-mode: lighten; }
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--gold-light);
+    }
+    .card {
+      padding: 28px 22px;
+      border-radius: 28px;
+      border: 1px solid rgba(212,180,117,0.28);
+      background: rgba(44,33,24,0.58);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.38), 0 0 40px rgba(201,164,92,0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-size: 2rem;
+      color: var(--cream);
+      margin: 8px 0;
+    }
+    .sub { color: rgba(247,244,238,0.8); font-size: 0.92rem; line-height: 1.6; margin-bottom: 22px; }
+    label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(247,244,238,0.18);
+      background: rgba(24,18,14,0.55);
+      color: var(--cream);
+      padding: 13px 16px;
+      font: inherit;
+      outline: none;
+    }
+    input::placeholder { color: rgba(247,244,238,0.48); }
+    input:focus { border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(201,164,92,0.35); }
+    .field { margin-bottom: 16px; }
+    .btn-submit {
+      width: 100%;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--gold);
+      color: var(--forest);
+      font: inherit;
+      font-weight: 700;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--gold-light); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-error, #forgot-msg {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .login-error {
+      background: rgba(127,29,29,0.45);
+      border: 1px solid rgba(252,165,165,0.35);
+      color: #fee2e2;
+    }
+    .hidden { display: none !important; }
+    .forgot {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: var(--gold-light);
+      font-size: 0.82rem;
+    }
+    .footer-link {
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      color: rgba(247,244,238,0.78);
+      font-size: 0.9rem;
+    }
+    @media (min-width: 640px) {
+      .card { padding: 32px 28px; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="login-wrap">
-  <div class="login-card">
-    <img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:42px;width:auto;display:block;margin:0 auto 8px;" />
-    <div class="login-subtitle">Owner Portal</div>
-    <h2>Welcome back</h2>
-
-    <div id="login-error" class="login-error hidden"></div>
-
-    <form id="login-form" onsubmit="doLogin(event)">
-      <div style="margin-bottom:16px;">
-        <label class="form-label" style="color:var(--g-muted);">Email</label>
-        <input class="form-input" id="login-email" type="email" placeholder="you@example.com" required autocomplete="email" />
+  <div class="page">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="stack">
+        <div class="brand">
+          <img class="logo" src="/PhotosLogos/Logo White.png" alt="Bonsai Stays" />
+          <p class="eyebrow">OWNER PORTAL</p>
+        </div>
+        <div class="card">
+          <h2>Welcome back</h2>
+          <p class="sub">Sign in with the email and password for your owner or manager account.</p>
+          <div id="login-error" class="login-error hidden"></div>
+          <form id="login-form" onsubmit="doLogin(event)">
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn-submit" id="login-btn">Sign in →</button>
+          </form>
+          <div id="forgot-msg" class="hidden" style="margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(91,191,133,0.12);border:1px solid rgba(91,191,133,0.3);font-size:0.82rem;color:#2e7d52;text-align:center;line-height:1.5;"></div>
+          <a href="#" id="forgot-link" class="forgot" onclick="forgotPassword(event)">Forgot password?</a>
+        </div>
+        <a class="footer-link" href="https://housekeeping-hub.vercel.app/login">Housekeeping &amp; Ops portal</a>
       </div>
-      <div style="margin-bottom:28px;">
-        <label class="form-label" style="color:var(--g-muted);">Password</label>
-        <input class="form-input" id="login-password" type="password" placeholder="••••••••" required autocomplete="current-password" />
-      </div>
-      <button type="submit" class="btn-submit" id="login-btn">Sign in →</button>
-    </form>
-
-    <div id="forgot-msg" class="hidden" style="margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(91,191,133,0.12);border:1px solid rgba(91,191,133,0.3);font-size:0.82rem;color:#2e7d52;text-align:center;line-height:1.5;"></div>
-
-    <div style="text-align:center;margin-top:16px;">
-      <a href="#" id="forgot-link" onclick="forgotPassword(event)" style="font-size:0.78rem;color:var(--g-muted);">Forgot password?</a>
     </div>
   </div>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

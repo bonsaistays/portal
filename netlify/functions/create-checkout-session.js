@@ -8,6 +8,8 @@
 
 const ship = require('./lib/shipping');
 const lib = require('./lib/orders');
+const affiliateRules = require('./lib/affiliate');
+const affiliateStore = require('./lib/affiliate-store');
 
 const deps = {
   getStripe: () => require('stripe')(process.env.STRIPE_SECRET_KEY),
@@ -26,15 +28,36 @@ exports.handler = async (event) => {
   let body;
   try { body = JSON.parse(event.body); } catch { return json(400, { error: 'Invalid JSON' }); }
 
-  const { items, success_url, cancel_url, discount_percent } = body;
+  const { items, success_url, cancel_url } = body;
   const shop = body.shop === 'partner' ? 'partner' : 'guest';
   const country = ship.normCountry(body.country);
+  // Partner shop discounts stay on the existing partner code path.
+  // Guest shop ignores any client discount_percent and only applies a checked affiliate code.
+  let discount_percent = shop === 'partner' ? Number(body.discount_percent) || 0 : 0;
+  let affiliateRow = null;
+  if (shop === 'guest' && body.affiliate_code) {
+    try {
+      affiliateRow = await affiliateStore.findActiveAffiliate(deps.getSupabase(), body.affiliate_code);
+    } catch (e) {
+      console.warn('affiliate lookup skipped:', e.message);
+    }
+    const choice = affiliateRules.chooseDiscount({
+      baseCents: 10000,
+      affiliatePercent: affiliateRow ? affiliateRules.AFFILIATE_PERCENT : 0,
+      pointsCents: 0,
+      couponPercent: 0,
+    });
+    if (choice.affiliateApplied) discount_percent = affiliateRules.AFFILIATE_PERCENT;
+    else affiliateRow = null;
+  }
 
   if (!items || items.length === 0) return json(400, { error: 'No items provided' });
 
   // Build line items — always use price_data so we can apply discounts
   const line_items = items.map((item) => {
-    const nameSuffix = discount_percent > 0 ? ` (${discount_percent}% partner discount)` : '';
+    const nameSuffix = discount_percent > 0
+      ? (affiliateRow ? ` (${discount_percent}% affiliate discount)` : ` (${discount_percent}% partner discount)`)
+      : '';
     return {
       quantity: item.qty,
       price_data: {
@@ -86,6 +109,12 @@ exports.handler = async (event) => {
       source: 'bonsai_shop',
       shop,
       discount_percent: String(discount_percent > 0 ? discount_percent : 0),
+      affiliate_applied: affiliateRow ? '1' : '0',
+      affiliate_id: affiliateRow ? affiliateRow.id : '',
+      affiliate_code: affiliateRow ? affiliateRow.code : '',
+      affiliate_net_cents: affiliateRow
+        ? String(line_items.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0))
+        : '',
       ship_country: country,
       weight_kg: String(shipQuote.total_weight_kg),
     },

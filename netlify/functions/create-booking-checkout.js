@@ -14,6 +14,9 @@
 
 const guestyAvailability = require('./lib/guesty-availability');
 const { guestNightlyPriceForDate } = require('./lib/guesty-price');
+const affiliateRules = require('./lib/affiliate');
+const affiliateStore = require('./lib/affiliate-store');
+const { createClient } = require('@supabase/supabase-js');
 
 const REDEEM_RATE = { Classic: 100, Black: 100, Gold: 90, Platinum: 75 };
 
@@ -40,7 +43,7 @@ exports.handler = async (event) => {
     guest_name, guest_email, guest_phone,
     property_id, check_in, check_out,
     num_guests, special_requests, extras,
-    member_id, points_redeemed,
+    member_id, points_redeemed, affiliate_code,
   } = body;
 
   if (!guest_name || !guest_email || !property_id || !check_in || !check_out) {
@@ -155,7 +158,28 @@ exports.handler = async (event) => {
       }
     }
 
-    const finalCents = Math.max(totalCents - pointsDiscount, 100); // Stripe min $1.00
+    // Affiliate 10% does not stack with Bon Voyage points or a coupon.
+    // The single largest discount applies. Property nightly discounts are already in totalCents.
+    let affiliateRow = null;
+    if (affiliate_code) {
+      try {
+        const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
+        affiliateRow = await affiliateStore.findActiveAffiliate(sb, affiliate_code);
+        if (affiliateRow && String(affiliateRow.email || '').toLowerCase() === guest_email.toLowerCase()) {
+          affiliateRow = null;
+        }
+      } catch (e) {
+        console.warn('affiliate lookup skipped:', e.message);
+      }
+    }
+    const choice = affiliateRules.chooseDiscount({
+      baseCents: totalCents,
+      affiliatePercent: affiliateRow ? affiliateRules.AFFILIATE_PERCENT : 0,
+      pointsCents: pointsDiscount,
+      couponPercent: 0,
+    });
+    const appliedPoints = choice.winner === 'points' ? ptsToRedeem : 0;
+    const finalCents = Math.max(totalCents - choice.discountCents, 100); // Stripe min $1.00
 
     // Guesty-linked homes: re-check live availability before taking payment.
     if (property.guesty_listing_id) {
@@ -187,7 +211,7 @@ exports.handler = async (event) => {
       extras:           Array.isArray(extras) ? extras : [],
       status:           'pending_payment',
       member_id:        member_id || null,
-      points_redeemed:  ptsToRedeem,
+      points_redeemed:  appliedPoints,
       amount_paid_cents: finalCents,
       currency:         'CAD',
       source:           'portal',
@@ -226,7 +250,8 @@ exports.handler = async (event) => {
     const nightLabel  = `${nights} night${nights !== 1 ? 's' : ''}`;
     const dateRange   = `${check_in} → ${check_out}`;
     const feesNote    = feesDetail.length ? ` · Fees: ${feesDetail.join(', ')}` : '';
-    const pointsNote  = ptsToRedeem > 0 ? ` · ${ptsToRedeem.toLocaleString()} Bon Voyage points applied` : '';
+    const pointsNote  = appliedPoints > 0 ? ` · ${appliedPoints.toLocaleString()} Bon Voyage points applied` : '';
+    const affiliateNote = choice.affiliateApplied ? ' · Affiliate code ' + affiliateRow.code : '';
 
     const session = await getStripe().checkout.sessions.create({
       mode:                 'payment',
@@ -239,13 +264,20 @@ exports.handler = async (event) => {
           unit_amount:  finalCents,
           product_data: {
             name:        `${property.name} — ${nightLabel}`,
-            description: dateRange + feesNote + pointsNote,
+            description: dateRange + feesNote + pointsNote + affiliateNote,
           },
         },
       }],
       success_url: `${baseUrl}?success=1&booking_id=${bookingId}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:  `${baseUrl}?cancelled=1&booking_id=${bookingId}`,
-      metadata:    { booking_id: bookingId, source: 'bonsai_booking' },
+      metadata:    {
+        booking_id: bookingId,
+        source: 'bonsai_booking',
+        affiliate_applied: choice.affiliateApplied ? '1' : '0',
+        affiliate_id: choice.affiliateApplied ? affiliateRow.id : '',
+        affiliate_code: choice.affiliateApplied ? affiliateRow.code : '',
+        affiliate_net_cents: choice.affiliateApplied ? String(finalCents) : '',
+      },
     });
 
     const chargedCents = Number(session.amount_total);

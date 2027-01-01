@@ -42,9 +42,9 @@
       z-index: 0;
     }
     .about-hero-content { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
-    .about-hero-text h1 { margin-bottom: 20px; }
+    .about-hero-text h1 { margin-bottom: 20px; font-size: clamp(2.7rem, 5.8vw, 4.7rem); }
     .about-hero-text h1 em { font-style: italic; color: var(--green-sage); }
-    .about-hero-text p { font-size: 1.05rem; line-height: 1.8; margin-bottom: 16px; }
+    .about-hero-text p { font-size: 1.1875rem; line-height: 1.7; margin-bottom: 16px; max-width: 68ch; }
     .about-hero-img { border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4/5; box-shadow: var(--shadow-hover); }
     .about-hero-img img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -76,6 +76,15 @@
     }
     .value-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); border-color: var(--green-light); }
     .value-icon { font-size: 2rem; margin-bottom: 18px; }
+    .job-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+    .job-more { width: 100%; }
+    .job-more summary { list-style: none; display: inline-flex; align-items: center; cursor: pointer; }
+    .job-more summary::-webkit-details-marker { display: none; }
+    .job-more[open] summary { margin-bottom: 16px; }
+    .job-more-body h4 { font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 600; color: var(--charcoal); margin: 16px 0 8px; }
+    .job-more-body p, .job-more-body li { font-size: 0.92rem; line-height: 1.65; color: var(--gray-mid); }
+    .job-more-body ul { margin: 0 0 8px 18px; }
+    .job-more-body li { margin-bottom: 6px; }
     .value-card h3 { font-size: 1.15rem; margin-bottom: 10px; }
     .value-card p { font-size: 0.9rem; line-height: 1.65; }
 
@@ -230,6 +239,7 @@
     }
     @media (max-width: 768px) {
       .about-hero-content { grid-template-columns: 1fr; }
+      .about-hero-text p { font-size: 1.0625rem; }
       .about-hero-img { aspect-ratio: 16/9; }
       .mission-inner { grid-template-columns: 1fr; }
       .values-grid { grid-template-columns: 1fr; }
@@ -254,7 +264,7 @@
             <li><a href="experiences.html">Experiences</a></li>
             <li><a href="shop.html">Shop</a></li>
             <li><a href="loyalty.html">Bon Voyage</a></li><li><a href="referral.html">Refer a Friend</a></li>
-            <li><a href="about.html" style="color:var(--green-deep);font-weight:600;">About</a></li>
+            <li><a href="about.html">About</a></li>
             <li><a href="../careers.html">Careers</a></li>
       </ul>
       <div class="nav-cta">
@@ -281,7 +291,7 @@
           </div>
         </div>
         <div class="about-hero-img">
-          <img src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=900&q=80&auto=format&fit=crop" alt="Beautifully prepared cottage interior" />
+          <img src="/assets/photos/amelia-interior.jpg" alt="Beautifully prepared cottage interior" />
         </div>
       </div>
     </div>
@@ -313,32 +323,32 @@
       </div>
       <div class="values-grid">
         <div class="value-card">
-          <div class="value-icon">🌿</div>
+          <div class="value-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.4 7.7 8 9 4.6-1.3 8-4 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
           <h3>Uncompromising Quality</h3>
           <p>We visit every property before it joins our platform. If it doesn't meet the Bonsai standard, it doesn't get listed. Period. Once onboarded, our teams inspect after every turnover.</p>
         </div>
         <div class="value-card">
-          <div class="value-icon">🤝</div>
+          <div class="value-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6a4.5 4.5 0 0 0-7.6-3.2L12 6.6l-1.2-1.2a4.5 4.5 0 0 0-6.4 6.4L12 19.4l7.6-7.6a4.5 4.5 0 0 0 1.2-3.2z"/></svg></div>
           <h3>Genuine Hospitality</h3>
           <p>Warm, responsive, human. Our guest support team is real people who genuinely care about your stay. We don't hide behind auto-replies when something matters.</p>
         </div>
         <div class="value-card">
-          <div class="value-icon">📍</div>
+          <div class="value-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
           <h3>Local Roots</h3>
           <p>Every region we operate in has a dedicated local team. We're not managing remotely — we know the roads, the suppliers, and the best breakfast spots in every market.</p>
         </div>
         <div class="value-card">
-          <div class="value-icon">♻️</div>
+          <div class="value-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4-4 7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 3 8 7 12z"/><path d="M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></div>
           <h3>Responsible Travel</h3>
           <p>We partner with local businesses, source amenities regionally, and offer eco-friendly linen and cleaning options. Travel should leave places better than we found them.</p>
         </div>
         <div class="value-card">
-          <div class="value-icon">🔍</div>
+          <div class="value-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg></div>
           <h3>Radical Transparency</h3>
           <p>No hidden fees, no misleading photos. What you see is what you get — and then some. If there's anything to know about a property, it's in the listing.</p>
         </div>
         <div class="value-card">
-          <div class="value-icon">✨</div>
+          <div class="value-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg></div>
           <h3>Continuous Improvement</h3>
           <p>We read every review, measure every metric, and act on every piece of feedback. The standard we hold today is higher than the one we held last year.</p>
         </div>
@@ -346,7 +356,7 @@
     </div>
   </section>
 
-  <!-- Stats -->
+  <!-- ARCHIVED: restore when we have more properties
   <section class="section stats-section">
     <div class="container">
       <div class="section-header text-center">
@@ -356,11 +366,12 @@
       <div class="stats-grid">
         <div class="stat-item"><span class="stat-num">80+</span><span class="stat-label">Properties on Platform</span></div>
         <div class="stat-item"><span class="stat-num">3</span><span class="stat-label">Regions Across Ontario</span></div>
-        <div class="stat-item"><span class="stat-num">4.95★</span><span class="stat-label">Average Guest Rating</span></div>
+        <div class="stat-item"><span class="stat-num">4.95</span><span class="stat-label">Average Guest Rating</span></div>
         <div class="stat-item"><span class="stat-num">15,000+</span><span class="stat-label">Guests Hosted</span></div>
       </div>
     </div>
   </section>
+  END ARCHIVED -->
 
   <!-- Team -->
   <section class="section" style="background:var(--white);">
@@ -372,13 +383,13 @@
       </div>
       <div class="team-grid">
         <div class="team-card">
-          <div class="team-photo"><div class="team-photo-placeholder">D</div></div>
+          <div class="team-photo"><img src="/assets/photos/team/daniel.webp" alt="Daniel I." width="800" height="800" /></div>
           <div class="team-name">Daniel I.</div>
           <div class="team-role">Co-Founder & CEO</div>
           <p class="team-bio">Built Bonsai Stays from a simple belief: that short-term rental guests deserve the same care and consistency as hotel guests. With a background in hospitality and operations, Daniel leads the company's vision and growth across Ontario.</p>
         </div>
         <div class="team-card">
-          <div class="team-photo"><div class="team-photo-placeholder">X</div></div>
+          <div class="team-photo"><img src="/assets/photos/team/xiaoyue-chen.webp" alt="Xiaoyue Chen" width="800" height="800" /></div>
           <div class="team-name">Xiaoyue Chen</div>
           <div class="team-role">Co-Founder & COO</div>
           <p class="team-bio">Xiaoyue keeps the Bonsai machine running — from linen logistics to guest experience systems and partner relationships. Her eye for detail and obsession with process quality is what makes the Bonsai standard real in every property.</p>
@@ -386,11 +397,54 @@
       </div>
 
       <!-- Join the team CTA -->
-      <div style="text-align:center;margin-top:56px;padding:40px;background:var(--green-tint);border-radius:var(--radius-md);">
-        <span class="eyebrow">We're Hiring</span>
-        <h3 style="font-family:'Playfair Display',serif;margin:8px 0 12px;">Want to join the team?</h3>
-        <p style="color:var(--gray-mid);max-width:460px;margin:0 auto 24px;">We're always looking for people who care about the details. Check out our open roles.</p>
-        <a href="../careers.html" class="btn btn-primary" style="padding:14px 32px;font-size:0.95rem;">View Open Positions →</a>
+      <div id="were-hiring" style="margin-top:56px;padding:40px;background:var(--green-tint);border-radius:var(--radius-md);">
+        <div style="text-align:center;">
+          <span class="eyebrow">We're Hiring</span>
+          <h3 style="font-family:'Playfair Display',serif;margin:8px 0 12px;">Want to join the team?</h3>
+          <p style="color:var(--gray-mid);max-width:460px;margin:0 auto 24px;">We're always looking for people who care about the details. Check out our open roles.</p>
+        </div>
+        <article class="value-card" style="max-width:640px;margin:0 auto 24px;text-align:left;">
+          <h3>Guest Experience Housekeeper</h3>
+          <p style="margin-bottom:8px;color:var(--charcoal);">Huntsville, Gravenhurst and Port Carling (Muskoka, Ontario)</p>
+          <p style="margin-bottom:8px;color:var(--charcoal);">Starting at $22/hour plus bonuses. Travel time is paid.</p>
+          <p>Turnover cleaning and guest-ready preparation of Bonsai Stays vacation homes, with an eye for detail and care for guests.</p>
+          <p style="margin-top:12px;">A valid driver's licence and a vehicle. Weekend availability.</p>
+          <div class="job-actions">
+            <a href="../careers.html?role=Guest%20Experience%20Housekeeper#apply" class="btn btn-primary" style="padding:12px 24px;font-size:0.9rem;">Apply</a>
+            <details class="job-more">
+              <summary class="btn btn-outline" style="padding:12px 24px;font-size:0.9rem;">More info</summary>
+              <div class="job-more-body">
+                <p><strong>Guest Experience Housekeeper (Part-Time / On-Call, ramping to Full-Time for Spring/Summer)</strong></p>
+                <p>Locations: Gravenhurst, Huntsville and Port Carling, ON</p>
+                <h4>About the role</h4>
+                <p>Bonsai Stays manages short-term rental cottages and luxury vacation homes across Muskoka. We're looking for detail-oriented, reliable housekeepers to join our team on a part-time / on-call winter schedule (ideal for steady supplemental hours now), with priority ramp-up to 30-40 hours/week for our busy spring and summer cottage season.</p>
+                <h4>What you'll do</h4>
+                <ul>
+                  <li>Complete full guest-ready cottage turnovers between check-outs and check-ins (kitchens, bathrooms, linens, floors, restocking and final staging)</li>
+                  <li>Work independently at assigned properties following our room-by-room digital photo checklist</li>
+                  <li>Report any guest damage, maintenance issues or low supplies right away through our app</li>
+                  <li>Complete a paid trial shift and a structured 90-day onboarding and certification program</li>
+                </ul>
+                <h4>What we're looking for</h4>
+                <ul>
+                  <li>Your own reliable vehicle and a valid driver's licence (this role works solo)</li>
+                  <li>High attention to detail, pride in guest-ready standards, and comfort taking verification photos</li>
+                  <li>Reliable communication and availability on weekends and turnover days</li>
+                  <li>Live within 30 minutes of Gravenhurst, Huntsville or Port Carling</li>
+                </ul>
+                <h4>What we offer</h4>
+                <ul>
+                  <li>Starting at $22/hour plus earned bonuses, never deducted from base pay</li>
+                  <li>Paid travel time, with all cleaning supplies provided</li>
+                  <li>Structured training, clear checklists, and a real growth path to Lead Housekeeper / Quality Inspector</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </article>
+        <div style="text-align:center;">
+          <a href="../careers.html#guest-experience-housekeeper" class="btn btn-primary" style="padding:14px 32px;font-size:0.95rem;">View Open Positions </a>
+        </div>
       </div>
 
     </div>
@@ -409,7 +463,7 @@
       <div class="region-full-card">
         <div class="region-fc-image">
           <img src="../PhotosLogos/muskoka.jpg" alt="Muskoka lakefront cottage with dock" />
-          <span class="region-fc-badge">✓ Live</span>
+          <span class="region-fc-badge"> Live</span>
         </div>
         <div class="region-fc-content">
           <span class="region-fc-eyebrow">Muskoka / Cottage Country</span>
@@ -438,16 +492,16 @@
             </div>
           </div>
           <div class="region-fc-cta">
-            <a href="markets/muskoka.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 24px;">Browse Muskoka Properties →</a>
+            <a href="markets/muskoka.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 24px;">Browse Muskoka Properties </a>
           </div>
         </div>
       </div>
 
       <!-- Collingwood / Wasaga -->
-      <div class="region-full-card reverse">
+      <div class="region-full-card reverse region-soon">
         <div class="region-fc-image">
           <img src="../PhotosLogos/collingwood.jpeg" alt="Blue Mountain ski resort, Collingwood" />
-          <span class="region-fc-badge">✓ Live</span>
+          <span class="region-fc-badge">Coming soon</span>
         </div>
         <div class="region-fc-content">
           <span class="region-fc-eyebrow">Collingwood / Wasaga Beach</span>
@@ -476,20 +530,20 @@
             </div>
           </div>
           <div class="region-fc-cta">
-            <a href="markets/collingwood.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 24px;">Browse Collingwood Properties →</a>
+            <a href="markets/collingwood.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 24px;">Browse Collingwood Properties </a>
           </div>
         </div>
       </div>
 
       <!-- Toronto / GTA -->
-      <div class="region-full-card">
+      <div class="region-full-card region-soon">
         <div class="region-fc-image">
           <img src="../PhotosLogos/toronto.jpeg" alt="Toronto city skyline" />
-          <span class="region-fc-badge">✓ Live</span>
+          <span class="region-fc-badge">Coming soon</span>
         </div>
         <div class="region-fc-content">
           <span class="region-fc-eyebrow">Toronto / GTA</span>
-          <h3>The city, elevated.</h3>
+          <h3>The city, well kept.</h3>
           <p class="region-fc-desc">Canada's most dynamic city, from King West lofts to Beaches bungalows. Our Toronto properties are managed to the same standard as our cottage escapes — hotel-quality linens, spotless preparation, and city experiences built right in.</p>
           <div class="region-fc-cols">
             <div class="region-fc-col">
@@ -514,7 +568,7 @@
             </div>
           </div>
           <div class="region-fc-cta">
-            <a href="markets/toronto.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 24px;">Browse Toronto Properties →</a>
+            <a href="markets/toronto.html" class="btn btn-primary" style="font-size:0.85rem;padding:11px 24px;">Browse Toronto Properties </a>
           </div>
         </div>
       </div>
@@ -541,8 +595,8 @@
       <div class="footer-grid">
         <div><div class="footer-logo"><img src="../PhotosLogos/Logo White.png" alt="Bonsai Stays" style="height:44px;width:auto;display:block;" /></div><p class="footer-desc">Curated properties and premium guest experiences across Ontario.</p><div class="footer-social"><a href="#">in</a><a href="#">f</a><a href="#">P</a></div></div>
         <div class="footer-col"><h5>Explore</h5><ul><li><a href="properties.html">All Properties</a></li><li><a href="experiences.html">Experiences</a></li><li><a href="regions.html">Regions</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="../partners/index.html">For Partners</a></li><li><a href="../careers.html">Careers</a></li><li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="../partners/index.html">For Partners</a></li><li><a href="../careers.html">Careers</a></li><li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li></ul></div>
         <div class="footer-col"><h5>Legal</h5><ul><li><a href="referral.html">Referral Program</a></li>
             <li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li></ul></div>

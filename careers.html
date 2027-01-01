@@ -37,7 +37,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: url('https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1600&q=80&auto=format&fit=crop') center/cover no-repeat;
+      background: url('/assets/photos/goldenwood-path.jpg') center/cover no-repeat;
       opacity: 0.18;
     }
     .careers-hero-inner {
@@ -117,6 +117,34 @@
       padding: 4px 11px; border-radius: 20px;
     }
 
+    .job-posting { max-width: 760px; margin: 0 auto; }
+    .job-posting h3 { font-size: 1.45rem; margin-bottom: 14px; }
+    .job-meta { font-size: 0.92rem; color: var(--charcoal); margin-bottom: 8px; }
+    .job-reqs { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .job-reqs li { font-size: 0.9rem; color: var(--gray-mid); line-height: 1.5; padding-left: 16px; position: relative; }
+    .job-reqs li::before { content: '–'; position: absolute; left: 0; color: var(--green-sage); font-weight: 700; }
+    .job-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
+    .job-more { width: 100%; }
+    .job-more summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .job-more summary::-webkit-details-marker { display: none; }
+    .job-more[open] summary { margin-bottom: 18px; }
+    .job-more-body { padding-top: 4px; }
+    .job-more-body h4 {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin: 18px 0 8px;
+    }
+    .job-more-body p, .job-more-body li { font-size: 0.92rem; line-height: 1.65; color: var(--gray-mid); }
+    .job-more-body ul { margin: 0 0 8px 18px; }
+    .job-more-body li { margin-bottom: 6px; }
+
     /* ── Values ── */
     .values-row {
       display: grid;
@@ -155,7 +183,8 @@
     .apply-form-card > p {
       font-size: 0.9rem; margin-bottom: 32px; color: var(--gray-mid);
     }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: 100%; }
+    .form-row .form-group { min-width: 0; }
     .form-group { margin-bottom: 20px; }
     .form-group label {
       display: block;
@@ -164,7 +193,10 @@
       color: var(--green-deep); margin-bottom: 8px;
     }
     .form-input, .form-select, .form-textarea {
+      box-sizing: border-box;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--white);
       border: 1.5px solid var(--gray-pale);
       border-radius: var(--radius-sm);
@@ -219,7 +251,7 @@
       font-size: 0.88rem; color: var(--gray-mid); line-height: 1.5;
     }
     .sidebar-list li::before {
-      content: '✓';
+      content: '–';
       color: var(--green-sage);
       font-weight: 700; flex-shrink: 0;
       margin-top: 1px;
@@ -279,7 +311,7 @@
         <li><a href="guests/properties.html">Properties</a></li>
             <li><a href="guests/experiences.html">Experiences</a></li>
             <li><a href="guests/about.html">About</a></li>
-            <li><a href="careers.html" style="color:var(--green-deep);font-weight:600;">Careers</a></li>
+            <li><a href="careers.html">Careers</a></li>
       </ul>
       <div class="nav-cta">
         <a href="partners/index.html" class="btn btn-outline" style="padding:10px 20px;font-size:0.82rem;">For Partners</a>
@@ -308,22 +340,22 @@
     <div class="container">
       <div class="perks-grid">
         <div class="perk-item">
-          <div class="perk-icon">🌿</div>
+          <div class="perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.4 7.7 8 9 4.6-1.3 8-4 8-9V7z"/></svg></div>
           <div class="perk-title">Meaningful Work</div>
           <div class="perk-desc">Every role directly shapes the guest experience. Your work shows up in real stays, real reviews, and real memories.</div>
         </div>
         <div class="perk-item">
-          <div class="perk-icon">📈</div>
+          <div class="perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10"/><path d="m8 14 4-4 4 4"/><path d="M5 20h14"/></svg></div>
           <div class="perk-title">Room to Grow</div>
           <div class="perk-desc">We're growing fast. Early team members take on more responsibility and shape how their role evolves alongside the company.</div>
         </div>
         <div class="perk-item">
-          <div class="perk-icon">🤝</div>
+          <div class="perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
           <div class="perk-title">Small Team, Big Trust</div>
           <div class="perk-desc">No layers of approval. You own your area, move quickly, and hear directly from leadership. Your voice carries weight.</div>
         </div>
         <div class="perk-item">
-          <div class="perk-icon">🏡</div>
+          <div class="perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg></div>
           <div class="perk-title">Team Stay Perks</div>
           <div class="perk-desc">Team members enjoy discounted access to our property collection. Experience what you're building firsthand.</div>
         </div>
@@ -347,6 +379,58 @@
     </div>
   </section>
 
+  <!-- Open role -->
+  <section class="section" id="guest-experience-housekeeper" style="background:var(--cream);">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="eyebrow">We're Hiring</span>
+        <h2>Open <em>role.</em></h2>
+      </div>
+      <article class="role-card job-posting">
+        <h3>Guest Experience Housekeeper</h3>
+        <p class="job-meta">Huntsville, Gravenhurst and Port Carling (Muskoka, Ontario)</p>
+        <p class="job-meta">Starting at $22/hour plus bonuses. Travel time is paid.</p>
+        <p>Turnover cleaning and guest-ready preparation of Bonsai Stays vacation homes, with an eye for detail and care for guests.</p>
+        <ul class="job-reqs">
+          <li>A valid driver's licence and a vehicle</li>
+          <li>Weekend availability</li>
+        </ul>
+        <div class="job-actions">
+          <a href="careers.html?role=Guest%20Experience%20Housekeeper#apply" class="btn btn-primary">Apply</a>
+          <details class="job-more">
+            <summary class="btn btn-outline">More info</summary>
+            <div class="job-more-body">
+              <p><strong>Guest Experience Housekeeper (Part-Time / On-Call, ramping to Full-Time for Spring/Summer)</strong></p>
+              <p>Locations: Gravenhurst, Huntsville and Port Carling, ON</p>
+              <h4>About the role</h4>
+              <p>Bonsai Stays manages short-term rental cottages and luxury vacation homes across Muskoka. We're looking for detail-oriented, reliable housekeepers to join our team on a part-time / on-call winter schedule (ideal for steady supplemental hours now), with priority ramp-up to 30-40 hours/week for our busy spring and summer cottage season.</p>
+              <h4>What you'll do</h4>
+              <ul>
+                <li>Complete full guest-ready cottage turnovers between check-outs and check-ins (kitchens, bathrooms, linens, floors, restocking and final staging)</li>
+                <li>Work independently at assigned properties following our room-by-room digital photo checklist</li>
+                <li>Report any guest damage, maintenance issues or low supplies right away through our app</li>
+                <li>Complete a paid trial shift and a structured 90-day onboarding and certification program</li>
+              </ul>
+              <h4>What we're looking for</h4>
+              <ul>
+                <li>Your own reliable vehicle and a valid driver's licence (this role works solo)</li>
+                <li>High attention to detail, pride in guest-ready standards, and comfort taking verification photos</li>
+                <li>Reliable communication and availability on weekends and turnover days</li>
+                <li>Live within 30 minutes of Gravenhurst, Huntsville or Port Carling</li>
+              </ul>
+              <h4>What we offer</h4>
+              <ul>
+                <li>Starting at $22/hour plus earned bonuses, never deducted from base pay</li>
+                <li>Paid travel time, with all cleaning supplies provided</li>
+                <li>Structured training, clear checklists, and a real growth path to Lead Housekeeper / Quality Inspector</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <!-- Roles -->
   <section class="section" style="background:var(--white);">
     <div class="container">
@@ -357,7 +441,7 @@
       </div>
       <div class="roles-grid">
         <div class="role-card">
-          <div class="role-icon">🏠</div>
+          <div class="role-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg></div>
           <h3>Property Operations</h3>
           <p>The backbone of the Bonsai standard. From turnover coordination to maintenance, inspection to supplier relationships — this team makes sure every property is guest-ready, every time.</p>
           <div class="role-tags">
@@ -368,7 +452,7 @@
           </div>
         </div>
         <div class="role-card">
-          <div class="role-icon">🌟</div>
+          <div class="role-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0z"/></svg></div>
           <h3>Guest Experience</h3>
           <p>The voice of Bonsai Stays. Our guest experience team handles everything from pre-arrival communication to in-stay support — turning good guests into loyal members of Bon Voyage.</p>
           <div class="role-tags">
@@ -379,7 +463,7 @@
           </div>
         </div>
         <div class="role-card">
-          <div class="role-icon">📣</div>
+          <div class="role-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 5h11l-1.5 4L15 13H4"/></svg></div>
           <h3>Marketing & Brand</h3>
           <p>We have a strong visual identity and a compelling story to tell. Marketing at Bonsai covers content creation, social media, email, photography direction, and partnerships with local experience providers.</p>
           <div class="role-tags">
@@ -390,7 +474,7 @@
           </div>
         </div>
         <div class="role-card">
-          <div class="role-icon">🤝</div>
+          <div class="role-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
           <h3>Owner Relations & Growth</h3>
           <p>Bonsai Stays grows by onboarding great properties. This team builds relationships with property owners, manages the onboarding experience, and ensures our partners see real results on our platform.</p>
           <div class="role-tags">
@@ -503,6 +587,7 @@
                 <option value="">Select a department…</option>
                 <option value="Property Operations">Property Operations</option>
                 <option value="Guest Experience">Guest Experience</option>
+                <option value="Guest Experience Housekeeper">Guest Experience Housekeeper</option>
                 <option value="Marketing & Brand">Marketing &amp; Brand</option>
                 <option value="Owner Relations & Growth">Owner Relations &amp; Growth</option>
                 <option value="Other">Other / Open to Anything</option>
@@ -521,13 +606,13 @@
               <input class="form-input" id="ca-portfolio" type="url" placeholder="https://linkedin.com/in/yourprofile" />
             </div>
 
-            <button class="form-submit-btn" id="ca-submit" onclick="submitApplication()">Submit Application →</button>
+            <button class="form-submit-btn" id="ca-submit" onclick="submitApplication()">Submit Application </button>
             <p class="form-note">We respect your privacy. Your details are only used to evaluate your application and will never be shared with third parties.</p>
           </div>
 
           <!-- Success state -->
           <div class="form-success hidden" id="apply-success">
-            <div class="form-success-icon">🌿</div>
+            <div class="form-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
             <h3>Application received.</h3>
             <p style="color:var(--gray-mid);">Thank you for your interest in joining the Bonsai Stays team. We read every application personally and will be in touch within a few business days.</p>
           </div>
@@ -582,7 +667,7 @@
             <li>We're an equal opportunity team and welcome applicants from all backgrounds</li>
             <li>You don't need hospitality experience — we care more about character and drive</li>
             <li>Team members get discounted stays at Bonsai properties</li>
-            <li>Questions? Reach us at <a href="mailto:info@bonsaistays.com" style="color:var(--green-sage);font-weight:500;">info@bonsaistays.com</a></li>
+            <li>Questions? Reach us at <a href="mailto:info@bonsaistays.com">info@bonsaistays.com</a></li>
             </ul>
           </div>
 
@@ -600,8 +685,8 @@
           <div class="footer-social"><a href="#">in</a><a href="#">f</a><a href="#">P</a></div>
         </div>
         <div class="footer-col"><h5>Explore</h5><ul><li><a href="guests/properties.html">All Properties</a></li><li><a href="guests/experiences.html">Experiences</a></li><li><a href="guests/about.html">About Us</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="guests/about.html">About</a></li><li><a href="partners/index.html">For Partners</a></li><li><a href="careers.html" style="color:var(--green-sage);font-weight:500;">Careers</a></li><li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="guests/about.html">About</a></li><li><a href="partners/index.html">For Partners</a></li><li><a href="careers.html">Careers</a></li><li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
             <li><a href="contact.html">Contact</a></li></ul></div>
         <div class="footer-col"><h5>Legal</h5><ul><li><a href="guests/referral.html">Referral Program</a></li>
             <li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li></ul></div>
@@ -649,7 +734,7 @@
 
       if (error) {
         showErr('Something went wrong. Please try again or email us directly at info@bonsaistays.com');
-        btn.disabled = false; btn.textContent = 'Submit Application →';
+        btn.disabled = false; btn.textContent = 'Submit Application ';
         return;
       }
 
@@ -665,6 +750,15 @@
       el.textContent = msg; el.style.display = 'block';
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+
+    (function preselectRole() {
+      const role = new URLSearchParams(window.location.search).get('role');
+      const select = document.getElementById('ca-role');
+      if (!role || !select) return;
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === role) select.value = role;
+      }
+    })();
   </script>
 
   <!--Start of Tawk.to Script-->

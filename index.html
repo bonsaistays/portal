@@ -25,6 +25,7 @@
   <style>
     /* ── Split Landing ── */
     body { overflow: hidden; height: 100vh; }
+    .split-logo { display: block; }
 
     .split-wrap {
       display: flex;
@@ -187,7 +188,7 @@
     }
     .panel-partner .panel-btn {
       background: var(--gold);
-      color: #1F3314;
+      color: var(--charcoal);
     }
     .panel-partner .panel-btn:hover {
       background: #b8903e;
@@ -242,7 +243,7 @@
     /* Mobile stacked */
     @media (max-width: 768px) {
       body { overflow: auto; height: auto; }
-      .split-wrap { flex-direction: column; height: auto; min-height: 100vh; gap: 7px; background: #1F3314; }
+      .split-wrap { flex-direction: column; height: auto; min-height: 100vh; gap: 7px; background: var(--green-deep); padding-top: 72px; }
       .split-panel { min-height: 50vh; flex: none !important; }
       .split-panel:hover { flex: none !important; }
       .split-panel img, .split-panel:hover img { filter: blur(3px); transform: scale(1.08); }
@@ -280,8 +281,10 @@
     <!-- GUEST PANEL -->
     <div class="split-panel panel-guest" onclick="window.location='guests/index.html'">
       <img
-        src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1400&q=80&auto=format&fit=crop"
-        alt="Luxury cottage interior"
+        src="assets/photos/goldenwood-path.jpg"
+        srcset="assets/photos/goldenwood-path-900.jpg 900w, assets/photos/goldenwood-path.jpg 1350w"
+        sizes="(max-width: 768px) 100vw, 50vw"
+        alt="Path to the lake at The Goldenwood Lake House"
         loading="eager"
       />
       <div class="split-overlay">
@@ -310,8 +313,10 @@
     <!-- PARTNER PANEL -->
     <div class="split-panel panel-partner" onclick="window.location='partners/index.html'">
       <img
-        src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1400&q=80&auto=format&fit=crop"
-        alt="Beautiful property exterior"
+        src="assets/photos/goldenwood-exterior.jpg"
+        srcset="assets/photos/goldenwood-exterior-900.jpg 900w, assets/photos/goldenwood-exterior.jpg 1350w"
+        sizes="(max-width: 768px) 100vw, 50vw"
+        alt="The Goldenwood Lake House exterior"
         loading="eager"
       />
       <div class="split-overlay">
@@ -359,5 +364,6 @@
   </script>
   <!--End of Tawk.to Script-->
 
+  <script src="assets/nav.js"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background-image: url('https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=1800&q=60&auto=format&fit=crop');
+      background-image: url('/assets/photos/goldenwood-dock.jpg');
       background-size: cover;
       background-position: center;
       opacity: 0.2;
@@ -252,7 +252,7 @@
         <span class="nav-badge guest">Guests</span>
       </a>
       <ul class="nav-links">
-        <li><a href="properties.html" style="color:var(--green-deep);font-weight:600;">Properties</a></li>
+        <li><a href="properties.html">Properties</a></li>
             <li><a href="experiences.html">Experiences</a></li>
             <li><a href="shop.html">Shop</a></li>
             <li><a href="loyalty.html">Bon Voyage</a></li>
@@ -287,7 +287,7 @@
         <span style="font-size:0.8rem;font-weight:600;color:var(--gray-mid);white-space:nowrap;">Check availability:</span>
         <input type="date" id="dateCheckin" class="filter-select" style="font-size:0.85rem;cursor:pointer;"
           placeholder="Check-in" onchange="document.getElementById('dateCheckout').min=this.value;" />
-        <span style="color:var(--gray-light);font-size:0.85rem;">→</span>
+        <span style="color:var(--gray-light);font-size:0.85rem;" aria-hidden="true">→</span>
         <input type="date" id="dateCheckout" class="filter-select" style="font-size:0.85rem;cursor:pointer;"
           placeholder="Check-out" />
         <button onclick="checkAvailability()"
@@ -308,10 +308,10 @@
           <option value="">All Regions</option>
           <option>Cottage Country</option>
           <option>Prince Edward County</option>
-          <option>Blue Mountain</option>
+          <option value="Blue Mountain">Blue Mountain — Coming soon</option>
           <option>Niagara Region</option>
-          <option>Wasaga Beach</option>
-          <option>Toronto</option>
+          <option value="Wasaga Beach">Wasaga Beach — Coming soon</option>
+          <option value="Toronto">Toronto — Coming soon</option>
         </select>
         <select class="filter-select" id="guestsFilter" onchange="filterProperties()">
           <option value="">Any Size</option>
@@ -338,8 +338,8 @@
           <h5>Region</h5>
           <div class="sidebar-options">
             <div class="sidebar-option"><label><input type="checkbox" checked onchange="filterProperties()" data-region="Muskoka / Cottage Country" /> Muskoka / Cottage Country</label></div>
-            <div class="sidebar-option"><label><input type="checkbox" checked onchange="filterProperties()" data-region="Collingwood / Wasaga Beach" /> Collingwood / Wasaga Beach</label></div>
-            <div class="sidebar-option"><label><input type="checkbox" checked onchange="filterProperties()" data-region="Toronto" /> Toronto</label></div>
+            <div class="sidebar-option region-soon"><label><input type="checkbox" checked onchange="filterProperties()" data-region="Collingwood / Wasaga Beach" /> Collingwood / Wasaga Beach <span class="region-soon-tag">Coming soon</span></label></div>
+            <div class="sidebar-option region-soon"><label><input type="checkbox" checked onchange="filterProperties()" data-region="Toronto" /> Toronto <span class="region-soon-tag">Coming soon</span></label></div>
           </div>
         </div>
         <div class="sidebar-section">
@@ -384,11 +384,11 @@
         </div>
 
         <div class="pagination">
-          <div class="page-btn arrow">←</div>
+          <div class="page-btn arrow"></div>
           <div class="page-btn active">1</div>
           <div class="page-btn">2</div>
           <div class="page-btn">3</div>
-          <div class="page-btn arrow">→</div>
+          <div class="page-btn arrow"></div>
         </div>
       </div>
     </div>
@@ -402,10 +402,10 @@
           <p class="footer-desc">Curated properties and premium guest experiences across Ontario.</p>
           <div class="footer-social"><a href="https://www.instagram.com/bonsaistays/" aria-label="Instagram" target="_blank" rel="noopener">in</a><a href="https://www.facebook.com/p/Bonsai-Stays-61561263113326/" aria-label="Facebook" target="_blank" rel="noopener">f</a><a href="#" aria-label="Pinterest" style="display:none">P</a></div>
         </div>
-        <div class="footer-col"><h5>Explore</h5><ul><li><a href="properties.html">All Properties</a></li><li><a href="markets/muskoka.html">Muskoka / Cottage Country</a></li><li><a href="markets/collingwood.html">Collingwood / Wasaga Beach</a></li><li><a href="markets/toronto.html">Toronto</a></li></ul></div>
+        <div class="footer-col"><h5>Explore</h5><ul><li><a href="properties.html">All Properties</a></li><li><a href="markets/muskoka.html">Muskoka / Cottage Country</a></li><li><a href="markets/collingwood.html">Collingwood / Wasaga Beach</a> <span class="region-soon-tag">Coming soon</span></li><li><a href="markets/toronto.html">Toronto</a> <span class="region-soon-tag">Coming soon</span></li></ul></div>
         <div class="footer-col"><h5>Experiences</h5><ul><li><a href="experiences.html">All Experiences</a></li><li><a href="experiences.html">Massage Therapy</a></li><li><a href="experiences.html">Private Yoga</a></li><li><a href="experiences.html">Private Chef</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="../partners/index.html">For Partners</a></li><li><a href="../careers.html">Careers</a></li><li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="../partners/index.html">For Partners</a></li><li><a href="../careers.html">Careers</a></li><li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
             <li><a href="../contact.html">Contact</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
       </div>
       <div class="footer-bottom"><span class="footer-copy">© 2026 Bonsai Stays Inc. All rights reserved. · <a href="tel:+18669266724" style="color:inherit;text-decoration:none;white-space:nowrap;">1-866-926-6724</a> · <a href="tel:+12493710564" style="color:inherit;text-decoration:none;white-space:nowrap;">(249) 371-0564</a></span><div class="footer-bottom-links"><a href="#">Privacy</a><a href="#">Terms</a></div></div>
@@ -420,7 +420,7 @@
     );
 
     let allProperties = [];
-    // Map of property id → Set of blocked "YYYY-MM-DD" strings (populated on date search)
+    // Map of property id  Set of blocked "YYYY-MM-DD" strings (populated on date search)
     let availabilityCache = {};
 
     const STAR = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
@@ -441,7 +441,7 @@
           ...p,
           location: p.city || '',
           image: p.thumbnail_url || '',
-          rating: p.rating || 4.9,
+          rating: p.rating || null,
           review_count: p.review_count || 0,
         }));
       } catch(e) {
@@ -466,14 +466,6 @@
       availabilityCache = {};
       const propsWithIcal = allProperties.filter(p => p.ical_urls?.length);
 
-      try {
-        const portalRes = await fetch('/.netlify/functions/public-blocked-dates?all=1');
-        const portalJson = await portalRes.json();
-        for (const [propertyId, dates] of Object.entries(portalJson.by_property || {})) {
-          availabilityCache[propertyId] = new Set(dates || []);
-        }
-      } catch (e) {}
-
       await Promise.allSettled(propsWithIcal.map(async (p) => {
         const urls = p.ical_urls.map(u => u.url).filter(u => u.startsWith('http'));
         if (!urls.length) return;
@@ -489,9 +481,7 @@
               cur.setDate(cur.getDate() + 1);
             }
           }
-          const merged = availabilityCache[p.id] || new Set();
-          blocked.forEach((d) => merged.add(d));
-          availabilityCache[p.id] = merged;
+          availabilityCache[p.id] = blocked;
         } catch(e) {}
       }));
 
@@ -529,7 +519,7 @@
       return `<a href="property.html?id=${p.id}" class="card property-card" style="text-decoration:none;color:inherit;${unavailable ? 'opacity:0.6;' : ''}" id="${sid}-card">
         <div class="property-img" style="position:relative;" data-photos='${JSON.stringify(photos).replace(/'/g,"&#39;")}' data-idx="0" id="${sid}">
           <img src="${photos[0]}" alt="${p.name}" loading="lazy" id="${sid}-img" />
-          <div class="property-fav">♡</div>
+          <div class="property-fav"></div>
           ${badge}${unavailBadge}${arrows}
         </div>
         <div class="property-body">
@@ -541,7 +531,7 @@
           <div class="property-meta"><span>${p.bedrooms} bed${p.bedrooms!==1?'s':''}</span><span>${p.bathrooms} bath${p.bathrooms!==1?'s':''}</span><span>${p.guests} guests</span></div>
           <div class="property-footer">
             <div class="property-price">$${p.price} <span>/ night</span></div>
-            <div class="property-rating">${STAR}${p.rating} <span style="color:var(--gray-light);font-weight:400;">(${p.review_count})</span></div>
+            ${p.rating ? `<div class="property-rating">${STAR}${p.rating} <span style="color:var(--gray-light);font-weight:400;">(${p.review_count})</span></div>` : ''}
           </div>
         </div>
       </a>`;
@@ -575,8 +565,8 @@
       });
 
       if (sort === 'rating') {
-        available.sort((a,b) => b.rating - a.rating);
-        unavailable.sort((a,b) => b.rating - a.rating);
+        available.sort((a,b) => (b.rating || 0) - (a.rating || 0));
+        unavailable.sort((a,b) => (b.rating || 0) - (a.rating || 0));
       } else if (sort === 'price-asc') {
         available.sort((a,b) => a.price - b.price);
         unavailable.sort((a,b) => a.price - b.price);
@@ -597,8 +587,8 @@
         grid.querySelectorAll('.property-fav').forEach(btn => {
           btn.addEventListener('click', e => {
             e.preventDefault(); e.stopPropagation();
-            btn.textContent = btn.textContent === '♡' ? '♥' : '♡';
-            btn.style.color = btn.textContent === '♥' ? '#e53e3e' : '';
+            btn.textContent = btn.textContent === '' ? '' : '';
+            btn.style.color = btn.textContent === '' ? '#e53e3e' : '';
           });
         });
       }

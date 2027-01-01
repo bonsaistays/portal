@@ -104,7 +104,8 @@
     }
     .apply-form-card h3 { font-size: 1.5rem; color: var(--charcoal); margin-bottom: 6px; }
     .apply-form-card > p { font-size: 0.9rem; margin-bottom: 32px; color: var(--gray-mid); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: 100%; }
+    .form-row .form-group { min-width: 0; }
     .form-group { margin-bottom: 20px; }
     .form-group label {
       display: block; font-size: 0.75rem; font-weight: 700;
@@ -162,7 +163,7 @@
       display: flex; align-items: flex-start; gap: 10px;
       font-size: 0.88rem; color: var(--gray-mid); line-height: 1.5;
     }
-    .sidebar-list li::before { content: '✓'; color: var(--green-sage); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .sidebar-list li::before { content: '–'; color: var(--green-sage); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
     .sidebar-step {
       display: flex; gap: 14px; align-items: flex-start;
       padding-bottom: 18px; border-bottom: 1px solid var(--gray-pale); margin-bottom: 18px;
@@ -241,7 +242,7 @@
       </div>
       <div class="partner-types">
         <div class="partner-type-card">
-          <div class="partner-type-icon">✨</div>
+          <div class="partner-type-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
           <h3>Experience Providers</h3>
           <p>You offer in-person services that guests can book before or during their stay — delivered right to the property.</p>
           <div class="partner-type-tags">
@@ -255,7 +256,7 @@
           </div>
         </div>
         <div class="partner-type-card">
-          <div class="partner-type-icon">🏡</div>
+          <div class="partner-type-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
           <h3>Local Businesses</h3>
           <p>You run a shop, restaurant, attraction, or service that guests in your region should discover during their stay.</p>
           <div class="partner-type-tags">
@@ -268,7 +269,7 @@
           </div>
         </div>
         <div class="partner-type-card">
-          <div class="partner-type-icon">🛒</div>
+          <div class="partner-type-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h2a3 3 0 0 1 0 6h-2"/><path d="M8 3v2"/><path d="M12 3v2"/></svg></div>
           <h3>Product & Pantry</h3>
           <p>You make or supply local products — food, beverages, artisan goods — that could be stocked or sold through the Bonsai guest shop.</p>
           <div class="partner-type-tags">
@@ -382,8 +383,8 @@
                 <select class="form-select" id="biz-region">
                   <option value="">Select…</option>
                   <option value="Muskoka">Muskoka / Cottage Country</option>
-                  <option value="Collingwood">Collingwood / Blue Mountain</option>
-                  <option value="Toronto">Toronto</option>
+                  <option value="Collingwood">Collingwood / Blue Mountain — Coming soon</option>
+                  <option value="Toronto">Toronto — Coming soon</option>
                   <option value="Multiple">Multiple regions</option>
                 </select>
               </div>
@@ -396,11 +397,11 @@
               <label>Tell us what you offer *</label>
               <textarea class="form-textarea" id="biz-description" placeholder="Describe your business, what you offer, pricing if relevant, and what makes you a great fit for Bonsai guests…"></textarea>
             </div>
-            <button class="form-submit-btn" id="biz-submit" onclick="submitBizApplication()">Submit Application →</button>
+            <button class="form-submit-btn" id="biz-submit" onclick="submitBizApplication()">Submit Application </button>
             <p class="form-note">We review every application personally and respond within 2 business days.</p>
           </div>
           <div id="biz-success" class="form-success hidden">
-            <div class="form-success-icon">🌿</div>
+            <div class="form-success-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
             <h3>Application received!</h3>
             <p>Thanks for reaching out. We'll review your application and get back to you within 2 business days at <strong id="biz-success-email"></strong>.</p>
           </div>
@@ -439,7 +440,7 @@
             <li>You set your own pricing and availability</li>
             <li>Experience providers get bookings handled through our team</li>
             <li>We work with businesses across Muskoka, Collingwood, and Toronto</li>
-            <li>Questions? Email <a href="mailto:info@bonsaistays.com" style="color:var(--green-sage);font-weight:500;">info@bonsaistays.com</a></li>
+            <li>Questions? Email <a href="mailto:info@bonsaistays.com">info@bonsaistays.com</a></li>
             </ul>
           </div>
         </div>
@@ -457,10 +458,10 @@
           <div class="footer-social"><a href="#">in</a><a href="#">f</a><a href="#">Li</a></div>
         </div>
         <div class="footer-col"><h5>Partners</h5><ul><li><a href="index.html">Overview</a></li><li><a href="services.html">Services</a></li><li><a href="for-businesses.html">For Businesses</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="shop.html">Shop</a></li><li><a href="../guests/index.html">For Guests</a></li><li><a href="../careers.html">Careers</a></li><li><a href="tel:+18669266724">📞 1-866-926-6724</a></li>
-            <li><a href="tel:+12493710564">📞 (249) 371-0564</a></li>
-            <li><a href="../contact.html">Contact</a></li></ul></div>
-        <div class="footer-col"><h5>Regions</h5><ul><li><a href="#">Muskoka / Cottage Country</a></li><li><a href="#">Collingwood / Wasaga Beach</a></li><li><a href="#">Toronto</a></li></ul></div>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About Us</a></li><li><a href="shop.html">Shop</a></li><li><a href="../guests/index.html">For Guests</a></li><li><a href="../careers.html?side=partner">Careers</a></li><li><a href="tel:+18669266724"> 1-866-926-6724</a></li>
+            <li><a href="tel:+12493710564"> (249) 371-0564</a></li>
+            <li><a href="../contact.html?side=partner">Contact</a></li></ul></div>
+        <div class="footer-col"><h5>Regions</h5><ul><li><a href="#">Muskoka / Cottage Country</a></li><li><a href="#">Collingwood / Wasaga Beach</a> <span class="region-soon-tag">Coming soon</span></li><li><a href="#">Toronto</a> <span class="region-soon-tag">Coming soon</span></li></ul></div>
       </div>
       <div class="footer-bottom">
         <span class="footer-copy">© 2026 Bonsai Stays Inc. All rights reserved. · <a href="tel:+18669266724" style="color:inherit;text-decoration:none;white-space:nowrap;">1-866-926-6724</a> · <a href="tel:+12493710564" style="color:inherit;text-decoration:none;white-space:nowrap;">(249) 371-0564</a></span>
@@ -512,7 +513,7 @@
 
       if (error) {
         showErr('Something went wrong. Please try again or email us at info@bonsaistays.com');
-        btn.disabled = false; btn.textContent = 'Submit Application →';
+        btn.disabled = false; btn.textContent = 'Submit Application ';
         return;
       }
 
