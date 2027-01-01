@@ -130,6 +130,10 @@
       owner_photo_path: ownerPhoto && ownerPhoto.path,
       bonsai_truths: val('bonsai-truths'),
       notes: val('prop-notes'),
+      listing_agreement_accepted: !!($('listing-agreement') && $('listing-agreement').checked),
+      listing_agreement_accepted_at: ($('listing-agreement') && $('listing-agreement').checked)
+        ? (($('listing-agreement').dataset.acceptedAt) || new Date().toISOString())
+        : '',
       photos: photos.map((p, i) => ({ path: p.path, caption: p.caption || '', cover: !!p.cover, sort: i, mime: p.mime || '' })),
       website: val('website'),
     };
@@ -223,6 +227,10 @@
     setVal('story-favourite', a.owner_favourite);
     setVal('bonsai-truths', a.bonsai_truths);
     setVal('prop-notes', a.notes);
+    if ($('listing-agreement')) {
+      $('listing-agreement').checked = a.listing_agreement_accepted === true;
+      if (a.listing_agreement_accepted_at) $('listing-agreement').dataset.acceptedAt = a.listing_agreement_accepted_at;
+    }
     photos = (a.photos || []).map((p) => ({ ...p, preview: p.preview || '' }));
     if (a.owner_photo_path) ownerPhoto = { path: a.owner_photo_path };
     renderPhotos();
@@ -495,6 +503,13 @@
     });
     $('application-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!$('listing-agreement') || !$('listing-agreement').checked) {
+        step = STEPS.length - 1;
+        render();
+        showError('Please agree to the Property Listing Agreement.');
+        return;
+      }
+      if (!$('listing-agreement').dataset.acceptedAt) $('listing-agreement').dataset.acceptedAt = new Date().toISOString();
       if (!validateStep(0) || !validateStep(1) || !validateStep(2) || !validateStep(7)) {
         if (!val('owner-email')) step = 0;
         else if (!val('prop-name')) step = 1;

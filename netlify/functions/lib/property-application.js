@@ -251,6 +251,8 @@ function normalizeApplication(raw) {
     owner_photo_path: asString(src.owner_photo_path, 300),
     bonsai_truths: asString(src.bonsai_truths, 2000),
     notes: asString(src.notes, 2000),
+    listing_agreement_accepted: src.listing_agreement_accepted === true,
+    listing_agreement_accepted_at: asString(src.listing_agreement_accepted_at, 40),
     photos,
     extra: typeof src.extra === 'object' && src.extra ? stripSecrets(src.extra) : {},
   };
@@ -270,6 +272,7 @@ function validateApplication(raw, { partial = false } = {}) {
     if (app.bathrooms == null) errors.push('Bathroom count is required');
     if (app.max_guests == null) errors.push('Max guests is required');
     if (!app.photos.length && !app.cover_photo_url) errors.push('Add at least one photo or a cover photo URL');
+    if (!app.listing_agreement_accepted || !app.listing_agreement_accepted_at) errors.push('Property Listing Agreement acceptance is required');
   } else if (app.owner_email && !asEmail(app.owner_email)) {
     errors.push('A valid email is required');
   }
