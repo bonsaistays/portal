@@ -53,7 +53,7 @@
     + '#bcw-human{background:transparent;color:#5A4333;width:100%;margin-top:6px;font-weight:600}'
     + '#bcw-err{color:#9a3412;font-size:.75rem;min-height:1em}'
     + '#bcw-brand{display:block;margin-top:8px;font-size:.7rem;color:#6F675C;text-align:center}'
-    + '@media (max-width:640px){#bcw-panel.open{inset:0;width:100%;height:100%;border-radius:0;bottom:0;right:0}#bcw-greet{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px) + var(--bcw-lift,0px))}}';
+    + '@media (max-width:640px){#bcw-panel.open{inset:0;width:100%;height:100%;border-radius:0;bottom:0;right:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--bcw-lift,0px))}#bcw-greet{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px) + var(--bcw-lift,0px))}}';
   document.head.appendChild(css);
 
   var btn = document.createElement('button');
@@ -240,16 +240,15 @@
         lift = Math.max(lift, Math.ceil(window.innerHeight - rect.top + 8));
       }
     });
-    if (window.innerWidth <= 960 && /\/guests\/(property|book)/.test(location.pathname)) {
-      Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
-        if (el.id && String(el.id).indexOf('bcw-') === 0) return;
-        var style = getComputedStyle(el);
-        if (style.position !== 'fixed' && style.position !== 'sticky') return;
-        var rect = visibleBox(el);
-        if (!rect || rect.top < window.innerHeight * 0.55) return;
-        if (rect.bottom >= window.innerHeight - 4) lift = Math.max(lift, Math.ceil(rect.height + 8));
-      });
-    }
+    Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
+      if (el.id && String(el.id).indexOf('bcw-') === 0) return;
+      if (el.closest && el.closest('#bcw-panel,#bcw-btn,#bcw-greet')) return;
+      var style = getComputedStyle(el);
+      if (style.position !== 'fixed' && style.position !== 'sticky') return;
+      var rect = visibleBox(el);
+      if (!rect || rect.top < window.innerHeight * 0.55) return;
+      if (rect.bottom >= window.innerHeight - 4) lift = Math.max(lift, Math.ceil(window.innerHeight - rect.top + 8));
+    });
     document.documentElement.style.setProperty('--bcw-lift', lift + 'px');
   }
 
