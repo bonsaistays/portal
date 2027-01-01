@@ -188,12 +188,17 @@ ${itemsTable(order, items)}
 <p style="margin:0;font-size:14px;line-height:1.6;">${addressHtml(order)}</p>
 ${isUS(order) ? `<p style="margin:18px 0 0;padding:12px 14px;background:#FEF3E2;border:1px solid #E8CC8A;border-radius:8px;font-size:13px;line-height:1.55;color:#8A5C0E;">${esc(US_NOTICE)}</p>` : ''}
 ${button(link, 'Track your order')}
-<p style="margin:0;font-size:12px;color:#6B6B66;">Bookmark that link — it always shows the latest status of your order.</p>`);
+<p style="margin:0;font-size:12px;color:#6B6B66;">Bookmark that link — it always shows the latest status of your order.</p>
+<p style="margin:18px 0 0;font-size:12px;line-height:1.55;color:#6B6B66;">Returns: eligible unused items in original condition may be returned within 30 days of delivery. The customer pays for return shipping. Opened toiletries and personal care products cannot be returned for hygiene reasons.</p>
+<p style="margin:8px 0 0;font-size:12px;line-height:1.55;color:#6B6B66;">Damaged, defective or incorrect items: contact us within 2 days of delivery with your order number and photos, and we will arrange a replacement or refund as appropriate, at no return shipping cost to you. <a href="${SITE}/terms.html" style="color:#2C4A1E;">Terms of Service</a></p>`);
   const text = [`Thank you${name ? ', ' + name : ''}!`, '',
     `We've received your payment for order #${order.order_number}.`, '',
     ...items.map((i) => `${i.quantity} x ${i.name} — ${money(i.line_cents, order.currency)}`),
     `Total: ${money(order.total_cents, order.currency)}`, '',
-    'Shipping to:', ...addressLines(order), '', ...(isUS(order) ? [US_NOTICE, ''] : []), `Track your order: ${link}`].join('\n');
+    'Shipping to:', ...addressLines(order), '', ...(isUS(order) ? [US_NOTICE, ''] : []), `Track your order: ${link}`, '',
+    'Returns: eligible unused items in original condition may be returned within 30 days of delivery. The customer pays for return shipping. Opened toiletries and personal care products cannot be returned for hygiene reasons.',
+    'Damaged, defective or incorrect items: contact us within 2 days of delivery with your order number and photos, and we will arrange a replacement or refund as appropriate, at no return shipping cost to you.',
+    `Terms: ${SITE}/terms.html`].join('\n');
   return { subject: `Order #${order.order_number} confirmed — Bonsai Stays`, html, text };
 }
 
@@ -209,11 +214,12 @@ ${itemsTable(order, items)}
 <h3 style="margin:28px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B66;">Ship to</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;">${addressHtml(order)}</p>
 ${button(portal, 'Open in orders portal')}
-${stripe ? `<p style="margin:0;font-size:12px;"><a href="${esc(stripe)}" style="color:#6B6B66;">View payment in Stripe</a></p>` : ''}`);
+${stripe ? `<p style="margin:0;font-size:12px;"><a href="${esc(stripe)}" style="color:#6B6B66;">View payment in Stripe</a></p>` : ''}
+<p style="margin:18px 0 0;font-size:12px;line-height:1.55;color:#6B6B66;">Returns policy: <a href="${SITE}/terms.html" style="color:#2C4A1E;">${SITE}/terms.html</a></p>`);
   const text = [`New order #${order.order_number} — ${money(order.total_cents, order.currency)}`,
     `${order.customer_name || ''} <${order.customer_email || ''}> ${order.customer_phone || ''}`, '',
     ...items.map((i) => `${i.quantity} x ${i.name} — ${money(i.line_cents, order.currency)}`), '',
-    'Ship to:', ...addressLines(order), '', `Portal: ${portal}`].join('\n');
+    'Ship to:', ...addressLines(order), '', `Portal: ${portal}`, `Returns policy: ${SITE}/terms.html`].join('\n');
   return { subject: `New order #${order.order_number} — ${money(order.total_cents, order.currency)}`, html, text };
 }
 
@@ -230,11 +236,16 @@ ${order.tracking_number ? `<strong>Tracking number:</strong> ${esc(order.trackin
 ${track ? button(track, 'Track your package') : ''}
 <p style="margin:0 0 6px;font-size:14px;"><a href="${esc(link)}" style="color:#2C4A1E;">View your order</a></p>
 <h3 style="margin:24px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B66;">Shipping to</h3>
-<p style="margin:0;font-size:14px;line-height:1.6;">${addressHtml(order)}</p>`);
+<p style="margin:0;font-size:14px;line-height:1.6;">${addressHtml(order)}</p>
+<p style="margin:18px 0 0;font-size:12px;line-height:1.55;color:#6B6B66;">Returns: eligible unused items in original condition may be returned within 30 days of delivery. The customer pays for return shipping. Opened toiletries and personal care products cannot be returned for hygiene reasons.</p>
+<p style="margin:8px 0 0;font-size:12px;line-height:1.55;color:#6B6B66;">Damaged, defective or incorrect items: contact us within 2 days of delivery with your order number and photos, and we will arrange a replacement or refund as appropriate, at no return shipping cost to you. <a href="${SITE}/terms.html" style="color:#2C4A1E;">Terms of Service</a></p>`);
   const text = [`Your order #${order.order_number} has shipped.`,
     order.carrier ? `Carrier: ${order.carrier}` : '',
     order.tracking_number ? `Tracking number: ${order.tracking_number}` : '',
-    track ? `Track your package: ${track}` : '', `View your order: ${link}`].filter(Boolean).join('\n');
+    track ? `Track your package: ${track}` : '', `View your order: ${link}`, '',
+    'Returns: eligible unused items in original condition may be returned within 30 days of delivery. The customer pays for return shipping. Opened toiletries and personal care products cannot be returned for hygiene reasons.',
+    'Damaged, defective or incorrect items: contact us within 2 days of delivery with your order number and photos, and we will arrange a replacement or refund as appropriate, at no return shipping cost to you.',
+    `Terms: ${SITE}/terms.html`].filter(Boolean).join('\n');
   return { subject: `Your Bonsai Stays order #${order.order_number} has shipped`, html, text };
 }
 
