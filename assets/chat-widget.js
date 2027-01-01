@@ -19,8 +19,8 @@
 
   var css = document.createElement('style');
   css.textContent = '#bcw-btn,#bcw-panel{font-family:Inter,system-ui,sans-serif;z-index:2147483000}'
-    + '#bcw-btn{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border:0;border-radius:50%;background:#3F2E22;color:#F6F0E6;box-shadow:0 8px 24px rgba(63,46,34,.28);cursor:pointer;font-size:22px}'
-    + '#bcw-panel{position:fixed;right:18px;bottom:86px;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 120px));background:#FBF7F1;border:1px solid #E6DDD0;border-radius:18px;box-shadow:0 16px 40px rgba(63,46,34,.2);display:none;flex-direction:column;overflow:hidden}'
+    + '#bcw-btn{position:fixed;left:18px;bottom:18px;width:58px;height:58px;border:0;border-radius:50%;background:#3F2E22;color:#F6F0E6;box-shadow:0 8px 24px rgba(63,46,34,.28);cursor:pointer;font-size:22px}'
+    + '#bcw-panel{position:fixed;left:18px;bottom:86px;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 120px));background:#FBF7F1;border:1px solid #E6DDD0;border-radius:18px;box-shadow:0 16px 40px rgba(63,46,34,.2);display:none;flex-direction:column;overflow:hidden}'
     + '#bcw-panel.open{display:flex}'
     + '#bcw-hd{background:#3F2E22;color:#F6F0E6;padding:14px 16px}'
     + '#bcw-hd strong{display:block;font-family:"Playfair Display",serif;font-size:1.05rem;font-weight:600}'
