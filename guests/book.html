@@ -760,10 +760,15 @@ async function fetchPriceBreakdown(propId, cin, cout) {
     document.getElementById('sum-total-row').style.display = 'flex';
     const res  = await fetch(`/.netlify/functions/price-check?property_id=${propId}&check_in=${cin}&check_out=${cout}`);
     const data = await res.json();
-    if (!res.ok || !data.available) {
+    if (!res.ok || data.available == null) {
+      _priceBreakdown = null;
+      renderPointsAndTotal();
+      return;
+    }
+    if (data.available === false) {
       _priceBreakdown = null;
       document.getElementById('sum-total-row').style.display = 'none';
-      if (data.available === false) showSidebarError('Selected dates include unavailable nights. Please choose different dates.');
+      showSidebarError(data.message || 'Selected dates include unavailable nights. Please choose different dates.');
       return;
     }
     _priceBreakdown = data;

@@ -11,6 +11,12 @@ const { requireAdminOrService } = require('./lib/admin-auth');
 const { guestyOpenApiRequest } = require('./lib/guesty-openapi');
 const { runGuestyReservationSync } = require('./lib/guesty-sync-run');
 
+function listingMinNights(data) {
+  const raw = data?.terms?.minNights ?? data?.minNights ?? data?.prices?.minNights ?? null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 async function syncListing(listingId) {
   const { data } = await guestyOpenApiRequest(`/listings/${listingId}`);
   return {
@@ -23,6 +29,7 @@ async function syncListing(listingId) {
     currency: data.prices?.currency || 'CAD',
     address: data.address?.full || '',
     thumbnail: data.pictures?.[0]?.original || '',
+    minNights: listingMinNights(data),
   };
 }
 
@@ -32,7 +39,10 @@ async function syncAvailability(listingId) {
   toDate.setFullYear(toDate.getFullYear() + 1);
   const to = toDate.toISOString().split('T')[0];
 
-  const { data } = await guestyOpenApiRequest(`/listings/${listingId}/calendar?from=${from}&to=${to}`);
+  const [{ data }, listing] = await Promise.all([
+    guestyOpenApiRequest(`/listings/${listingId}/calendar?from=${from}&to=${to}`),
+    syncListing(listingId).catch(() => null),
+  ]);
   const days = Array.isArray(data) ? data : (data.results || data.days || data.data || []);
   const blockedDates = days
     .filter((d) => d.status && d.status !== 'available')
@@ -43,7 +53,12 @@ async function syncAvailability(listingId) {
     if (d.date && d.price != null) prices[d.date] = d.price;
   });
 
-  return { from, to, blockedDates, prices };
+  const dayMin = days
+    .map((d) => Number(d.minNights ?? d.min_nights))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const minNights = listing?.minNights || (dayMin.length ? Math.max(...dayMin) : null);
+
+  return { from, to, blockedDates, prices, minNights };
 }
 
 async function syncPricing(listingId) {
