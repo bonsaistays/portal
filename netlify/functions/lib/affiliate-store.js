@@ -77,18 +77,24 @@ async function refreshEligibility(sb) {
       const booking = await sb.from('bookings').select('status, check_out').eq('id', row.booking_id).maybeSingle();
       const b = booking.data;
       if (!b) continue;
-      if (['cancelled', 'canceled'].includes(String(b.status || '').toLowerCase())) {
+      const bookingStatus = String(b.status || '').toLowerCase();
+      if (bookingStatus === 'cancelled' || bookingStatus === 'canceled') {
         await sb.from('affiliate_redemptions').update({ status: 'void' }).eq('id', row.id);
-      } else if (b.check_out && b.check_out <= now && b.status !== 'pending_payment') {
+      } else if (
+        bookingStatus === 'completed'
+        || (b.check_out && b.check_out <= now && bookingStatus !== 'pending_payment' && bookingStatus !== 'inquiry')
+      ) {
         await sb.from('affiliate_redemptions').update({ eligible_at: now }).eq('id', row.id);
       }
     }
     if (row.kind === 'order' && row.order_id) {
-      const order = await sb.from('orders').select('status').eq('id', row.order_id).maybeSingle();
+      // Shop checkouts are stored in public.orders by stripe-webhook.js.
+      // public.purchases is booking add-ons and has no shipped or refunded status.
+      const order = await sb.from('orders').select('status, shipped_at').eq('id', row.order_id).maybeSingle();
       const status = order.data && order.data.status;
       if (status === 'cancelled' || status === 'refunded') {
         await sb.from('affiliate_redemptions').update({ status: 'void' }).eq('id', row.id);
-      } else if (status === 'shipped' || status === 'delivered') {
+      } else if (status === 'shipped' || status === 'delivered' || (order.data && order.data.shipped_at)) {
         await sb.from('affiliate_redemptions').update({ eligible_at: now }).eq('id', row.id);
       }
     }

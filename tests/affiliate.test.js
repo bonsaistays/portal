@@ -1,5 +1,7 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const affiliate = require('../netlify/functions/lib/affiliate');
 
 describe('affiliate program rules', () => {
@@ -57,5 +59,21 @@ describe('affiliate program rules', () => {
     const now = Date.now();
     assert.equal(affiliate.refIsFresh(now - 29 * 24 * 60 * 60 * 1000, now), true);
     assert.equal(affiliate.refIsFresh(now - 31 * 24 * 60 * 60 * 1000, now), false);
+  });
+
+  it('hooks shop rewards to orders and leaves the superseded migrations empty', () => {
+    const dir = path.join(__dirname, '..', 'supabase', 'migrations');
+    const live = fs.readFileSync(path.join(dir, '20270101060000_affiliate_program_live_schema.sql'), 'utf8');
+    const oldProgram = fs.readFileSync(path.join(dir, '20261231190000_affiliate_program.sql'), 'utf8');
+    const oldTerms = fs.readFileSync(path.join(dir, '20270101050000_affiliate_terms_acceptance.sql'), 'utf8');
+    assert.match(live, /create trigger affiliate_sync_order_reward[\s\S]*on public\.orders/);
+    assert.match(live, /create trigger affiliate_sync_booking_reward[\s\S]*on public\.bookings/);
+    assert.match(live, /terms_accepted_at/);
+    assert.match(live, /terms_version/);
+    assert.doesNotMatch(live, /on public\.purchases/);
+    assert.match(oldProgram, /Superseded by supabase\/migrations\/20270101060000_affiliate_program_live_schema\.sql/);
+    assert.doesNotMatch(oldProgram, /create trigger/i);
+    assert.match(oldTerms, /Superseded by supabase\/migrations\/20270101060000_affiliate_program_live_schema\.sql/);
+    assert.doesNotMatch(oldTerms, /alter table/i);
   });
 });
