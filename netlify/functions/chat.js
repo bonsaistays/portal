@@ -6,6 +6,8 @@
  *   { action: 'poll', token }
  *   { action: 'human', token }
  *
+ * Redeploy so preview functions pick up STAFF_SMS_NUMBERS and STAFF_SMS_NAMES.
+ *
  * Visitors never receive other guests' data, booking codes, or iCal URLs.
  */
 
