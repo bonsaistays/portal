@@ -42,7 +42,7 @@ exports.handler = async (event) => {
     const nights = Math.round((new Date(check_out) - new Date(check_in)) / 86400000);
     if (nights < 1) return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'Check-out must be after check-in' }) };
 
-    const [{ data: prop }, { data: overrides }, { data: fees }, discountRes] = await Promise.all([
+    const [{ data: propRow }, { data: overrides }, { data: fees }, discountRes] = await Promise.all([
       sb.from('properties').select('price, markup_percent, extra_fees, cleaning_fee, discount_type, discount_value').eq('id', property_id).single(),
       sb.from('property_calendar_overrides').select('date, is_blocked, custom_price')
         .eq('property_id', property_id).gte('date', check_in).lt('date', check_out),
@@ -51,7 +51,7 @@ exports.handler = async (event) => {
       sb.from('property_discount_ranges').select('start_date, end_date, discount_type, discount_value, updated_at, created_at')
         .eq('property_id', property_id).lte('start_date', check_out).gte('end_date', check_in),
     ]);
-    let pricedProp = prop;
+    let pricedProp = propRow;
     if (!pricedProp) {
       const fallback = await sb.from('properties').select('price, markup_percent, extra_fees, cleaning_fee').eq('id', property_id).single();
       pricedProp = fallback.data;
