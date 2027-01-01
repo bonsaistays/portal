@@ -7,6 +7,8 @@
  */
 
 const AFFILIATE_PERCENT = 10;
+const TERMS_VERSION = 'affiliate-terms-draft-1';
+const DISCLOSURE_REMINDER = 'Whenever you share your code or link, clearly say you earn a reward, for example with "#ad", "#affiliate" or "I earn a commission if you book".';
 const REF_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 function normalizeCode(value) {
@@ -66,6 +68,8 @@ function refIsFresh(savedAt, now) {
 
 module.exports = {
   AFFILIATE_PERCENT,
+  TERMS_VERSION,
+  DISCLOSURE_REMINDER,
   REF_MAX_AGE_MS,
   normalizeCode,
   isReferralCode,

@@ -35,6 +35,8 @@ create table if not exists public.affiliates (
   status text not null default 'pending'
     check (status in ('pending', 'approved', 'denied')),
   code text,
+  terms_accepted_at timestamptz,
+  terms_version text,
   created_at timestamptz not null default now(),
   reviewed_at timestamptz,
   constraint affiliates_email_key unique (email),

@@ -161,14 +161,19 @@ img { max-width: 100%; display: block; }
 .nav.nav-on-dark:not(.scrolled) .nav-links a[aria-current="page"] {
   color: #fff;
 }
-.nav-inner {
-  display: flex;
+.nav-inner,
+nav.nav .nav-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  column-gap: 20px;
   width: 100%;
   box-sizing: border-box;
 }
+nav.nav .nav-logo { justify-self: start; }
+nav.nav .nav-links { justify-self: center; margin-left: 0; }
+nav.nav .nav-cta { justify-self: end; margin-left: 0; }
+nav.nav .nav-hamburger { justify-self: end; }
 .nav-logo {
   font-family: 'Playfair Display', serif;
   font-size: 1.4rem;
@@ -198,6 +203,8 @@ img { max-width: 100%; display: block; }
   align-items: center;
   gap: 32px;
   list-style: none;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 .nav-links a {
   font-size: 0.9rem;
@@ -355,12 +362,12 @@ img { max-width: 100%; display: block; }
 /* --- Responsive --- */
 @media (max-width: 1380px) {
   .nav-links { gap: 20px; }
-  .nav-links a { font-size: 0.85rem; }
+  .nav-links a, .nav-more-toggle { font-size: 0.85rem; font-weight: 500; }
   .nav-cta .btn { padding: 9px 14px; font-size: 0.8rem; }
 }
 @media (max-width: 1200px) {
   .nav-links { gap: 14px; }
-  .nav-links a { font-size: 0.82rem; }
+  .nav-links a, .nav-more-toggle { font-size: 0.82rem; font-weight: 500; }
   .nav-cta .btn { padding: 8px 11px; font-size: 0.78rem; }
   .nav-cta { gap: 8px; }
 }
@@ -368,7 +375,7 @@ img { max-width: 100%; display: block; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .nav-cta .btn, .nav-login-toggle { padding: 7px 10px; font-size: 0.76rem; }
   .nav-links { gap: 12px; }
-  .nav-links a { font-size: 0.8rem; }
+  .nav-links a, .nav-more-toggle { font-size: 0.8rem; font-weight: 500; }
 }
 @media (max-width: 768px) {
   /* Prevent horizontal scroll globally */
@@ -384,7 +391,11 @@ img { max-width: 100%; display: block; }
   .nav-hamburger { display: flex; }
   .nav-logo img { height: 68px !important; width: auto !important; margin: -10px 0; }
   .nav-badge { font-size: 0.6rem; padding: 2px 7px; }
-  .nav-inner { padding: 0 16px; }
+  .nav-inner,
+  nav.nav .nav-inner {
+    grid-template-columns: 1fr auto;
+    padding: 0 16px;
+  }
   .nav-logo { gap: 6px; }
 
   /* Footer */
@@ -540,7 +551,6 @@ img { max-width: 100%; display: block; }
 /* Keep header labels and buttons on one line now that the partner nav has a Log In button */
 .nav-links > li > a, .nav-cta .btn, .nav-login-toggle, .nav-more-toggle { white-space: nowrap; }
 .nav-links, .nav-cta, .nav-logo { flex-shrink: 0; }
-.nav-links { margin-left: auto; }
 
 /* Shop header: compact cart at the far right, secondary tabs in More */
 .nav .cart-btn.cart-btn-icon {
@@ -588,9 +598,10 @@ img { max-width: 100%; display: block; }
   background: none;
   border: 0;
   padding: 0;
-  font: inherit;
-  font-size: 0.9rem;
+  font-family: inherit;
+  font-size: inherit;
   font-weight: 500;
+  line-height: inherit;
   color: inherit;
   cursor: pointer;
 }

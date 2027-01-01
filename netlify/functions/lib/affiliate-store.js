@@ -95,6 +95,23 @@ async function refreshEligibility(sb) {
   }
 }
 
+function approvalEmail(affiliateRow) {
+  const reminder = affiliate.DISCLOSURE_REMINDER;
+  const text = [
+    'Your Bonsai Stays affiliate application is approved.',
+    'Your code is ' + affiliateRow.code + '.',
+    '',
+    reminder,
+    '',
+    'Affiliate Program Terms (DRAFT): https://bonsaistays.com/affiliate-terms.html',
+  ].join('\n');
+  return {
+    subject: 'Your Bonsai Stays affiliate code',
+    text,
+    html: '<p>Your Bonsai Stays affiliate application is approved.</p><p>Your code is <strong>' + orders.esc(affiliateRow.code) + '</strong>.</p><p>' + orders.esc(reminder) + '</p><p><a href="https://bonsaistays.com/affiliate-terms.html">Affiliate Program Terms (DRAFT)</a></p>',
+  };
+}
+
 async function notifyStaff(application) {
   const subject = 'New affiliate application: ' + application.first_name + ' ' + application.last_name;
   const text = [
@@ -125,4 +142,5 @@ module.exports = {
   recordPaidCheckout,
   refreshEligibility,
   notifyStaff,
+  approvalEmail,
 };

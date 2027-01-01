@@ -63,7 +63,7 @@ exports.handler = async (event) => {
   if (!email || email.indexOf('@') < 1) return reply(400, { error: 'A valid email is required.' });
   if (!website) return reply(400, { error: 'Add a website or social handle.' });
   if (!audience) return reply(400, { error: 'Tell us how you will promote Bonsai Stays.' });
-  if (body.agree !== true) return reply(400, { error: 'Please agree to the draft terms.' });
+  if (body.agree !== true) return reply(400, { error: 'Please agree to the Affiliate Program Terms.' });
   if (body.preferred_code && preferred === null) return reply(400, { error: 'Preferred code must be 4 to 16 letters or numbers.' });
 
   let sb;
@@ -79,6 +79,8 @@ exports.handler = async (event) => {
     audience,
     preferred_code: preferred || null,
     status: 'pending',
+    terms_accepted_at: new Date().toISOString(),
+    terms_version: affiliate.TERMS_VERSION,
   };
 
   const inserted = await sb.from('affiliates').insert(row).select('id').maybeSingle();

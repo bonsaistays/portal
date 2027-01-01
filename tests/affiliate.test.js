@@ -47,6 +47,11 @@ describe('affiliate program rules', () => {
     assert.equal(affiliate.rewardCents(9000), 900);
   });
 
+  it('records a draft terms version and a disclosure reminder', () => {
+    assert.equal(affiliate.TERMS_VERSION, 'affiliate-terms-draft-1');
+    assert.match(affiliate.DISCLOSURE_REMINDER, /earn a reward/);
+  });
+
   it('keeps a share link for 30 days', () => {
     const now = Date.now();
     assert.equal(affiliate.refIsFresh(now - 29 * 24 * 60 * 60 * 1000, now), true);

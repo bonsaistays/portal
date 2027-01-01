@@ -182,6 +182,8 @@
     if (isShopPage()) document.body.classList.add('shop-page');
     fitHeader();
     window.addEventListener('resize', fitHeader);
+    window.addEventListener('load', fitHeader);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeader);
     if (sectionNow() === 'guest') addAffiliateFooterLink();
     loadAffiliateRef();
   }
@@ -212,8 +214,10 @@
     var cta = document.querySelector('nav.nav .nav-cta');
     var links = document.querySelector('nav.nav .nav-links');
     if (!inner || !cta || !links || window.innerWidth <= 768) return false;
+    var logo = document.querySelector('nav.nav .nav-logo');
     var gap = cta.getBoundingClientRect().left - links.getBoundingClientRect().right;
-    return cta.getBoundingClientRect().right > window.innerWidth + 1 || gap < 8;
+    var logoGap = logo ? links.getBoundingClientRect().left - logo.getBoundingClientRect().right : 8;
+    return cta.getBoundingClientRect().right > window.innerWidth + 1 || gap < 16 || logoGap < 16;
   }
 
   function fitHeader() {
@@ -222,11 +226,30 @@
     var links = nav.querySelector('.nav-links');
     if (!links) return;
     links.innerHTML = linkListHTML(sectionNow());
+    matchMoreType();
     var guard = 0;
-    while (headerOverflows() && guard < 8) {
+    while ((headerOverflows() || headerOffCenter()) && guard < 8) {
       guard += 1;
       if (!moveLastLinkToMore()) break;
+      matchMoreType();
     }
+  }
+
+  function headerOffCenter() {
+    var links = document.querySelector('nav.nav .nav-links');
+    if (!links || window.innerWidth <= 768) return false;
+    var rect = links.getBoundingClientRect();
+    var center = (rect.left + rect.right) / 2;
+    return Math.abs(center - window.innerWidth / 2) > 6;
+  }
+
+  function matchMoreType() {
+    var link = document.querySelector('nav.nav .nav-links > li > a');
+    var more = document.querySelector('nav.nav .nav-more-toggle');
+    if (!link || !more) return;
+    var style = getComputedStyle(link);
+    more.style.fontSize = style.fontSize;
+    more.style.fontWeight = style.fontWeight;
   }
 
   function moveLastLinkToMore() {

@@ -11,6 +11,7 @@ const affiliate = require('./lib/affiliate');
 const store = require('./lib/affiliate-store');
 const orders = require('./lib/orders');
 
+
 const H = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
@@ -85,6 +86,16 @@ exports.handler = async (event) => {
         reviewed_at: new Date().toISOString(),
       }).eq('id', params.id).select().single();
       if (updated.error) throw updated.error;
+      // Approval emails stay off until AFFILIATE_APPROVAL_EMAILS=1.
+      // When enabled, the message includes the reward-disclosure reminder.
+      if (process.env.AFFILIATE_APPROVAL_EMAILS === '1' && updated.data.email) {
+        try {
+          const mail = store.approvalEmail(updated.data);
+          await orders.sendEmail({ to: updated.data.email, ...mail });
+        } catch (e) {
+          console.error('affiliate approval email failed:', e.message);
+        }
+      }
       return reply(200, { affiliate: updated.data });
     }
 
