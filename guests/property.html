@@ -1350,6 +1350,17 @@
   // ── Date selection ───────────────────────────────────────────────────────
 
   function selectAvailDay(dateStr) {
+    // A completed range always clears. The clicked date becomes the new start.
+    if (_selStart && _selEnd) {
+      if (_blockedDates.has(dateStr)) return;
+      _selStart  = dateStr;
+      _selEnd    = null;
+      _hoverDate = null;
+      document.getElementById('avail-summary').style.display = 'none';
+      renderAvailCalendar();
+      return;
+    }
+
     const next = StayCalendar.nextSelection(
       { start: _selStart, end: _selEnd },
       dateStr,
@@ -1406,12 +1417,18 @@
           return { ok: r.ok, data };
         })
         .then(({ ok, data }) => {
-          if (!ok) {
-            totalEl.textContent     = 'Pricing unavailable';
-            breakdownEl.textContent = 'We could not load the rate for these dates. Please try again.';
+          // A crash or a body with no available flag is a pricing error, not a booked stay.
+          if (!ok || data.available == null) {
+            if (_propPrice) {
+              totalEl.textContent  = fmtCurrency(_propPrice * nights) + ' total';
+              breakdownEl.innerHTML = `<div class="avail-breakdown-row"><span>${nights} night${nights !== 1 ? 's' : ''} × ${fmtCurrency(_propPrice)}/night</span><span>${fmtCurrency(_propPrice * nights)}</span></div>`;
+            } else {
+              totalEl.textContent   = 'Pricing available on booking';
+              breakdownEl.innerHTML = '';
+            }
             return;
           }
-          if (!data.available) {
+          if (data.available === false) {
             totalEl.textContent     = data.reason === 'min_nights' ? 'Minimum stay' : 'Unavailable';
             breakdownEl.textContent = data.message || (data.reason === 'min_nights'
               ? `This home requires a minimum of ${data.min_nights} nights.`

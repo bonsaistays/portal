@@ -132,6 +132,9 @@ describe('listing pages', () => {
     assert.match(property, /public-blocked-dates/);
     assert.match(property, /UnitPriceSpecification/);
     assert.match(property, /minPrice/);
+    assert.match(property, /if \(_selStart && _selEnd\)/);
+    assert.match(property, /data\.available == null/);
+    assert.match(property, /Pricing available on booking/);
     assert.doesNotMatch(property, /These dates are not available/);
   });
 
