@@ -16,8 +16,6 @@
 --
 -- This migration does not change Bonsai Bath Robe. Current prices are
 -- $89.99 base and $109.99 for Robe with Custom Embroidery.
--- The separate no-embroidery robe remains in
--- 20261231171500_bonsai_bathrobe_no_embroidery.sql at $89.99.
 
 update public.products
 set

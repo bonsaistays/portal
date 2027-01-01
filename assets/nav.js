@@ -116,7 +116,7 @@
     var links = primary.map(function (tab) {
       return '<li>' + tabLink(tab) + '</li>';
     }).join('');
-    if (section === 'guest') {
+    if (section === 'guest' || section === 'partner') {
       more.push({ href: '/affiliates.html', label: 'Affiliates', match: [/^\/affiliates(\.html)?$/] });
     }
     if (more.length) {
@@ -184,7 +184,7 @@
     window.addEventListener('resize', fitHeader);
     window.addEventListener('load', fitHeader);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeader);
-    if (sectionNow() === 'guest') addAffiliateFooterLink();
+    if (sectionNow() === 'guest' || sectionNow() === 'partner') addAffiliateFooterLink();
     loadAffiliateRef();
   }
 
