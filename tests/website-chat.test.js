@@ -114,7 +114,9 @@ describe('website chat files', () => {
   it('loads the widget from public nav without editing Tawk.to snippets', () => {
     const nav = fs.readFileSync(path.join(__dirname, '../assets/nav.js'), 'utf8');
     const home = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+    const widget = fs.readFileSync(path.join(__dirname, '../assets/chat-widget.js'), 'utf8');
     assert.match(nav, /chat-widget\.js/);
+    assert.match(widget, /right:18px/);
     assert.match(home, /embed\.tawk\.to\/6a15e4a761875d1c37232646\/1jpioabv2/);
   });
 
