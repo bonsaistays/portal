@@ -38,17 +38,51 @@ function adminClient() {
   return createClient(env('SUPABASE_URL', SB_URL), key, { auth: { persistSession: false } });
 }
 
-function json(statusCode, body, extraHeaders) {
+function allowedChatOrigin(origin) {
+  const value = String(origin || '');
+  if (value === 'https://bonsaistays.com' || value === 'https://www.bonsaistays.com') return true;
+  if (value === 'https://housekeeping-hub.vercel.app') return true;
+  return /^https:\/\/housekeeping-hub-[a-z0-9-]+\.vercel\.app$/.test(value);
+}
+
+function corsHeaders(event) {
+  const origin = headerValue(event && event.headers, 'origin');
+  if (!allowedChatOrigin(origin)) return { Vary: 'Origin' };
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Chat-Token, X-Chat-Bot-Secret',
+    Vary: 'Origin',
+  };
+}
+
+function json(statusCode, body, event) {
   return {
     statusCode,
     headers: {
       'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Chat-Token, X-Chat-Bot-Secret',
-      ...(extraHeaders || {}),
+      ...corsHeaders(event),
     },
-    body: JSON.stringify(body),
+    body: statusCode === 204 ? '' : JSON.stringify(body),
   };
+}
+
+function isHubOrigin(origin) {
+  const value = String(origin || '');
+  return value === 'https://housekeeping-hub.vercel.app'
+    || /^https:\/\/housekeeping-hub-[a-z0-9-]+\.vercel\.app$/.test(value);
+}
+
+function conversationSource(event, body) {
+  const origin = headerValue(event && event.headers, 'origin');
+  if (isHubOrigin(origin)) return 'hub';
+  if (origin === 'https://bonsaistays.com' || origin === 'https://www.bonsaistays.com') return 'website';
+  return String(body && body.source || '').toLowerCase() === 'hub' ? 'hub' : 'website';
+}
+
+function missingSourceColumn(error) {
+  const message = String(error && error.message || '');
+  return /source/i.test(message) && /column|schema cache/i.test(message);
 }
 
 function escapeHtml(value) {
@@ -412,6 +446,10 @@ module.exports = {
   parseSmsReply,
   publicMessage,
   publicConversation,
+  allowedChatOrigin,
+  corsHeaders,
+  conversationSource,
+  missingSourceColumn,
   bumpRateLimit,
   uniqueCode,
   loadConversationByToken,
