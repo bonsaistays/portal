@@ -72,6 +72,21 @@ describe('website chat helpers', () => {
     process.env.STAFF_SMS_NUMBERS = '';
     assert.equal(chat.isAllowedStaffNumber('+14165550100'), false);
   });
+
+  it('allows only the hub, hub previews, and bonsaistays.com', () => {
+    assert.equal(chat.allowedChatOrigin('https://housekeeping-hub.vercel.app'), true);
+    assert.equal(chat.allowedChatOrigin('https://housekeeping-hub-git-main-bonsaistays.vercel.app'), true);
+    assert.equal(chat.allowedChatOrigin('https://bonsaistays.com'), true);
+    assert.equal(chat.allowedChatOrigin('https://evil.example'), false);
+    assert.equal(chat.allowedChatOrigin('https://housekeeping-hub.vercel.app.evil.com'), false);
+    assert.equal(chat.allowedChatOrigin('http://housekeeping-hub.vercel.app'), false);
+    assert.equal(chat.allowedChatOrigin('*'), false);
+  });
+
+  it('marks hub origins as hub and does not treat role as auth', () => {
+    assert.equal(chat.conversationSource({ headers: { origin: 'https://housekeeping-hub.vercel.app' } }, { source: 'website' }), 'hub');
+    assert.equal(chat.conversationSource({ headers: { origin: 'https://bonsaistays.com' } }, { source: 'hub', role: 'admin' }), 'website');
+  });
 });
 
 describe('twilio signature', () => {
@@ -119,6 +134,8 @@ describe('website chat files', () => {
     assert.match(widget, /Questions\? Chat with us/);
     assert.match(widget, /safe-area-inset/);
     assert.match(widget, /composerMode === mode/);
+    assert.match(widget, /https:\/\/bonsaistays\.com/);
+    assert.match(widget, /data-source/);
     assert.doesNotMatch(widget, /tawk/i);
 
     const pages = [
@@ -159,6 +176,14 @@ describe('website chat files', () => {
     assert.match(sql, /revoke all on table public\.chat_conversations from public, anon, authenticated/);
     assert.doesNotMatch(sql, /grant select on table public\.chat_conversations to anon/);
     assert.match(sql, /DO NOT apply to production/);
+    const sourceSql = fs.readFileSync(
+      path.join(__dirname, '../supabase/migrations/20270102010000_chat_conversation_source.sql'),
+      'utf8',
+    );
+    assert.match(sourceSql, /add column if not exists source text/);
+    assert.match(sourceSql, /DO NOT apply to production/);
+    const chatFn = fs.readFileSync(path.join(__dirname, '../netlify/functions/lib/chat.js'), 'utf8');
+    assert.doesNotMatch(chatFn, /Access-Control-Allow-Origin': '\*'/);
   });
 
   it('adds a Chats tab to the portal inbox', () => {
@@ -166,6 +191,8 @@ describe('website chat files', () => {
     assert.match(inbox, /data-cat="chat"/);
     assert.match(inbox, /Needs person/);
     assert.match(inbox, /chat-admin/);
+    assert.match(inbox, /badge-hub/);
+    assert.match(inbox, />Hub</);
     assert.match(inbox, /tab !== 'chats'/);
     assert.match(inbox, /hash !== 'chats'/);
   });

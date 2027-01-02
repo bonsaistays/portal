@@ -113,6 +113,7 @@
     .badge-quote   { background: #cffafe; color: #155e75; }
     .badge-chat    { background: #ccfbf1; color: #115e59; }
     .badge-human   { background: #fee2e2; color: #991b1b; }
+    .badge-hub     { background: #e0e7ff; color: #3730a3; }
     .unread-dot {
       width: 8px; height: 8px; border-radius: 50%;
       background: var(--a-green); flex-shrink: 0; margin-top: 5px;
@@ -352,6 +353,7 @@ async function loadChatThreads() {
       unread: c.status === 'open' && !!c.needs_human,
       meta: (c.code || '') + (c.status === 'closed' ? ' · closed' : ''),
       needsHuman: !!c.needs_human,
+      source: c.source || 'website',
       status: c.status,
       raw: c,
     }));
@@ -468,6 +470,7 @@ function renderList() {
           <span class="thread-name">${esc(t.name)}</span>
           <span class="thread-badge badge-${t.type}">${CAT_LABELS[t.type] || t.type}</span>
           ${t.needsHuman ? '<span class="thread-badge badge-human">Needs person</span>' : ''}
+          ${t.source === 'hub' ? '<span class="thread-badge badge-hub">Hub</span>' : ''}
           <span class="thread-time">${relTime(t.date)}</span>
         </div>
         <div class="thread-preview">${esc(t.preview)}</div>
@@ -522,7 +525,7 @@ async function openThread(id) {
 }
 
 async function openChatThread(t) {
-  document.getElementById('detail-meta').textContent = (t.meta || '') + (t.email ? ' · ' + t.email : '');
+  document.getElementById('detail-meta').textContent = (t.meta || '') + (t.source === 'hub' ? ' · Hub' : '') + (t.email ? ' · ' + t.email : '');
   document.getElementById('detail-actions').innerHTML = `
     ${t.status !== 'closed' ? `<button class="btn-sm" onclick="flagChat()">Needs person</button>` : ''}
     ${t.status !== 'closed' ? `<button class="btn-sm danger" onclick="closeChat()">Close chat</button>` : ''}
